@@ -87,7 +87,7 @@ docs/                     documentation UA / EN, diagrams, screenshots
 | Part | Status |
 |---|---|
 | SSH, Apple Music FIX, Ukrainian (BMW) | ✅ validated on an F25 X3 2016, NBT_M15392A |
-| Ukrainian on BMW i | ⚠️ the `ro/bmwi/db` path is not confirmed in a car (a BMW i has both `bmwi` and `mini` folders) |
+| Ukrainian on BMW i | ✅ validated in a BMW i (`ro/bmwi/db`) |
 | xDrive mode 1.4.0 (over MOST) | ⚠️ passes the simulation tests, not yet run in a car |
 
 ## Credits

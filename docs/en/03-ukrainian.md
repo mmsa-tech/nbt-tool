@@ -28,7 +28,7 @@ The app identifies the database by path, size and cksum. No VIN is needed.
 
 An unknown database (another software version, someone else's translation) or several at once **blocks the write**.
 
-> ⚠️ A BMW i has two folders in `ro/`, `bmwi` and `mini`, each with its own `text.db`. Which one the HMI reads has not been checked in a car yet.
+> ✅ Validated in a BMW i. Its `ro/` has two folders, `bmwi` and `mini`, each with its own `text.db`; the HMI of a BMW i reads `bmwi`, and that is the one the app replaces.
 
 ## Buttons
 
