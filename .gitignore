@@ -1,0 +1,16 @@
+# build output
+app/.venv/
+app/build/
+app/dist/
+app/*.spec
+app/selftest.txt
+app/backups/
+app/textdb_backups/
+app/xdrive_src/build/
+app/xdrive_src/emulator/
+app/xdrive_src/test/nbt_xdrive_host
+app/xdrive_src/test/plugin_host
+localization/build/
+localization/slots/
+__pycache__/
+*.pyc

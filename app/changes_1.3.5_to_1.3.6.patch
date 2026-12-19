@@ -1,0 +1,624 @@
+diff --git a/textdb_loc.py b/textdb_loc.py
+--- a/textdb_loc.py
++++ b/textdb_loc.py
+@@ -1,296 +1,269 @@
+-"""
+-Ukrainian localization for the original BMW NBT: replaces one language slot in
+-text.db over SSH, from this program (no PuTTY/plink, same transport as the
+-Apple Music fix).
+-
+-How it is kept safe:
+-- the bundled text.db is the car's own factory text.db with ONE language slot
+-  translated to Ukrainian; every other language is byte-for-byte the original,
+-  and the file is exactly the original size (3 910 403 bytes);
+-- nothing on the head unit is written unless the upload matches the expected
+-  size and POSIX cksum;
+-- the factory text.db is backed up to the PC and to the head unit before the
+-  swap, and a hard-linked factory copy in /repository/istep is left intact
+-  (the swap uses `mv`, it never overwrites the inode in place);
+-- the system partition is always put back to read-only afterwards.
+-"""
++"""Ukrainian localization for recognized BMW and BMW i NBT text databases."""
+ import sys
+ import time
++import uuid
+ from datetime import datetime
+ from pathlib import Path
+ 
+ from nbt_i18n import T
+-from mediabt_fix import (NbtShell, FixError, backup_directory, parse_cksum, fmt,
+-                         DEFAULT_HOST, DEFAULT_PORT, DEFAULT_USER, DEFAULT_PASSWORD)
+-
+-# ---- paths on the NBT ------------------------------------------------------------------------------
+-SIZE = 3910403
+-DISK_DIR = "/fs/sda0/opt/hmi/data/ro/bmw/db"       # the real file on the system partition
+-DISK = DISK_DIR + "/text.db"                        # active copy the HMI reads (via /opt -> /fs/sda0/opt)
+-DISK_ORIG = DISK_DIR + "/text.db.orig"             # our backup of the factory file
+-DISK_NEW = DISK_DIR + "/text.db.new"               # staging name
+-ISTEP = "/fs/sda0/repository/istep/opt/hmi/data/ro/bmw/db/text.db"   # factory copy (hard link)
+-ORIG_CKSUM = "3977605546"                           # POSIX cksum of the factory text.db (size 3910403)
+-RESTART_HMI = "slay -f HmiMain3D"                   # ziploader respawns it; the HMI reloads text.db
+-
+-# bundled translations: key -> (filename, label, expected cksum). All are the same size as the original.
++from mediabt_fix import NbtShell, FixError, backup_directory, parse_cksum, fmt
++
++# Each profile describes one verified factory database and its derived files.
++# Paths are restricted to these profiles. Unknown databases are never written.
+ VARIANTS = {
+-    "slot17": ("text_uk_slot17_multi.db", "Українська замість «Русский»", "708759471"),
+-    "slot2":  ("text_uk_inplace_v3.db",   "Українська замість «English UK»", "809060586"),
++    "slot17": "Українська замість «Русский»",
++    "slot2": "Українська замість «English UK»",
+ }
+-
+-
+-# ---- POSIX cksum (CRC-32/CKSUM), the same number QNX `cksum` prints ---------------------------------
++PROFILES = {
++    "bmw": {
++        "name": "BMW", "size": 3910403, "factory": "3977605546",
++        "variants": {
++            "slot17": ("text_uk_slot17_multi.db", "708759471"),
++            "slot2": ("text_uk_inplace_v3.db", "809060586"),
++        },
++    },
++    "bmwi": {
++        "name": "BMW i", "size": 3896933, "factory": "2033237895",
++        "variants": {
++            "slot17": ("text_bmwi_uk_slot17.db", "1523555345"),
++            "slot2": ("text_bmwi_uk_slot2.db", "1714953944"),
++        },
++    },
++}
++
+ _CRC_TABLE = None
+ 
+ 
+-def _crc_table():
++def posix_cksum(data):
+     global _CRC_TABLE
+     if _CRC_TABLE is None:
+-        poly = 0x04C11DB7
+         table = []
+         for n in range(256):
+             crc = n << 24
+             for _ in range(8):
+-                crc = ((crc << 1) ^ poly) if (crc & 0x80000000) else (crc << 1)
+-                crc &= 0xFFFFFFFF
++                crc = ((crc << 1) ^ 0x04C11DB7) if crc & 0x80000000 else crc << 1
++                crc &= 0xffffffff
+             table.append(crc)
+         _CRC_TABLE = table
+-    return _CRC_TABLE
+-
+-
+-def posix_cksum(data: bytes) -> str:
+-    table = _crc_table()
+     crc = 0
+     for byte in data:
+-        crc = ((crc << 8) & 0xFFFFFFFF) ^ table[((crc >> 24) ^ byte) & 0xFF]
++        crc = ((crc << 8) & 0xffffffff) ^ _CRC_TABLE[((crc >> 24) ^ byte) & 255]
+     length = len(data)
+-    while length > 0:
+-        crc = ((crc << 8) & 0xFFFFFFFF) ^ table[((crc >> 24) ^ (length & 0xFF)) & 0xFF]
++    while length:
++        crc = ((crc << 8) & 0xffffffff) ^ _CRC_TABLE[((crc >> 24) ^ (length & 255)) & 255]
+         length >>= 8
+-    return str(~crc & 0xFFFFFFFF)
+-
+-
+-def resource(name: str) -> Path:
+-    base = getattr(sys, "_MEIPASS", None)
+-    root = Path(base) if base else Path(__file__).resolve().parent
+-    return root / name
+-
+-
+-def load_variant(key: str):
+-    filename, label, cksum = VARIANTS[key]
++    return str(~crc & 0xffffffff)
++
++
++def resource(name):
++    return Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / name
++
++
++def load_variant(key, profile="bmw"):
++    p = PROFILES[profile]
++    filename, checksum = p["variants"][key]
+     path = resource(filename)
+-    if not path.exists():
++    if not path.is_file():
+         raise FixError(T("Вбудований файл перекладу не знайдено (%s).") % filename)
+     data = path.read_bytes()
+-    if len(data) != SIZE or posix_cksum(data) != cksum:
++    if len(data) != p["size"] or posix_cksum(data) != checksum:
+         raise FixError(T("Вбудований файл перекладу пошкоджено (%s). Нічого не надіслано.") % filename)
+-    return data, T(label), cksum
+-
+-
+-def textdb_backup_dir() -> Path:
++    return data, T(VARIANTS[key]), checksum
++
++
++def textdb_backup_dir():
+     path = backup_directory().parent / "textdb_backups"
+     path.mkdir(parents=True, exist_ok=True)
+     return path
+ 
+ 
+-# ---- operations ------------------------------------------------------------------------------------
++def paths(profile):
++    relative = "/opt/hmi/data/ro/%s/db/text.db" % profile
++    disk = "/fs/sda0" + relative
++    return disk, disk + ".orig", "/fs/sda0/repository/istep" + relative
++
++
++def classify(profile, value):
++    p = PROFILES[profile]
++    if value == (p["factory"], p["size"]):
++        return "orig"
++    for _, checksum in p["variants"].values():
++        if value == (checksum, p["size"]):
++            return "installed"
++    return "other"
++
++
+ class TextDbLoc:
+-    """Operations return a dict for the GUI: {"success": bool, "state": str, "message": str, ...}."""
+-
+     def __init__(self, shell: NbtShell, log, variant="slot17"):
+-        self.sh = shell
+-        self.log = log
+-        self.variant = variant
+-
+-    def _step(self, text):
+-        self.log("")
+-        self.log("▶ " + text)
+-
+-    def _disk_cksum(self, path):
++        self.sh, self.log, self.variant = shell, log, variant
++
++    def _checksum(self, path):
+         return self.sh.cksum(path).get(path)
+ 
+-    def _state_of(self, cksum):
+-        if cksum == (ORIG_CKSUM, SIZE):
+-            return "orig"
+-        if any(cksum == (variant[2], SIZE) for variant in VARIANTS.values()):
+-            return "installed"
+-        return "other"
+-
+-    def _disk_state(self):
+-        cur = self._disk_cksum(DISK)
+-        if cur is None:
+-            raise FixError(T("Не вдалося прочитати text.db на магнітолі (%s).") % DISK)
+-        state = self._state_of(cur)
+-        self.log(T("text.db на диску: %s · %s") % (fmt(cur), {
+-            "orig": T("ЗАВОДСЬКИЙ"), "installed": T("українська ВСТАНОВЛЕНА"),
+-            "other": T("ІНШИЙ / НЕВІДОМИЙ")}[state]))
+-        return cur, state
+-
+-    def _save_local(self, path, label):
+-        data = self.sh.read_file(path)
++    def _detect(self):
++        found = []
++        unknown = []
++        for profile in PROFILES:
++            disk, _, _ = paths(profile)
++            if not self.sh.exists(disk):
++                continue
++            value = self._checksum(disk)
++            if value is None:
++                raise FixError("Не вдалося прочитати контрольну суму %s." % disk)
++            state = classify(profile, value)
++            self.log("%s: %s · %s" % (PROFILES[profile]["name"], fmt(value), state))
++            if state == "other":
++                unknown.append("%s (%s)" % (disk, fmt(value)))
++            else:
++                found.append((profile, value, state))
++        if len(found) > 1:
++            raise FixError("Знайдено кілька підтримуваних баз. Автоматичну заміну зупинено.")
++        if found and unknown:
++            raise FixError("Знайдено також невідому базу. Автоматичну заміну зупинено: " + "; ".join(unknown))
++        if not found:
++            detail = "; ".join(unknown) or "файлів BMW / BMW i не знайдено"
++            raise FixError("Невідома база. Встановлення заблоковано. " + detail)
++        return found[0]
++
++    def _backup_state(self, profile):
++        _, original, istep = paths(profile)
++        p = PROFILES[profile]
++        expected = (p["factory"], p["size"])
++        for path, state in ((original, "ok"), (istep, "istep")):
++            if self.sh.exists(path):
++                if self._checksum(path) == expected:
++                    self.log("✔ Перевірена заводська копія: " + path)
++                    return state
++                self.log("⚠ Копія не відповідає заводській базі: " + path)
++        return "missing"
++
++    def _save_local(self, profile, disk, expected):
++        data = self.sh.read_file(disk)
++        if (posix_cksum(data), len(data)) != expected:
++            raise FixError("Копія з NBT не пройшла перевірку. Нічого не замінено.")
+         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+-        dest = textdb_backup_dir() / ("text_%s_%s_%s.db" % (self.sh.host.replace(":", "_"), label, stamp))
+-        dest.write_bytes(data)
+-        self.log(T("Копію збережено на ПК: %s") % dest)
+-        return dest
+-
+-    def _backup_state(self):
+-        """'ok' (our .orig is the original), 'istep' (factory copy present), 'missing'."""
+-        if self.sh.exists(DISK_ORIG):
+-            got = self._disk_cksum(DISK_ORIG)
+-            if got == (ORIG_CKSUM, SIZE):
+-                self.log(T("✔ Бекап на магнітолі (%s): заводський") % DISK_ORIG)
+-                return "ok"
+-            self.log(T("⚠ Бекап %s є, але це НЕ заводський файл (%s)") % (DISK_ORIG, fmt(got)))
+-        if self.sh.exists(ISTEP) and self._disk_cksum(ISTEP) == (ORIG_CKSUM, SIZE):
+-            self.log(T("✔ Заводська копія istep на місці — відкат можливий"))
+-            return "istep"
+-        self.log(T("⚠ Правильного бекапу (заводський) на магнітолі не знайдено"))
+-        return "missing"
++        name = "text_%s_%s_%s_%s_%s.db" % (
++            self.sh.host.replace(":", "_"), profile, expected[0], stamp, uuid.uuid4().hex[:8])
++        dest = textdb_backup_dir() / name
++        with dest.open("xb") as f:
++            f.write(data)
++        saved = dest.read_bytes()
++        if (posix_cksum(saved), len(saved)) != expected:
++            raise FixError("Копія на ПК не пройшла перевірку. Нічого не замінено.")
++        self.log("✔ Перевірена копія на ПК: %s" % dest)
+ 
+     def _mount_rw(self):
+         self.sh.run("mount -uw /fs/sda0", check=True)
+ 
+     def _mount_ro(self):
+-        """Back to read-only. Must never raise: it runs in finally and would hide the real error."""
+-        try:
+-            code, _, _ = self.sh.run("sync 2>/dev/null; cd /; mount -ur /fs/sda0", timeout=30)
+-        except Exception as exc:
+-            code = "%s" % exc
++        try:
++            code, _, _ = self.sh.run("sync; cd /; mount -ur /fs/sda0", timeout=30)
++        except Exception:
++            code = None
+         if code != 0:
+-            self.log(T("⚠ Не вдалося повернути /fs/sda0 у «тільки читання». Після перезапуску магнітоли він і так буде ro."))
+-
+-    def _place(self, source_run, expect_cksum, log_ok):
+-        """Stage to .new, verify, then mv over text.db (never overwrite in place: it is hard-linked)."""
+-        self.sh.run(source_run % (DISK_NEW, DISK_NEW), check=True)
+-        got = self._disk_cksum(DISK_NEW)
+-        if got != (expect_cksum, SIZE):
+-            self.sh.run("rm -f " + DISK_NEW)
+-            raise FixError(T("Контрольна сума нового файлу не збігається: %s (очікувалось %s %d).")
+-                           % (fmt(got), expect_cksum, SIZE))
+-        self.log(log_ok % got)
+-        self.sh.run("mv -f %s %s" % (DISK_NEW, DISK), check=True)
+-        final = self._disk_cksum(DISK)
+-        if final != (expect_cksum, SIZE):
+-            raise FixError(T("Після заміни контрольна сума неочікувана: %s") % fmt(final))
+-        self.log(T("✔ text.db замінено: %s %d") % final)
+-
+-    # operations
++            self.log("⚠ Не вдалося повернути /fs/sda0 у режим лише читання.")
++            return False
++        return True
++
++    def _replace(self, disk, expected_current, data, expected_new):
++        stage = disk + ".new_" + uuid.uuid4().hex
++        try:
++            code, text = self.sh.text(
++                "cat > %s && chmod 775 %s && cksum %s" % (stage, stage, stage),
++                stdin=data, timeout=180)
++            if code != 0 or parse_cksum(text).get(stage) != expected_new:
++                raise FixError("Завантажений файл не пройшов перевірку.")
++            if self._checksum(disk) != expected_current:
++                raise FixError("Поточна база змінилася під час операції. Заміна зупинена.")
++            self.sh.run("mv -f %s %s" % (stage, disk), check=True)
++            if self._checksum(disk) != expected_new:
++                raise FixError("Контрольна сума після заміни не збігається. Перевірте стан NBT.")
++        finally:
++            try:
++                self.sh.run("rm -f " + stage, quiet=True)
++            except Exception:
++                self.log("⚠ Не вдалося прибрати тимчасовий файл " + stage)
++
+     def check(self):
+-        self._step(T("Перевірка стану локалізації"))
+-        cur, state = self._disk_state()
+-        backup = self._backup_state()
+-        message = {"orig": T("Стоїть заводський text.db."),
+-                   "installed": T("Українська локалізація вже встановлена."),
+-                   "other": T("На диску інший text.db (не заводський і не з цієї програми).")}[state]
+-        return {"success": True, "state": state, "backup": backup, "message": message}
++        profile, _, state = self._detect()
++        backup = self._backup_state(profile)
++        return {"success": True, "state": state, "backup": backup,
++                "profile": profile, "message": "Визначено %s." % PROFILES[profile]["name"]}
+ 
+     def install(self):
+-        data, label, cksum = load_variant(self.variant)
+-        self._step(T("1/4 Читання поточного text.db"))
+-        cur, state = self._disk_state()
+-        if cur == (cksum, SIZE):
+-            return {"success": True, "state": "installed",
+-                    "message": T("Ця локалізація вже встановлена (%s). Нічого не змінено.") % label}
+-        self._step(T("2/4 Резервна копія поточного text.db на ПК"))
+-        self._save_local(DISK, "before")
+-        self._step(T("3/4 Заміна text.db на диску NBT"))
++        profile, current, state = self._detect()
++        p = PROFILES[profile]
++        disk, original, _ = paths(profile)
++        data, label, checksum = load_variant(self.variant, profile)
++        target = (checksum, p["size"])
++        if current == target:
++            return {"success": True, "state": "installed", "profile": profile,
++                    "backup": self._backup_state(profile), "message": "Ця локалізація вже встановлена."}
++        self._save_local(profile, disk, current)
++        factory = (p["factory"], p["size"])
+         self._mount_rw()
+         try:
+-            if not self.sh.exists(DISK_ORIG):
+-                if cur == (ORIG_CKSUM, SIZE):
+-                    self.sh.run("cp %s %s" % (DISK, DISK_ORIG), check=True)
+-                    got = self._disk_cksum(DISK_ORIG)
+-                    if got != (ORIG_CKSUM, SIZE):
+-                        self.sh.run("rm -f " + DISK_ORIG)    # our own fresh copy is broken: do not keep it
+-                        raise FixError(T("Бекап оригіналу на магнітолі пошкоджено (%s). Зупинено до заміни.") % fmt(got))
+-                    self.log(T("✔ Заводський text.db збережено на магнітолі: %s") % DISK_ORIG)
+-                else:
+-                    self.log(T("Поточний text.db не заводський — .orig не створюю (заводська копія в istep лишається)."))
+-            else:
+-                self.log(T("Бекап .orig уже існує на магнітолі."))
+-            self.log(T("Завантаження %d байт української…") % len(data))
+-            code, text = self.sh.text("cat > %s && chmod 775 %s && cksum %s" % (DISK_NEW, DISK_NEW, DISK_NEW),
+-                                      stdin=data, timeout=180)
+-            got = parse_cksum(text).get(DISK_NEW)
+-            if code != 0 or got != (cksum, SIZE):
+-                self.sh.run("rm -f " + DISK_NEW)
+-                raise FixError(T("Контрольна сума після завантаження не збігається: %s (очікувалось %s %d).")
+-                               % (fmt(got), cksum, SIZE))
+-            self.log(T("✔ Завантажений файл перевірено: %s %d") % got)
+-            self.sh.run("mv -f %s %s" % (DISK_NEW, DISK), check=True)
+-            final = self._disk_cksum(DISK)
+-            if final != (cksum, SIZE):
+-                raise FixError(T("Після заміни контрольна сума неочікувана: %s") % fmt(final))
+-            self.log(T("✔ text.db замінено: %s %d") % final)
++            if current == factory and not self.sh.exists(original):
++                self.sh.run("cp %s %s" % (disk, original), check=True)
++                if self._checksum(original) != factory:
++                    raise FixError("Заводський бекап не пройшов перевірку. Заміна зупинена.")
++            if self._backup_state(profile) == "missing":
++                raise FixError("Немає перевіреної заводської копії для відкату. Заміна зупинена.")
++            self._replace(disk, current, data, target)
+         finally:
+-            self._mount_ro()
+-        self._step(T("4/4 Готово"))
+-        hint = (T("Відкрий Settings → Language → «Русский» — інтерфейс стане українським.")
+-                if self.variant == "slot17" else
+-                T("Відкрий Settings → Language → «English UK» — інтерфейс стане українським."))
+-        return {"success": True, "state": "installed", "restart": True, "backup": self._backup_state(),
+-                "variant": label,
+-                "message": T("Українська встановлена (%s). %s Якщо не змінилось одразу — перезапусти HMI (кнопка в програмі) або магнітолу (кнопка живлення iDrive ~30 с).")
+-                % (label, hint)}
++            if not self._mount_ro():
++                raise FixError("Не вдалося повернути розділ у режим лише читання. Перевірте NBT.")
++        return {"success": True, "state": "installed", "restart": True, "profile": profile,
++                "backup": self._backup_state(profile), "variant": label,
++                "message": "Українська встановлена (%s). За потреби перезапустіть HMI." % label}
+ 
+     def revert(self):
+-        self._step(T("1/3 Читання поточного text.db"))
+-        cur, state = self._disk_state()
++        profile, current, state = self._detect()
++        p = PROFILES[profile]
++        disk, original, istep = paths(profile)
++        factory = (p["factory"], p["size"])
++        backup = self._backup_state(profile)
+         if state == "orig":
+-            return {"success": True, "state": "orig", "backup": self._backup_state(),
+-                    "message": T("На диску вже заводський text.db. Нічого не змінено.")}
+-        self._step(T("2/3 Пошук правильного бекапу"))
+-        source = None
+-        if self.sh.exists(DISK_ORIG) and self._disk_cksum(DISK_ORIG) == (ORIG_CKSUM, SIZE):
+-            source = DISK_ORIG
+-            self.log(T("✔ Відкат із бекапу на магнітолі: %s") % DISK_ORIG)
+-        elif self.sh.exists(ISTEP) and self._disk_cksum(ISTEP) == (ORIG_CKSUM, SIZE):
+-            source = ISTEP
+-            self.log(T("✔ Відкат із заводської копії istep"))
+-        else:
+-            raise FixError(T("Правильного бекапу (заводський text.db) не знайдено. Нічого не змінено."))
+-        self._step(T("3/3 Повернення заводського text.db на диск"))
++            return {"success": True, "state": "orig", "profile": profile,
++                    "backup": backup, "message": "Заводська база вже встановлена."}
++        if backup == "missing":
++            raise FixError("Правильного заводського бекапу немає. Нічого не змінено.")
++        source = original if backup == "ok" else istep
++        data = self.sh.read_file(source)
++        if (posix_cksum(data), len(data)) != factory:
++            raise FixError("Бекап не пройшов перевірку. Нічого не змінено.")
++        self._save_local(profile, disk, current)
+         self._mount_rw()
+         try:
+-            self._place("cp " + source + " %s && chmod 775 %s", ORIG_CKSUM,
+-                        T("✔ Заводський файл перевірено: %s %d"))
++            self._replace(disk, current, data, factory)
+         finally:
+-            self._mount_ro()
+-        return {"success": True, "state": "orig", "restart": True, "backup": self._backup_state(),
+-                "message": T("Заводський text.db повернено. Перезапусти HMI (кнопка в програмі) або магнітолу (кнопка живлення iDrive ~30 с).")}
++            if not self._mount_ro():
++                raise FixError("Не вдалося повернути розділ у режим лише читання. Перевірте NBT.")
++        return {"success": True, "state": "orig", "restart": True, "profile": profile,
++                "backup": backup, "message": "Заводську базу повернено. За потреби перезапустіть HMI."}
+ 
+     def restart_hmi(self):
+-        self._step(T("Перезапуск HMI (HmiMain3D)"))
+-        self.sh.run(RESTART_HMI, timeout=20)
++        self.sh.run("slay -f HmiMain3D", timeout=20)
+         time.sleep(3)
+         _, listing = self.sh.text("pidin ar | grep HmiMain3D | grep -v grep", timeout=20)
+         if "HmiMain3D" not in listing:
+             time.sleep(4)
+             _, listing = self.sh.text("pidin ar | grep HmiMain3D | grep -v grep", timeout=20)
+         if "HmiMain3D" not in listing:
+-            raise FixError(T("HmiMain3D не піднявся автоматично. Перезапусти магнітолу (кнопка живлення iDrive ~30 с)."))
+-        self.log(T("✔ HMI перезапущено — text.db перечитано."))
+-        return {"success": True, "state": None,
+-                "message": T("HMI перезапущено. Перевір меню / перемкни мову в Settings → Language.")}
++            raise FixError("HmiMain3D не запустився. Перевірте магнітолу.")
++        return {"success": True, "state": None, "message": "HMI перезапущено."}
+ 
+ 
+ def run_operation(name, host, port, user, password, log, variant="slot17"):
+-    """Entry point for the GUI thread."""
+     started = time.monotonic()
+     shell = None
+     try:
+         shell = NbtShell(host, port, user, password, log)
+         shell.connect()
+-        loc = TextDbLoc(shell, log, variant)
+-        result = getattr(loc, name)()
+-    except FixError as exc:
+-        log("✖ " + str(exc))
++        result = getattr(TextDbLoc(shell, log, variant), name)()
++    except Exception as exc:
++        log("✖ %s" % exc)
+         result = {"success": False, "state": None, "message": str(exc)}
+-    except Exception as exc:
+-        log("✖ %s: %s" % (type(exc).__name__, exc))
+-        result = {"success": False, "state": None, "message": T("Помилка: %s") % exc}
+     finally:
+         if shell is not None:
+             try:
+diff --git a/nbt_tool.py b/nbt_tool.py
+--- a/nbt_tool.py
++++ b/nbt_tool.py
+@@ -47,7 +47,7 @@
+ import textdb_loc
+ import drift_mode
+ 
+-VERSION = "1.3.5"
++VERSION = "1.3.6"
+ HERE = Path(globals().get("__file__") or sys.executable).resolve().parent
+ 
+ ACTIONS = {
+@@ -893,6 +893,8 @@
+             self.loc_inputs.append(rb)
+         self._hint(inner, "Усі інші мови лишаються. Жертвуємо лише однією — тією, яку вибереш тут.").pack(
+             anchor="w", fill="x")
++        self._hint(inner, "BMW або BMW i визначається автоматично за файлом і контрольною сумою.").pack(
++            anchor="w", fill="x", pady=(4, 0))
+ 
+         st, inner = self._card(page, "СТАН")
+         st.pack(fill="x", pady=(0, 10))
+@@ -1464,8 +1466,8 @@
+         which = T("«Русский»") if variant == "slot17" else T("«English UK»")
+         prompts = {
+             "install": ("Залити українську",
+-                        "Програма збереже заводський text.db (на ПК і на магнітолі), завантажить українську "
+-                        "версію, перевірить контрольні суми й замінить файл. Мова %s стане українською; решта "
++                        "Програма перевірить базу й заводську копію, збереже поточний text.db на ПК "
++                        "і замінить файл після перевірки. Мова %s стане українською; решта "
+                         "мов лишаться.\n\nМашина має стояти, запалювання ввімкнене, стабільне живлення.\n\nПродовжити?"),
+             "revert": ("Повернути сток", "Повернути заводський text.db на NBT?"),
+             "restart_hmi": ("Перезапуск HMI",
+@@ -1498,8 +1500,13 @@
+         if result.get("success") and operation == "restart_hmi":
+             self._append_log("✔ " + result.get("message", ""))   # the text.db state did not change
+         elif result.get("success"):
+-            self.loc_state.put({"installed": "Українська встановлена", "orig": "Заводський (сток)",
+-                                "other": "Інший text.db"}.get(state, "Готово"))
++            state_key = {"installed": "Українська встановлена", "orig": "Заводський (сток)",
++                         "other": "Інший text.db"}.get(state, "Готово")
++            profile = result.get("profile")
++            if profile in textdb_loc.PROFILES:
++                self.loc_state.put("%s · %s", textdb_loc.PROFILES[profile]["name"], T(state_key))
++            else:
++                self.loc_state.put(state_key)
+             self.loc_dot.configure(fg=D_OK if state == "installed" else
+                                    D_GREY if state == "orig" else D_AMBER)
+             self._append_log("✔ " + result.get("message", ""))
+@@ -1719,13 +1726,14 @@
+         if not car or "MISSING" in " ".join(sums):
+             problems.append("drift plugin")
+         variants = []
+-        for key in textdb_loc.VARIANTS:
+-            try:
+-                textdb_loc.load_variant(key)
+-                variants.append("%s=ok" % key)
+-            except Exception as exc:
+-                variants.append("%s=MISSING" % key)
+-                problems.append("text.db %s (%s)" % (key, exc))
++        for profile in textdb_loc.PROFILES:
++            for key in textdb_loc.VARIANTS:
++                try:
++                    textdb_loc.load_variant(key, profile)
++                    variants.append("%s/%s=ok" % (profile, key))
++                except Exception as exc:
++                    variants.append("%s/%s=MISSING" % (profile, key))
++                    problems.append("text.db %s/%s (%s)" % (profile, key, exc))
+         try:
+             import paramiko
+             ssh = "paramiko %s" % paramiko.__version__
+diff --git a/nbt_i18n.py b/nbt_i18n.py
+--- a/nbt_i18n.py
++++ b/nbt_i18n.py
+@@ -611,6 +611,24 @@
+     _language = value if value in ("en", "uk") else "uk"
+ 
+ 
++EN.update({
++    "BMW або BMW i визначається автоматично за файлом і контрольною сумою.":
++        "BMW or BMW i is detected automatically from the file and checksum.",
++    "Програма перевірить базу й заводську копію, збереже поточний text.db на ПК "
++    "і замінить файл після перевірки. Мова %s стане українською; решта мов лишаться.\n\n"
++    "Машина має стояти, запалювання ввімкнене, стабільне живлення.\n\nПродовжити?":
++        "The program will check the database and factory backup, save the current text.db to the PC, "
++        "and replace it after verification. %s will become Ukrainian. Other languages remain.\n\n"
++        "Keep the car stationary with ignition on and stable power.\n\nContinue?",
++    "Визначено %s.": "Detected %s.",
++    "Ця локалізація вже встановлена.": "This localization is already installed.",
++    "Українська встановлена (%s). За потреби перезапустіть HMI.":
++        "Ukrainian installed (%s). Restart HMI if needed.",
++    "Заводську базу повернено. За потреби перезапустіть HMI.":
++        "Factory database restored. Restart HMI if needed.",
++})
++
++
+ def T(text):
+     if not isinstance(text, str) or _language == "uk":
+         return text
+diff --git a/build.bat b/build.bat
+--- a/build.bat
++++ b/build.bat
+@@ -1,7 +1,7 @@
+ @echo off
+ chcp 65001 >nul
+ cd /d "%~dp0"
+-echo === NBT Tool 1.3.5: збирання exe ===
++echo === NBT Tool 1.3.6: збирання exe ===
+ 
+ rem Python 3.13: на ньому збірку перевірено (рушій тепер nbt_ssh_open.py, але середовище збірки не міняємо)
+ set PY=
+@@ -30,10 +30,10 @@
+ .venv\Scripts\python -m pip install "paramiko>=3.5,<4" "customtkinter>=6.0,<7" "pyinstaller>=6.10" || (echo [ПОМИЛКА] pip & pause & exit /b 1)
+ 
+ echo === Збираю exe ===
+-.venv\Scripts\pyinstaller --noconfirm --clean --onefile --windowed --name NBT_Tool_1.3.5 --paths . --hidden-import nbt_ssh_open --hidden-import textdb_loc --hidden-import drift_mode --icon nbt_tool.ico --collect-data customtkinter --add-data "fonts;fonts" --add-data "nbt_tool.ico;." --add-data "text_uk_slot17_multi.db;." --add-data "text_uk_inplace_v3.db;." --add-data "drift\libNbtDrift.so;drift" --add-data "drift\NbtDrift.manifest;drift" --add-data "drift\NbtDrift.xml;drift" --add-data "drift\NbtDrift_ALL_Texts.zip;drift" --add-data "drift\NbtDrift_ALL_Images.zip;drift" nbt_tool.py || (echo [ПОМИЛКА] pyinstaller & pause & exit /b 1)
++.venv\Scripts\pyinstaller --noconfirm --clean --onefile --windowed --name NBT_Tool_1.3.6 --paths . --hidden-import nbt_ssh_open --hidden-import textdb_loc --hidden-import drift_mode --icon nbt_tool.ico --collect-data customtkinter --add-data "fonts;fonts" --add-data "nbt_tool.ico;." --add-data "text_uk_slot17_multi.db;." --add-data "text_uk_inplace_v3.db;." --add-data "text_bmwi_uk_slot17.db;." --add-data "text_bmwi_uk_slot2.db;." --add-data "drift\libNbtDrift.so;drift" --add-data "drift\NbtDrift.manifest;drift" --add-data "drift\NbtDrift.xml;drift" --add-data "drift\NbtDrift_ALL_Texts.zip;drift" --add-data "drift\NbtDrift_ALL_Images.zip;drift" nbt_tool.py || (echo [ПОМИЛКА] pyinstaller & pause & exit /b 1)
+ 
+ echo === Самоперевірка ===
+-dist\NBT_Tool_1.3.5.exe --selftest > selftest.txt 2>&1
++dist\NBT_Tool_1.3.6.exe --selftest > selftest.txt 2>&1
+ set SELFTEST=%ERRORLEVEL%
+ type selftest.txt
+ echo.
+@@ -41,5 +41,5 @@
+   echo [ПОМИЛКА] Самоперевірка не пройшла - exe зібрано неповним, дивись рядок SELFTEST вище.
+   pause & exit /b 1
+ )
+-echo ГОТОВО: %cd%\dist\NBT_Tool_1.3.5.exe
++echo ГОТОВО: %cd%\dist\NBT_Tool_1.3.6.exe
+ pause

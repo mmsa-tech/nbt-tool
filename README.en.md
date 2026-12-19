@@ -1,0 +1,102 @@
+<div align="center">
+
+# NBT Tool
+
+**A Windows app for the BMW NBT head unit (F-series): SSH, iPhone / Apple Music, Ukrainian language, xDrive mode**
+
+`1.4.0` · by **MMSA TECH** · [Українська](README.md) | English
+
+<img src="docs/img/en_tab3_xd.png" alt="NBT Tool — xDrive mode" width="900">
+
+</div>
+
+---
+
+## What it is
+
+NBT Tool is a single Windows `.exe`. It does on a **BMW NBT** head unit (plain NBT, not EVO) what normally takes E-Sys,
+PuTTY, WinSCP and manual shell commands:
+
+| | Feature | What it does | Details |
+|---|---|---|---|
+| 🔑 | **SSH access / NBT** | Finds the car over ENET, opens SSH on the NBT (UDS FD2E → FD2F → FDAC), verifies port 22, reboots the NBT | [docs/en/01-ssh.md](docs/en/01-ssh.md) |
+| 🎵 | **iPhone · Apple Music FIX** | Patches `iofs-mediabt.so` so the iPhone plays as plain Bluetooth audio, and Apple Music no longer restarts at the first song | [docs/en/02-apple-music-fix.md](docs/en/02-apple-music-fix.md) |
+| 🇺🇦 | **Ukrainian language** | Ukrainian in place of «Русский» or «English UK» in `text.db`, with a backup, cksum checks and a revert. BMW and BMW i | [docs/en/03-ukrainian.md](docs/en/03-ukrainian.md) |
+| ⚙️ | **xDrive mode** | Front axle off / on (RWD / AWD) from the PC or straight from the iDrive menu, with no OBD plug | [docs/en/04-xdrive-mode.md](docs/en/04-xdrive-mode.md) |
+
+Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en/06-language-tools.md) ·
+[changelog (UA)](app/CHANGELOG.txt)
+
+## How it all connects
+
+<img src="docs/img/en_architecture.svg" alt="Architecture" width="900">
+
+- The first tab talks to the **ZGW** gateway over ENET (HSFZ, TCP 6801) and opens SSH on the NBT.
+- Every other tab works **over SSH only**, using paramiko built into the exe. No PuTTY, plink or separate Python is needed.
+- xDrive mode needs no ENET: the `nbt_xdrive` program on the NBT reaches the DSC / LMV / EGS over the **MOST** bus.
+
+## Screenshots
+
+| SSH access / NBT | iPhone · Apple Music FIX |
+|---|---|
+| <img src="docs/img/en_tab0.png" width="440"> | <img src="docs/img/en_tab1.png" width="440"> |
+| **Ukrainian language** | **xDrive mode** |
+| <img src="docs/img/en_tab2_loc.png" width="440"> | <img src="docs/img/en_tab3_xd.png" width="440"> |
+
+> Screenshots are from app 1.4.0. Two of them show the state after an operation (Ukrainian installed; car identified).
+> For xDrive mode that is real `nbt_xdrive` output from the car simulation in the tests, because 1.4.0 has not run in a car yet.
+
+## Quick start
+
+1. **Build the exe** (once): Python 3.13 → double-click `app\build.bat` → `app\dist\NBT_Tool_1.4.0.exe`. See [05-build](docs/en/05-build.md).
+2. **Connect the ENET cable** to the OBD port, switch the ignition on, close E-Sys / ISTA.
+3. **SSH access / NBT** tab → «FIND CAR» → «OPEN SSH».
+4. Then use any tab. Every operation writes each step to the log on the right, which you can copy or save.
+
+## Safety: how the app protects the car
+
+- **Nothing changes unless the file on the NBT is exactly the expected one.** Size, cksum and SHA-256 are checked first.
+- **Every upload is verified** with POSIX `cksum` before it is moved into place with `mv`.
+- **The backup always comes first:** the original goes to the PC (`backups\`, `textdb_backups\`) and to the NBT (`.orig`).
+- **`/fs/sda0` always goes back to read-only**, even after an error.
+- **xDrive mode** writes to the DSC only on a verified car, at 0 km/h, in P, with the engine running. The mode is read back after the write.
+
+## Repository layout
+
+```
+app/                      the program (what goes into the exe)
+  nbt_tool.py             window: menu, tabs, log
+  nbt_ssh_open.py         SSH opening over ENET (UDS + seed/key)
+  enet_diag.py            HSFZ: ZGW discovery, NBT reboot
+  mediabt_fix.py          Apple Music FIX + the NbtShell SSH transport
+  textdb_loc.py           Ukrainian language (BMW / BMW i)
+  xdrive_mode.py          xDrive mode (over SSH)
+  xdrive/                 iDrive plugin + nbt_xdrive (embedded in the exe)
+  xdrive_src/             plugin and nbt_xdrive sources, builder, car-free tests
+  text_*.db               ready Ukrainian databases (embedded in the exe)
+  build.bat               exe build
+localization/             language packs
+  factory/bmw/text.db     factory NBT_M15392A database (original, 33 languages)
+  scripts/                nbt_textdb.py (unpack / pack), build_textdb.py (build), tests
+  translation/            worklist.json, uk_idx/*.tsv (the translation)
+docs/                     documentation UA / EN, diagrams, screenshots
+```
+
+## Validation status
+
+| Part | Status |
+|---|---|
+| SSH, Apple Music FIX, Ukrainian (BMW) | ✅ validated on an F25 X3 2016, NBT_M15392A |
+| Ukrainian on BMW i | ⚠️ the `ro/bmwi/db` path is not confirmed in a car (a BMW i has both `bmwi` and `mini` folders) |
+| xDrive mode 1.4.0 (over MOST) | ⚠️ passes the simulation tests, not yet run in a car |
+
+## Credits
+
+- [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp): the iDrive plugin mechanism (`bmw::PluginApp`).
+- [SFGtoha/NBTxDrive](https://github.com/SFGtoha/NBTxDrive) (and [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck)): diagnostics through the MOST tunnel 06.F0. nbt_xdrive itself is new code.
+- SSH reference: [docs/en/reference/ssh_unlock_spec.md](docs/en/reference/ssh_unlock_spec.md).
+
+---
+
+<sub>Private MMSA TECH repository. All rights reserved. This software changes vehicle software: use it at your own risk,
+with stable power and only on your own car. xDrive OFF is for the track / private ground only.</sub>

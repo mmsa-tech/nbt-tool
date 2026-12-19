@@ -1,0 +1,9 @@
+xDrive mode (nbt_xdrive, NbtXdMode) - звідки що взято
+
+- Спосіб (лише факти, код написано заново): SFGtoha/NBTxDrive, https://github.com/SFGtoha/NBTxDrive
+  (PolyForm Noncommercial 1.0.0; сам спосіб перемикання там адаптовано з inotbarnacle/iDriveDeck, MIT):
+  діагностичний канал MOST 06.F0 / функція 050 / рутина 31 01 0F 0B, ідентифікатори DBE1, 4002, DA27,
+  список перевірених комбінацій DSC / LMV / EGS і запис P у DA27.
+- DSI-з'єднання з DSYSMOSTServer - з власного hud_cam 0.3 (MMSA TECH), перевірено в машині.
+- ABI плагіна iDrive (bmw::PluginApp) - як у valinet/nbt-aacp (особисте використання), з NbtDrift v3.2.
+- hmi-libs\ і libsys_dsi_base.so.2 - бібліотеки з NBT, лише для лінкування (у exe не потрапляють).

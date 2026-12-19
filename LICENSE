@@ -1,0 +1,10 @@
+Copyright (c) 2026 MMSA TECH. All rights reserved.
+
+This repository is private. No permission is granted to copy, modify, publish or
+distribute any part of it without written permission from MMSA TECH.
+
+Third-party material:
+- localization/factory/bmw/text.db, the text_*.db files in app/, app/xdrive_src/hmi-libs/ and
+  app/xdrive_src/libsys_dsi_base.so.2 are BMW AG software, kept here for private development only.
+- Methods (not code) from SFGtoha/NBTxDrive, inotbarnacle/iDriveDeck and valinet/nbt-aacp are credited
+  in app/xdrive_src/THIRD_PARTY.txt.
