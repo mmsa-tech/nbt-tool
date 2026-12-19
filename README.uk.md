@@ -1,0 +1,102 @@
+<div align="center">
+
+# NBT Tool
+
+**Windows-програма для BMW NBT (F-серія): SSH, iPhone / Apple Music, українська мова, xDrive mode**
+
+`1.4.0` · by **MMSA TECH** · [English](README.md) | Українська
+
+<img src="docs/img/uk_tab3_xd.png" alt="NBT Tool — xDrive mode" width="900">
+
+</div>
+
+---
+
+## Що це
+
+NBT Tool — один `.exe` для Windows, який робить із головним пристроєм **BMW NBT** (звичайний NBT, не EVO) те,
+на що зазвичай потрібні E-Sys, PuTTY, WinSCP і ручні команди:
+
+| | Функція | Що робить | Докладно |
+|---|---|---|---|
+| 🔑 | **SSH доступ / NBT** | Знаходить машину по ENET, відкриває SSH на NBT (UDS FD2E → FD2F → FDAC), перевіряє порт 22, перезавантажує NBT | [docs/uk/01-ssh.md](docs/uk/01-ssh.md) |
+| 🎵 | **iPhone · Apple Music FIX** | Патч `iofs-mediabt.so`: iPhone грає як звичайне Bluetooth-аудіо, Apple Music не стартує з першої пісні за алфавітом | [docs/uk/02-apple-music-fix.md](docs/uk/02-apple-music-fix.md) |
+| 🇺🇦 | **Українська мова** | Українська замість «Русский» або «English UK» у `text.db`, з бекапом, перевіркою cksum і відкатом. BMW і BMW i | [docs/uk/03-ukrainian.md](docs/uk/03-ukrainian.md) |
+| ⚙️ | **xDrive mode** | Вимкнути / увімкнути передній привід (RWD / AWD) з ПК або прямо з меню iDrive, без заглушки в OBD | [docs/uk/04-xdrive-mode.md](docs/uk/04-xdrive-mode.md) |
+
+Плюс: [як зібрати exe](docs/uk/05-build.md) · [скрипти мовних пакетів](docs/uk/06-language-tools.md) ·
+[журнал змін](app/CHANGELOG.txt)
+
+## Як усе з'єднано
+
+<img src="docs/img/uk_architecture.svg" alt="Архітектура" width="900">
+
+- Перша вкладка говорить зі шлюзом **ZGW** по ENET (HSFZ, TCP 6801) і відкриває SSH на NBT.
+- Решта вкладок працюють **тільки через SSH** (paramiko, вшитий у exe). PuTTY, plink і окремий Python не потрібні.
+- xDrive mode не потребує ENET: програма `nbt_xdrive` на самій NBT говорить з DSC / LMV / EGS по шині **MOST**.
+
+## Скриншоти
+
+| SSH доступ / NBT | iPhone · Apple Music FIX |
+|---|---|
+| <img src="docs/img/uk_tab0.png" width="440"> | <img src="docs/img/uk_tab1.png" width="440"> |
+| **Українська мова** | **xDrive mode** |
+| <img src="docs/img/uk_tab2_loc.png" width="440"> | <img src="docs/img/uk_tab3_xd.png" width="440"> |
+
+> Скриншоти зняті з програми 1.4.0. На двох із них показано стан після операції (українська встановлена;
+> машину визначено). Для xDrive mode це справжній вивід `nbt_xdrive` на імітації машини з тестів, бо в машині 1.4.0 ще не запускали.
+
+## Швидкий старт
+
+1. **Зібрати exe** (раз): Python 3.13 → двічі клацнути `app\build.bat` → `app\dist\NBT_Tool_1.4.0.exe`. Докладно: [05-build](docs/uk/05-build.md).
+2. **Під'єднати ENET-кабель** до OBD, увімкнути запалювання, закрити E-Sys / ISTA.
+3. Вкладка **SSH доступ / NBT** → «ЗНАЙТИ АВТОМОБІЛЬ» → «ВІДКРИТИ SSH».
+4. Далі будь-яка вкладка. Кожна операція пише кожен крок у журнал праворуч. Журнал можна скопіювати або зберегти.
+
+## Безпека — як програма захищає машину
+
+- **Нічого не змінюється, якщо файл на NBT не той, що очікується.** Перед заміною перевіряються розмір, cksum і SHA-256.
+- **Кожен файл після завантаження перевіряється** (POSIX `cksum`), і тільки потім ставиться на місце через `mv`.
+- **Бекап завжди спершу:** оригінал зберігається на ПК (`backups\`, `textdb_backups\`) і на NBT (`.orig`).
+- **Розділ `/fs/sda0` завжди повертається в read-only**, навіть після помилки.
+- **xDrive mode:** запис у DSC тільки на перевіреній машині, при 0 км/год, у P і з заведеним двигуном. Після запису режим перечитується.
+
+## Структура репо
+
+```
+app/                      програма (те, що збирається в exe)
+  nbt_tool.py             вікно: меню, вкладки, журнал
+  nbt_ssh_open.py         відкриття SSH по ENET (UDS + seed/key)
+  enet_diag.py            HSFZ: пошук ZGW, перезавантаження NBT
+  mediabt_fix.py          Apple Music FIX + SSH-транспорт NbtShell
+  textdb_loc.py           українська мова (BMW / BMW i)
+  xdrive_mode.py          xDrive mode (через SSH)
+  xdrive/                 плагін iDrive + nbt_xdrive (вшиваються в exe)
+  xdrive_src/             вихідники плагіна й nbt_xdrive, збирач, тести без машини
+  text_*.db               готові українські бази (вшиваються в exe)
+  build.bat               збирання exe
+localization/             мовні пакети
+  factory/bmw/text.db     заводська база NBT_M15392A (оригінал, 33 мови)
+  scripts/                nbt_textdb.py (розпакувати / запакувати), build_textdb.py (зібрати), тести
+  translation/            worklist.json, uk_idx/*.tsv (переклад)
+docs/                     документація UA / EN, схеми, скриншоти
+```
+
+## Статус перевірки
+
+| Частина | Статус |
+|---|---|
+| SSH, Apple Music FIX, українська (BMW) | ✅ перевірено на F25 X3 2016, NBT_M15392A |
+| Українська BMW i | ⚠️ шлях `ro/bmwi/db` у машині не підтверджено (на BMW i є папки `bmwi` і `mini`) |
+| xDrive mode 1.4.0 (через MOST) | ⚠️ перевірено тестами на імітації, у машині ще не запускався |
+
+## Подяки
+
+- [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp): механізм плагінів iDrive (`bmw::PluginApp`).
+- [SFGtoha/NBTxDrive](https://github.com/SFGtoha/NBTxDrive) (і [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck)): спосіб діагностики через MOST-тунель 06.F0. Код nbt_xdrive написано заново.
+- Довідник SSH: [docs/uk/reference/ssh_unlock_spec.md](docs/uk/reference/ssh_unlock_spec.md).
+
+---
+
+<sub>Приватний репозиторій MMSA TECH. Усі права застережено. Програма змінює ПЗ автомобіля: користуйтеся на власний ризик,
+зі стабільним живленням і тільки на своїй машині. xDrive OFF — лише трек / приватна територія.</sub>

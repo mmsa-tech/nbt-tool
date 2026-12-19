@@ -1,4 +1,4 @@
-[← README](../../README.md) · **SSH доступ / NBT** · [Apple Music FIX →](02-apple-music-fix.md)
+[← README](../../README.uk.md) · **SSH доступ / NBT** · [Apple Music FIX →](02-apple-music-fix.md)
 
 # 🔑 SSH доступ / NBT
 

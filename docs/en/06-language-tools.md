@@ -1,4 +1,4 @@
-[← Building](05-build.md) · **Language-pack scripts** · [README](../../README.en.md)
+[← Building](05-build.md) · **Language-pack scripts** · [README](../../README.md)
 
 # 🧰 Language packs: unpack, translate, build
 
