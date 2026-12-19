@@ -1,0 +1,17 @@
+# Working rules (owner: Misha, MMSA TECH)
+
+- Always reply in Ukrainian. Misha does not read code: explain plainly and give ready-to-use results.
+- Process: check the real files first, then show the list of planned changes, and write code only after Misha says «так» / «роби».
+- Commands for Misha: one command per code block, say where it runs (Windows cmd / PowerShell / NBT shell) and whether it is safe.
+- Every new version: bump VERSION in app/nbt_tool.py, add an entry to app/CHANGELOG.txt, update build.bat names.
+  A project archive is named <Name>_<version>_project.zip and its top folder carries the same version.
+- .bat files must keep CRLF line endings (see .gitattributes), or cmd closes the window at once.
+- The app ships as one exe (PyInstaller onefile, app/build.bat). GUI text goes through nbt_i18n.T(); add the English entry for every new Ukrainian string.
+- Never put the NBT root password, VINs or other personal data into new files, logs or commit messages.
+- Car safety: never write to a control unit or the NBT without a verified original (size + cksum) and a backup; xDrive writes only through nbt_xdrive with all its checks.
+- Not yet validated in a car: xDrive mode 1.4.0 (first car run: «Identify car» only).
+
+## Map
+- app/ the Windows app; app/xdrive_src/ NBT helper + iDrive plugin (Zig build, tests in test/).
+- localization/ factory text.db, unpack/build scripts, translation (build: python localization/scripts/build_textdb.py).
+- docs/uk, docs/en: per-feature docs; docs/img/make_diagrams.py draws the diagrams.
