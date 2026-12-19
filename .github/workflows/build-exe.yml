@@ -1,0 +1,34 @@
+# Builds NBT_Tool_<version>.exe on a GitHub Windows machine with app\build.bat (the same script as on the PC)
+# and runs its --selftest. Result: Actions -> the run -> Artifacts -> NBT_Tool_exe.
+name: Build exe
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", ".github/workflows/build-exe.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build and self-test (app\build.bat)
+        shell: cmd
+        run: app\build.bat
+
+      - name: Upload exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: NBT_Tool_exe
+          path: |
+            app/dist/NBT_Tool_*.exe
+            app/selftest.txt
+          retention-days: 7
+          if-no-files-found: error
