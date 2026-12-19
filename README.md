@@ -90,6 +90,11 @@ docs/                     documentation UA / EN, diagrams, screenshots
 | Ukrainian on BMW i | ✅ validated in a BMW i (`ro/bmwi/db`) |
 | xDrive mode 1.4.0 (over MOST) | ⚠️ passes the simulation tests, not yet run in a car |
 
+## Authors
+
+- **MMSA TECH** (Misha): idea, car testing, project owner.
+- **Claude** (Anthropic AI): code and documentation, written together with MMSA TECH.
+
 ## Credits
 
 - [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp): the iDrive plugin mechanism (`bmw::PluginApp`).

@@ -90,6 +90,11 @@ docs/                     документація UA / EN, схеми, скри
 | Українська BMW i | ✅ перевірено на BMW i (`ro/bmwi/db`) |
 | xDrive mode 1.4.0 (через MOST) | ⚠️ перевірено тестами на імітації, у машині ще не запускався |
 
+## Автори
+
+- **MMSA TECH** (Миша): ідея, тести в машині, власник проєкту.
+- **Claude** (ШІ від Anthropic): код і документація, зроблені разом з MMSA TECH.
+
 ## Подяки
 
 - [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp): механізм плагінів iDrive (`bmw::PluginApp`).
