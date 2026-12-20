@@ -1,0 +1,22 @@
+{
+  "comment": "Logical values the apps ask for. Each one names its control unit and how to find it in a diagnostic table: the first matching rule wins. result matches RESULTNAME exactly, info is a regular expression on INFO.",
+  "values": {
+    "boost_abs": { "ecu": "12", "unit": "hpa", "match": [{ "result": "STAT_LADEDRUCK_WERT" }] },
+    "ambient": { "ecu": "12", "unit": "hpa", "match": [{ "result": "STAT_UMGEBUNGSDRUCK_WERT" }] },
+    "boost_target": { "ecu": "12", "unit": "hpa", "match": [{ "info": "^Ladedruck[- ]*Sollwert" }] },
+    "rail_actual": { "ecu": "12", "unit": "mpa", "match": [{ "info": "Raildruck-Istwert" }] },
+    "rail_target": { "ecu": "12", "unit": "mpa", "match": [{ "info": "^Raildruck.*Sollwert" }] },
+    "lambda_actual": { "ecu": "12", "match": [{ "info": "^Lambdasonden-Istwert" }] },
+    "lambda_target": { "ecu": "12", "match": [{ "info": "^Lambda-Sollwert" }] },
+    "intake_air": { "ecu": "12", "unit": "c", "match": [{ "result": "STAT_ANSAUGLUFTTEMPERATUR_WERT" }] },
+    "rpm": { "ecu": "12", "unit": "rpm", "match": [{ "result": "STAT_MOTORDREHZAHL_WERT" }] },
+    "speed": { "ecu": "12", "unit": "km/h", "match": [{ "result": "STAT_GESCHWINDIGKEIT_WERT" }] },
+    "coolant": { "ecu": "12", "unit": "c", "match": [{ "result": "STAT_KUEHLMITTELTEMPERATUR_WERT" }] },
+    "oil_temp": { "ecu": "12", "unit": "c", "match": [{ "result": "STAT_OELTEMPERATUR_WERT" }, { "result": "STAT_MOTOROEL_TEMPERATUR_WERT" }] },
+    "battery_current": { "ecu": "12", "unit": "a", "match": [{ "info": "^Batteriestrom vom IBS" }] },
+    "battery_voltage": { "ecu": "12", "unit": "v", "match": [{ "info": "^Batteriespannung vo[nm] IBS" }] },
+    "battery_temp": { "ecu": "12", "unit": "c", "match": [{ "info": "^Batterietemperatur vom IBS" }] },
+    "parking_time": { "ecu": "12", "unit": "s", "match": [{ "result": "STAT_ZEIT_MOTOR_STEHT_WERT" }] },
+    "gearbox_oil": { "ecu": "18", "unit": "c", "match": [{ "result": "STAT_GETRIEBEOELTMEPERATUR_WERT" }] }
+  }
+}

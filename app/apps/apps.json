@@ -1,0 +1,587 @@
+{
+ "upstream": "ecaf2021b9e52ed58b99c221c47144f345fe5f85",
+ "apps": [
+  {
+   "folder": "boost-sport",
+   "plugin": "BoostSport",
+   "name": "Performance",
+   "description": "Live engine speed, road speed, torque, coolant and oil temperatures.",
+   "etch": 216,
+   "log": "boost-sport",
+   "files": [
+    {
+     "name": "BoostSport.manifest",
+     "size": 662,
+     "cksum": 1694117626,
+     "exec": false
+    },
+    {
+     "name": "BoostSport.xml",
+     "size": 21142,
+     "cksum": 3354326245,
+     "exec": false
+    },
+    {
+     "name": "BoostSport_ALL_Images.zip",
+     "size": 424454,
+     "cksum": 3723815518,
+     "exec": false
+    },
+    {
+     "name": "BoostSport_ALL_Texts.zip",
+     "size": 2211,
+     "cksum": 2603095748,
+     "exec": false
+    },
+    {
+     "name": "libBoostSport.so",
+     "size": 59464,
+     "cksum": 3669899517,
+     "exec": false
+    },
+    {
+     "name": "nbt_log",
+     "size": 12068,
+     "cksum": 1573220763,
+     "exec": true
+    },
+    {
+     "name": "nbt_sport",
+     "size": 24424,
+     "cksum": 508628208,
+     "exec": true
+    },
+    {
+     "name": "scales.cfg",
+     "size": 18,
+     "cksum": 1389169531,
+     "exec": false
+    }
+   ],
+   "framework": [
+    "_ZN3bmw11BasicStringIcEC1EPKc",
+    "_ZN3bmw11BasicStringIcED1Ev",
+    "_ZN3bmw6ParcelC1Eb",
+    "_ZN3bmw7ImageIDC1Ej",
+    "_ZN3bmw9PluginApp10addHandlerEjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp11updateModelEjPKc",
+    "_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE",
+    "_ZN3bmw9PluginApp11updateModelEjb",
+    "_ZN3bmw9PluginApp12triggerEventEj",
+    "_ZN3bmw9PluginApp12triggerEventEjRKNS_6ParcelE",
+    "_ZN3bmw9PluginApp19cdsGetPropertyAsyncERNS_11BasicStringIcEERKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp33cdsAddPropertyChangedEventHandlerERNS_11BasicStringIcEEjRKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp4postEPNS_8RunnableEj",
+    "_ZN3bmw9PluginApp4stopEv",
+    "_ZN3bmw9PluginApp5startEv",
+    "_ZN3bmw9PluginAppC2ERNS_11IDispatcherENS_11BasicStringIcEERKNS_6BundleES7_",
+    "_ZNK3bmw6Parcel8readBoolERb"
+   ],
+   "channels": {
+    "D72N47A0": "12 5955 2 0.5 1 0 0\n12 4C14 2 0.004578 1 0 0\n12 461B 2 0.01 1 -100 0\n12 4517 2 0.01 1 -100 0\n",
+    "D73N57A0": "12 5955 2 0.5 1 0 0\n12 4C14 2 0.004578 1 0 0\n12 461B 2 0.01 1 -100 0\n12 4517 2 0.01 1 -100 0\n",
+    "D73N57E0": "12 5955 2 0.5 1 0 0\n12 4C14 2 0.004578 1 0 0\n12 461B 2 0.01 1 -100 0\n12 4517 2 0.01 1 -100 0\n",
+    "MEVD172": "12 4807 2 0.25 1 0 0\n12 4AB1 2 0.0078125 1 0 0\n12 4300 1 0.75 1 -48 0\n12 4402 2 0.75 1 -48 0\n",
+    "MEVD1724": "12 4807 2 0.25 1 0 0\n12 4AB1 2 0.0078125 1 0 0\n12 4300 1 0.75 1 -48 0\n12 4402 2 0.75 1 -48 0\n",
+    "MEVD1725": "12 4807 2 0.25 1 0 0\n12 4AB1 2 0.0078125 1 0 0\n12 4300 1 0.75 1 -48 0\n12 4402 2 0.75 1 -48 0\n",
+    "MEVD172Y": "12 4807 2 0.25 1 0 0\n12 4AB1 2 0.0078125 1 0 0\n12 4300 1 0.75 1 -48 0\n12 4402 2 0.75 1 -48 0\n",
+    "MSD87": "12 4807 2 1 1 0 0\n12 4AB1 1 1 1 0 0\n12 4300 1 0.75 1 -47.99999856948857 0\n12 4402 2 0.10000000149011612 1 0 1\n",
+    "MSV90": "12 4807 2 1 1 0 0\n12 4AB1 1 1 1 0 0\n12 4300 1 0.75 1 -47.99999856948857 0\n12 4402 2 0.10000000149011612 1 0 1\n"
+   }
+  },
+  {
+   "folder": "acceleration-timer",
+   "plugin": "AccelerationTimer",
+   "name": "Acceleration Timer",
+   "description": "0–100, 100–200 and 80–120 km/h times with last and best results.",
+   "etch": 217,
+   "log": "acceleration-timer",
+   "files": [
+    {
+     "name": "AccelerationTimer.manifest",
+     "size": 697,
+     "cksum": 3488491150,
+     "exec": false
+    },
+    {
+     "name": "AccelerationTimer.xml",
+     "size": 38288,
+     "cksum": 3779740569,
+     "exec": false
+    },
+    {
+     "name": "AccelerationTimer_ALL_Images.zip",
+     "size": 602239,
+     "cksum": 3172147872,
+     "exec": false
+    },
+    {
+     "name": "AccelerationTimer_ALL_Texts.zip",
+     "size": 2083,
+     "cksum": 537131538,
+     "exec": false
+    },
+    {
+     "name": "libAccelerationTimer.so",
+     "size": 62520,
+     "cksum": 256772415,
+     "exec": false
+    },
+    {
+     "name": "nbt_log",
+     "size": 12068,
+     "cksum": 1573220763,
+     "exec": true
+    },
+    {
+     "name": "nbt_sport",
+     "size": 24456,
+     "cksum": 1169786020,
+     "exec": true
+    }
+   ],
+   "framework": [
+    "_ZN3bmw11BasicStringIcEC1EPKc",
+    "_ZN3bmw11BasicStringIcED1Ev",
+    "_ZN3bmw6ParcelC1Eb",
+    "_ZN3bmw7ImageIDC1Ej",
+    "_ZN3bmw9PluginApp10addHandlerEjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp11updateModelEjPKc",
+    "_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE",
+    "_ZN3bmw9PluginApp11updateModelEjb",
+    "_ZN3bmw9PluginApp12triggerEventEj",
+    "_ZN3bmw9PluginApp12triggerEventEjRKNS_6ParcelE",
+    "_ZN3bmw9PluginApp19cdsGetPropertyAsyncERNS_11BasicStringIcEERKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp33cdsAddPropertyChangedEventHandlerERNS_11BasicStringIcEEjRKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp4postEPNS_8RunnableEj",
+    "_ZN3bmw9PluginApp4stopEv",
+    "_ZN3bmw9PluginApp5startEv",
+    "_ZN3bmw9PluginAppC2ERNS_11IDispatcherENS_11BasicStringIcEERKNS_6BundleES7_",
+    "_ZNK3bmw6Parcel8readBoolERb"
+   ],
+   "channels": {
+    "D72N47A0": "12 5955 2 0.5 1 0 0\n12 4C14 2 0.004578 1 0 0\n12 461B 2 0.01 1 -100 0\n12 4517 2 0.01 1 -100 0\n",
+    "D73N57A0": "12 5955 2 0.5 1 0 0\n12 4C14 2 0.004578 1 0 0\n12 461B 2 0.01 1 -100 0\n12 4517 2 0.01 1 -100 0\n",
+    "D73N57E0": "12 5955 2 0.5 1 0 0\n12 4C14 2 0.004578 1 0 0\n12 461B 2 0.01 1 -100 0\n12 4517 2 0.01 1 -100 0\n",
+    "MEVD172": "12 4807 2 0.25 1 0 0\n12 4AB1 2 0.0078125 1 0 0\n12 4300 1 0.75 1 -48 0\n12 4402 2 0.75 1 -48 0\n",
+    "MEVD1724": "12 4807 2 0.25 1 0 0\n12 4AB1 2 0.0078125 1 0 0\n12 4300 1 0.75 1 -48 0\n12 4402 2 0.75 1 -48 0\n",
+    "MEVD1725": "12 4807 2 0.25 1 0 0\n12 4AB1 2 0.0078125 1 0 0\n12 4300 1 0.75 1 -48 0\n12 4402 2 0.75 1 -48 0\n",
+    "MEVD172Y": "12 4807 2 0.25 1 0 0\n12 4AB1 2 0.0078125 1 0 0\n12 4300 1 0.75 1 -48 0\n12 4402 2 0.75 1 -48 0\n",
+    "MSD87": "12 4807 2 1 1 0 0\n12 4AB1 1 1 1 0 0\n12 4300 1 0.75 1 -47.99999856948857 0\n12 4402 2 0.10000000149011612 1 0 1\n",
+    "MSV90": "12 4807 2 1 1 0 0\n12 4AB1 1 1 1 0 0\n12 4300 1 0.75 1 -47.99999856948857 0\n12 4402 2 0.10000000149011612 1 0 1\n"
+   }
+  },
+  {
+   "folder": "trip-and-fuel",
+   "plugin": "TripAndFuel",
+   "name": "Trip and Fuel",
+   "description": "Live fuel consumption, range, trip averages and distance, temperatures and battery charge.",
+   "etch": 223,
+   "log": "trip-and-fuel",
+   "files": [
+    {
+     "name": "libTripAndFuel.so",
+     "size": 67296,
+     "cksum": 2612238792,
+     "exec": false
+    },
+    {
+     "name": "nbt_log",
+     "size": 12068,
+     "cksum": 1573220763,
+     "exec": true
+    },
+    {
+     "name": "nbt_sport",
+     "size": 24424,
+     "cksum": 3488994615,
+     "exec": true
+    },
+    {
+     "name": "nbt_trip",
+     "size": 10524,
+     "cksum": 2521764425,
+     "exec": true
+    },
+    {
+     "name": "TripAndFuel.manifest",
+     "size": 667,
+     "cksum": 1139431732,
+     "exec": false
+    },
+    {
+     "name": "TripAndFuel.xml",
+     "size": 35132,
+     "cksum": 3830229815,
+     "exec": false
+    },
+    {
+     "name": "TripAndFuel_ALL_Images.zip",
+     "size": 658742,
+     "cksum": 4124285301,
+     "exec": false
+    },
+    {
+     "name": "TripAndFuel_ALL_Texts.zip",
+     "size": 2122,
+     "cksum": 4144059984,
+     "exec": false
+    }
+   ],
+   "framework": [
+    "_ZN3bmw11BasicStringIcEC1EPKc",
+    "_ZN3bmw11BasicStringIcED1Ev",
+    "_ZN3bmw6ParcelC1Eb",
+    "_ZN3bmw7ImageIDC1Ej",
+    "_ZN3bmw9PluginApp10addHandlerEjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp11updateModelEjPKc",
+    "_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE",
+    "_ZN3bmw9PluginApp11updateModelEjb",
+    "_ZN3bmw9PluginApp12triggerEventEj",
+    "_ZN3bmw9PluginApp12triggerEventEjRKNS_6ParcelE",
+    "_ZN3bmw9PluginApp19cdsGetPropertyAsyncERNS_11BasicStringIcEERKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp33cdsAddPropertyChangedEventHandlerERNS_11BasicStringIcEEjRKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp4postEPNS_8RunnableEj",
+    "_ZN3bmw9PluginApp4stopEv",
+    "_ZN3bmw9PluginApp5startEv",
+    "_ZN3bmw9PluginAppC2ERNS_11IDispatcherENS_11BasicStringIcEERKNS_6BundleES7_",
+    "_ZNK3bmw6Parcel8readBoolERb"
+   ],
+   "channels": {
+    "D72N47A0": "12 5955 2 0.5 1 0 0\n12 4C14 2 0.004578 1 0 0\n12 461B 2 0.01 1 -100 0\n12 4517 2 0.01 1 -100 0\n",
+    "D73N57A0": "12 5955 2 0.5 1 0 0\n12 4C14 2 0.004578 1 0 0\n12 461B 2 0.01 1 -100 0\n12 4517 2 0.01 1 -100 0\n",
+    "D73N57E0": "12 5955 2 0.5 1 0 0\n12 4C14 2 0.004578 1 0 0\n12 461B 2 0.01 1 -100 0\n12 4517 2 0.01 1 -100 0\n",
+    "MEVD172": "12 4807 2 0.25 1 0 0\n12 4AB1 2 0.0078125 1 0 0\n12 4300 1 0.75 1 -48 0\n12 4402 2 0.75 1 -48 0\n",
+    "MEVD1724": "12 4807 2 0.25 1 0 0\n12 4AB1 2 0.0078125 1 0 0\n12 4300 1 0.75 1 -48 0\n12 4402 2 0.75 1 -48 0\n",
+    "MEVD1725": "12 4807 2 0.25 1 0 0\n12 4AB1 2 0.0078125 1 0 0\n12 4300 1 0.75 1 -48 0\n12 4402 2 0.75 1 -48 0\n",
+    "MEVD172Y": "12 4807 2 0.25 1 0 0\n12 4AB1 2 0.0078125 1 0 0\n12 4300 1 0.75 1 -48 0\n12 4402 2 0.75 1 -48 0\n",
+    "MSD87": "12 4807 2 1 1 0 0\n12 4AB1 1 1 1 0 0\n12 4300 1 0.75 1 -47.99999856948857 0\n12 4402 2 0.10000000149011612 1 0 1\n",
+    "MSV90": "12 4807 2 1 1 0 0\n12 4AB1 1 1 1 0 0\n12 4300 1 0.75 1 -47.99999856948857 0\n12 4402 2 0.10000000149011612 1 0 1\n"
+   }
+  },
+  {
+   "folder": "engine-temperatures",
+   "plugin": "Temperatures",
+   "name": "Temperatures",
+   "description": "Coolant, engine oil, gearbox oil and charge air temperatures in °C.",
+   "etch": 225,
+   "log": "temperatures",
+   "files": [
+    {
+     "name": "libTemperatures.so",
+     "size": 61068,
+     "cksum": 3056969028,
+     "exec": false
+    },
+    {
+     "name": "nbt_log",
+     "size": 12068,
+     "cksum": 1573220763,
+     "exec": true
+    },
+    {
+     "name": "nbt_sport",
+     "size": 24408,
+     "cksum": 2134362148,
+     "exec": true
+    },
+    {
+     "name": "Temperatures.manifest",
+     "size": 672,
+     "cksum": 2041887899,
+     "exec": false
+    },
+    {
+     "name": "Temperatures.xml",
+     "size": 25559,
+     "cksum": 802268734,
+     "exec": false
+    },
+    {
+     "name": "Temperatures_ALL_Images.zip",
+     "size": 561417,
+     "cksum": 2893579408,
+     "exec": false
+    },
+    {
+     "name": "Temperatures_ALL_Texts.zip",
+     "size": 2078,
+     "cksum": 1522271247,
+     "exec": false
+    }
+   ],
+   "framework": [
+    "_ZN3bmw11BasicStringIcEC1EPKc",
+    "_ZN3bmw11BasicStringIcED1Ev",
+    "_ZN3bmw6ParcelC1Eb",
+    "_ZN3bmw7ImageIDC1Ej",
+    "_ZN3bmw9PluginApp10addHandlerEjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp11updateModelEjPKc",
+    "_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE",
+    "_ZN3bmw9PluginApp11updateModelEjb",
+    "_ZN3bmw9PluginApp12triggerEventEj",
+    "_ZN3bmw9PluginApp12triggerEventEjRKNS_6ParcelE",
+    "_ZN3bmw9PluginApp19cdsGetPropertyAsyncERNS_11BasicStringIcEERKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp33cdsAddPropertyChangedEventHandlerERNS_11BasicStringIcEEjRKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp4postEPNS_8RunnableEj",
+    "_ZN3bmw9PluginApp4stopEv",
+    "_ZN3bmw9PluginApp5startEv",
+    "_ZN3bmw9PluginAppC2ERNS_11IDispatcherENS_11BasicStringIcEERKNS_6BundleES7_",
+    "_ZNK3bmw6Parcel8readBoolERb"
+   ],
+   "channels": {
+    "D72N47A0": "12 4846 2 0.1 1 -273.14 0\n18 DA12 2 1 1 -48 1\n",
+    "D73N57A0": "12 4846 2 0.1 1 -273.14 0\n18 DA12 2 1 1 -48 1\n",
+    "D73N57E0": "12 4846 2 0.1 1 -273.14 0\n18 DA12 2 1 1 -48 1\n",
+    "MEVD172": "12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n",
+    "MEVD1724": "12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n",
+    "MEVD1725": "12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n",
+    "MEVD172Y": "12 580F 1 0.75 1 -48 0\n18 DA12 2 1 1 -48 1\n",
+    "MSD87": "12 4200 1 0.75 1 -47.99999856948857 0\n18 DA12 2 1 1 -48 1\n",
+    "MSV90": "12 4200 1 0.75 1 -47.99999856948857 0\n18 DA12 2 1 1 -48 1\n"
+   }
+  },
+  {
+   "folder": "tuning-health",
+   "plugin": "TuningHealth",
+   "name": "Tuning Health",
+   "description": "Boost, rail pressure and lambda against targets, plus charge air, oil and coolant temperatures.",
+   "etch": 226,
+   "log": "tuning-health",
+   "files": [
+    {
+     "name": "libTuningHealth.so",
+     "size": 64364,
+     "cksum": 1059267696,
+     "exec": false
+    },
+    {
+     "name": "nbt_log",
+     "size": 12068,
+     "cksum": 1573220763,
+     "exec": true
+    },
+    {
+     "name": "nbt_sport",
+     "size": 24472,
+     "cksum": 662224434,
+     "exec": true
+    },
+    {
+     "name": "TuningHealth.manifest",
+     "size": 672,
+     "cksum": 1297494393,
+     "exec": false
+    },
+    {
+     "name": "TuningHealth.xml",
+     "size": 40681,
+     "cksum": 3804660720,
+     "exec": false
+    },
+    {
+     "name": "TuningHealth_ALL_Images.zip",
+     "size": 388333,
+     "cksum": 1893752113,
+     "exec": false
+    },
+    {
+     "name": "TuningHealth_ALL_Texts.zip",
+     "size": 2041,
+     "cksum": 419278983,
+     "exec": false
+    }
+   ],
+   "framework": [
+    "_ZN3bmw11BasicStringIcEC1EPKc",
+    "_ZN3bmw11BasicStringIcED1Ev",
+    "_ZN3bmw6ParcelC1Eb",
+    "_ZN3bmw7ImageIDC1Ej",
+    "_ZN3bmw9PluginApp10addHandlerEjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp11updateModelEjPKc",
+    "_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE",
+    "_ZN3bmw9PluginApp11updateModelEjb",
+    "_ZN3bmw9PluginApp12triggerEventEj",
+    "_ZN3bmw9PluginApp12triggerEventEjRKNS_6ParcelE",
+    "_ZN3bmw9PluginApp19cdsGetPropertyAsyncERNS_11BasicStringIcEERKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp33cdsAddPropertyChangedEventHandlerERNS_11BasicStringIcEEjRKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp4postEPNS_8RunnableEj",
+    "_ZN3bmw9PluginApp4stopEv",
+    "_ZN3bmw9PluginApp5startEv",
+    "_ZN3bmw9PluginAppC2ERNS_11IDispatcherENS_11BasicStringIcEERKNS_6BundleES7_",
+    "_ZNK3bmw6Parcel8readBoolERb"
+   ],
+   "channels": {
+    "D72N47A0": "12 4841 2 0.091554 1 0 0\n12 42C8 2 0.091554 1 0 0\n-\n-\n-\n-\n12 4846 2 0.1 1 -273.14 0\n12 4CF0 2 0.030518 1 0 0\n",
+    "D73N57A0": "12 4841 2 0.091554 1 0 0\n12 42C8 2 0.091554 1 0 0\n-\n-\n-\n-\n12 4846 2 0.1 1 -273.14 0\n12 4CF0 2 0.030518 1 0 0\n",
+    "D73N57E0": "12 4841 2 0.091554 1 0 0\n12 42C8 2 0.091554 1 0 0\n-\n-\n-\n-\n12 4846 2 0.1 1 -273.14 0\n12 4CF0 2 0.030518 1 0 0\n",
+    "MEVD172": "12 4205 2 0.078125 1 0 0\n12 4AB0 2 0.0390625 1 0 0\n12 58EF 2 0.0005 1 0 0\n12 4AC4 2 0.0005 1 0 0\n12 582C 2 0.00024414 1 0 0\n12 5816 2 0.00024414 1 0 0\n12 580F 1 0.75 1 -48 0\n12 4201 2 0.0390625 1 0 0\n",
+    "MEVD1724": "12 4205 2 0.078125 1 0 0\n12 4AB0 2 0.0390625 1 0 0\n12 58EF 2 0.0005 1 0 0\n-\n12 582C 2 0.00024414 1 0 0\n12 5816 2 0.00024414 1 0 0\n12 580F 1 0.75 1 -48 0\n12 4201 2 0.0390625 1 0 0\n",
+    "MEVD1725": "12 4205 2 0.078125 1 0 0\n12 4AB0 2 0.0390625 1 0 0\n12 58EF 2 0.0005 1 0 0\n-\n12 582C 2 0.00024414 1 0 0\n12 5816 2 0.00024414 1 0 0\n12 580F 1 0.75 1 -48 0\n12 4201 2 0.0390625 1 0 0\n",
+    "MEVD172Y": "12 4205 2 0.078125 1 0 0\n12 4AB0 2 0.0390625 1 0 0\n12 58EF 2 0.0005 1 0 0\n12 4AC4 2 0.0005 1 0 0\n12 582C 2 0.00024414 1 0 0\n12 5816 2 0.00024414 1 0 0\n12 580F 1 0.75 1 -48 0\n12 4201 2 0.0390625 1 0 0\n",
+    "MSD87": "12 4205 2 0.08291752636432648 1 0 0\n-\n-\n-\n-\n12 5871 1 0.0078125 1 0 0\n12 4200 1 0.75 1 -47.99999856948857 0\n12 4201 2 0.08291752636432648 1 0 0\n",
+    "MSV90": "12 4205 2 0.08291752636432648 1 0 0\n-\n-\n-\n-\n12 5871 1 0.0078125 1 0 0\n12 4200 1 0.75 1 -47.99999856948857 0\n12 4201 2 0.08291752636432648 1 0 0\n"
+   }
+  },
+  {
+   "folder": "xdrive",
+   "plugin": "XDrive",
+   "name": "xDrive",
+   "description": "Read-only DSC function, transfer case request and front axle torque reported by LMV.",
+   "etch": 227,
+   "log": "xdrive",
+   "files": [
+    {
+     "name": "libXDrive.so",
+     "size": 58028,
+     "cksum": 3482896779,
+     "exec": false
+    },
+    {
+     "name": "nbt_log",
+     "size": 12068,
+     "cksum": 1573220763,
+     "exec": true
+    },
+    {
+     "name": "nbt_sport",
+     "size": 24376,
+     "cksum": 1751657165,
+     "exec": true
+    },
+    {
+     "name": "XDrive.manifest",
+     "size": 642,
+     "cksum": 4044712890,
+     "exec": false
+    },
+    {
+     "name": "XDrive.xml",
+     "size": 23264,
+     "cksum": 3864710425,
+     "exec": false
+    },
+    {
+     "name": "XDrive_ALL_Images.zip",
+     "size": 139058,
+     "cksum": 3149424644,
+     "exec": false
+    },
+    {
+     "name": "XDrive_ALL_Texts.zip",
+     "size": 2012,
+     "cksum": 2481224727,
+     "exec": false
+    }
+   ],
+   "framework": [
+    "_ZN3bmw11BasicStringIcEC1EPKc",
+    "_ZN3bmw11BasicStringIcED1Ev",
+    "_ZN3bmw6ParcelC1Eb",
+    "_ZN3bmw7ImageIDC1Ej",
+    "_ZN3bmw9PluginApp10addHandlerEjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp11updateModelEjPKc",
+    "_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE",
+    "_ZN3bmw9PluginApp11updateModelEjb",
+    "_ZN3bmw9PluginApp12triggerEventEj",
+    "_ZN3bmw9PluginApp12triggerEventEjRKNS_6ParcelE",
+    "_ZN3bmw9PluginApp19cdsGetPropertyAsyncERNS_11BasicStringIcEERKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp33cdsAddPropertyChangedEventHandlerERNS_11BasicStringIcEEjRKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp4postEPNS_8RunnableEj",
+    "_ZN3bmw9PluginApp4stopEv",
+    "_ZN3bmw9PluginApp5startEv",
+    "_ZN3bmw9PluginAppC2ERNS_11IDispatcherENS_11BasicStringIcEERKNS_6BundleES7_",
+    "_ZNK3bmw6Parcel8readBoolERb"
+   ],
+   "channels": null
+  },
+  {
+   "folder": "fault-codes",
+   "plugin": "FaultCodes",
+   "name": "Fault memory",
+   "description": "Read and clear the fault memory of the engine and the head unit.",
+   "etch": 219,
+   "log": "fault-codes",
+   "files": [
+    {
+     "name": "dtc-texts.txt",
+     "size": 14078,
+     "cksum": 295703889,
+     "exec": false
+    },
+    {
+     "name": "FaultCodes.manifest",
+     "size": 716,
+     "cksum": 654596431,
+     "exec": false
+    },
+    {
+     "name": "FaultCodes.xml",
+     "size": 7643,
+     "cksum": 1395871547,
+     "exec": false
+    },
+    {
+     "name": "FaultCodes_ALL_Images.zip",
+     "size": 22,
+     "cksum": 2952020891,
+     "exec": false
+    },
+    {
+     "name": "FaultCodes_ALL_Texts.zip",
+     "size": 3220,
+     "cksum": 2920156291,
+     "exec": false
+    },
+    {
+     "name": "libFaultCodes.so",
+     "size": 41320,
+     "cksum": 3563594755,
+     "exec": false
+    },
+    {
+     "name": "nbt_faults",
+     "size": 17900,
+     "cksum": 3941866461,
+     "exec": true
+    },
+    {
+     "name": "nbt_log",
+     "size": 12068,
+     "cksum": 1573220763,
+     "exec": true
+    }
+   ],
+   "framework": [
+    "_ZN3bmw11BasicStringIcEC1EPKc",
+    "_ZN3bmw11BasicStringIcED1Ev",
+    "_ZN3bmw13DataTableBase5clearEv",
+    "_ZN3bmw13DataTableBaseC2EPNS_3MapIjNS_7VariantEEEj",
+    "_ZN3bmw6ParcelC1Eb",
+    "_ZN3bmw9PluginApp10addHandlerEjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp11setPropertyEjjRKNS_6ParcelE",
+    "_ZN3bmw9PluginApp11updateModelEjPKc",
+    "_ZN3bmw9PluginApp11updateModelEjRKNS_13DataTableBaseE",
+    "_ZN3bmw9PluginApp12triggerEventEj",
+    "_ZN3bmw9PluginApp12triggerEventEjRKNS_6ParcelE",
+    "_ZN3bmw9PluginApp19cdsGetPropertyAsyncERNS_11BasicStringIcEERKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp33cdsAddPropertyChangedEventHandlerERNS_11BasicStringIcEEjRKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp4postEPNS_8RunnableEj",
+    "_ZN3bmw9PluginApp4stopEv",
+    "_ZN3bmw9PluginApp5startEv",
+    "_ZN3bmw9PluginAppC2ERNS_11IDispatcherENS_11BasicStringIcEERKNS_6BundleES7_",
+    "_ZNK3bmw13DataTableBase2atEjj",
+    "_ZNK3bmw6Parcel8readBoolERb",
+    "_ZNK3bmw6Parcel9readInt32ERi"
+   ],
+   "channels": null
+  }
+ ]
+}

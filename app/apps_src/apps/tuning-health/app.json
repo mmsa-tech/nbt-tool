@@ -1,0 +1,15 @@
+{
+  "name": "Tuning Health",
+  "description": "Boost, rail pressure and lambda against targets, plus charge air, oil and coolant temperatures.",
+  "image": "docs/images/tuning-health.png",
+  "order": 9,
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/tuning-health"
+}

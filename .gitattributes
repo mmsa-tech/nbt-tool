@@ -9,3 +9,4 @@
 *.ico binary
 *.ttf binary
 app/xdrive/nbt_xdrive binary
+app/apps/** -text

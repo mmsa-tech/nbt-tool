@@ -1,0 +1,15 @@
+{
+  "name": "Temperatures",
+  "description": "Coolant, engine oil, gearbox oil and charge air temperatures in °C.",
+  "image": "docs/images/engine-temperatures.png",
+  "order": 8,
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/engine-temperatures"
+}

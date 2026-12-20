@@ -1,0 +1,15 @@
+{
+  "name": "Performance",
+  "description": "Live engine speed, road speed, torque, coolant and oil temperatures.",
+  "image": "docs/images/performance-boost.png",
+  "order": 2,
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/boost-sport"
+}

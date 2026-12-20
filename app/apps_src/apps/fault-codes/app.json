@@ -1,0 +1,15 @@
+{
+  "name": "Fault memory",
+  "description": "Read and clear the fault memory of the engine and the head unit.",
+  "image": "docs/images/fault-codes.png",
+  "order": 8,
+  "license": "GPL-3.0-only AND PolyForm-Noncommercial-1.0.0",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/fault-codes"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Acceleration Timer",
+  "description": "0–100, 100–200 and 80–120 km/h times with last and best results.",
+  "image": "docs/images/acceleration-timer.png",
+  "order": 3,
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/acceleration-timer"
+}

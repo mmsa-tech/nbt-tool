@@ -1,0 +1,8 @@
+{
+  "comment": "Diagnostic tables the profiles are generated from, with the address of their control unit.",
+  "tables": {
+    "MEVD172": "12", "MEVD172Y": "12", "MEVD1724": "12", "MEVD1725": "12", "MSD87": "12", "MSV90": "12",
+    "D72N47A0": "12", "D73N57A0": "12", "D73N57E0": "12",
+    "GSB231": "18", "GSZFB1": "18", "GS100A": "18", "DKG_10": "18", "GKEHY23": "18"
+  }
+}

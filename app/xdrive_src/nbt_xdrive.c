@@ -142,6 +142,30 @@ static int lock_file(void)
     return -1;
 }
 
+/* ---- the reader lock the iDrive apps share (myNBT pages, Fault memory): never two MOST users at once.
+ * fcntl F_SETLK on one file, released by the kernel when this process ends. QNX: F_SETLK 6, F_WRLCK 2,
+ * struct flock { s16 type, whence; s32 zero1; s32 start, start_hi, len, len_hi; s32 pid; u32 sysid; } */
+#ifdef MOST_HOST
+#define READER_LOCK "/tmp/boost-and-torque-reader.lock"
+#define O_WR_CREAT (1 | 0x40)
+#define SETLK 6
+#else
+#define READER_LOCK "/fs/ram3/boost-and-torque-reader.lock"
+#define O_WR_CREAT (1 | 0x100)
+#define SETLK 6
+#endif
+int fcntl(int fd, int cmd, ...);
+static int reader_lock(void)
+{
+    struct { short type, whence; int zero1, start, start_hi, len, len_hi, pid; unsigned sysid; } fl;
+    int fd = open(READER_LOCK, O_WR_CREAT, 0644);
+    if (fd < 0) return 0;                       /* no RAM disk file: nobody else can hold it either */
+    memset_(&fl, 0, sizeof fl);
+    fl.type = 2;
+    if (fcntl(fd, SETLK, &fl) == -1) { close(fd); return -1; }
+    return 0;                                   /* fd stays open until exit */
+}
+
 /* ---- DSI / MOST ---- */
 static u32 g_app[1024] __attribute__((aligned(16)));
 static volatile int g_conn, g_client_ok, g_down, g_done;
@@ -650,6 +674,11 @@ int main(int argc, char **argv)
     }
     if (lock_file() != 0) {
         out("XD ERROR busy\nUI_STATUS Busy, another check is running\n");
+        exit(5);
+    }
+    if (reader_lock() != 0) {
+        out("XD ERROR busy\nUI_STATUS Busy, an iDrive app is reading the car\n");
+        unlock_file();
         exit(5);
     }
     memset_(thread, 0, sizeof thread);

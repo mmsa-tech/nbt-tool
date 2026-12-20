@@ -1,0 +1,15 @@
+{
+  "name": "Trip and Fuel",
+  "description": "Live fuel consumption, range, trip averages and distance, temperatures and battery charge.",
+  "image": "docs/images/trip-and-fuel.png",
+  "order": 6,
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/trip-and-fuel"
+}

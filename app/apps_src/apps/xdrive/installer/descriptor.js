@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Apps Manager entry point for the xDrive status page
+const { sportDescriptor } = require('#nbt/sport-status');
+const { loadPayload, validatePayload } = require('./payload');
+const paths = require('./paths');
+
+module.exports = sportDescriptor(paths, loadPayload, validatePayload);

@@ -1,0 +1,125 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""PC test of apps_mode: the NBT is a temporary folder, its shell is Git Bash (cksum, mv, ls as on QNX).
+
+    py -3.13 -B test_apps_mode.py
+"""
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import apps_mode  # noqa: E402
+
+BASH = next((p for p in (r"C:\Program Files\Git\bin\bash.exe", shutil.which("bash")) if p and Path(p).exists()), "bash")
+FAULTS = """fault-codes 1
+op 0 read all
+unit 12 ok 2 0B1C2D
+fault 12 2A2800 2F DME text one
+fault 12 CD8B04 08 DME text two
+unit 29 no-reply 0 -
+unit 63 ok 0 01A2B3
+end done
+"""
+CLEAR = """fault-codes 1
+op 0 clear 12
+clear 12 cleared
+unit 12 ok 0 0B1C2D
+end done
+"""
+
+
+class FakeShell:
+    def __init__(self, root, log):
+        self.root, self.log, self.commands = root, log, []
+
+    def connect(self):
+        pass
+
+    def close(self):
+        pass
+
+    def run(self, command, stdin=None, timeout=60.0, quiet=False, check=False, **kw):
+        self.commands.append(command)
+        if command.startswith("LD_LIBRARY_PATH=") and "/nbt_faults' " in command:
+            return 0, (CLEAR if "clear-now" in command else FAULTS).encode(), ""
+        p = subprocess.run([BASH, "-c", command], input=stdin or b"", capture_output=True, timeout=timeout)
+        if check and p.returncode:
+            raise apps_mode.FixError("command failed: %s\n%s" % (command, p.stderr.decode()))
+        return p.returncode, p.stdout, p.stderr.decode()
+
+
+def main():
+    tmp = Path(tempfile.mkdtemp(prefix="nbt_apps_"))
+    root = tmp.as_posix()
+    (tmp / "Plugins/NbtXdMode").mkdir(parents=True)
+    (tmp / "Plugins/NbtXdMode/NbtXdMode.manifest").write_text("<id>211</id>")
+    (tmp / "lib").mkdir()
+    for name in apps_mode.FRAMEWORK:
+        shutil.copyfile(HERE / "xdrive_src/hmi-libs" / name, tmp / "lib" / name)
+    apps_mode.PLUGINS, apps_mode.FRAMEWORK_DIR, apps_mode.FAULT_TOOL_DIR = root + "/Plugins", root + "/lib", root + "/ram3"
+    shells = []
+
+    def shell(self):
+        shells.append(FakeShell(root, self.log))
+        return shells[-1]
+    apps_mode.AppsMode._shell = shell
+    lines = []
+    ctx = {"ssh": {}, "plugins": [a["plugin"] for a in apps_mode.load_index()["apps"]], "engine": "MEVD1724"}
+    failures = []
+
+    def check(name, ok):
+        print(("PASS " if ok else "FAIL ") + name)
+        if not ok:
+            failures.append(name)
+
+    r = apps_mode.run_operation("status", ctx, lines.append)
+    check("status: all absent", r["success"] and set(r["apps"].values()) == {"absent"})
+    r = apps_mode.run_operation("install", ctx, lines.append)
+    check("install: success", r["success"])
+    check("install: all installed", set(r.get("apps", {}).values()) == {"installed"})
+    d = tmp / "Plugins/TuningHealth"
+    check("channels: N20 file", (d / "channels").read_text().startswith("12 4205 2 0.078125 1 0 0\n"))
+    check("armed written", (d / "armed").read_text() == "1\n")
+    check("no tmp left", not list(tmp.glob("Plugins/*/*.tmp")))
+    cmds = [c for c in shells[1].commands if "TuningHealth" in c]
+    manifest_at = max(i for i, c in enumerate(cmds) if "TuningHealth.manifest.tmp' &&" in c)
+    check("manifest copied after every other file", all(
+        i < manifest_at for i, c in enumerate(cmds) if ".tmp' && cksum" in c and "manifest" not in c
+        and "armed" not in c and "channels" not in c))
+    (d / "disabled").write_text("1\n")
+    r = apps_mode.run_operation("status", ctx, lines.append)
+    check("status: disabled seen", r["apps"]["TuningHealth"] == "disabled")
+    (tmp / "Plugins/XDrive/nbt_sport").write_bytes(b"changed")
+    r = apps_mode.run_operation("status", ctx, lines.append)
+    check("status: changed file = outdated", r["apps"]["XDrive"] == "outdated")
+    # an Etch clash refuses before anything is copied
+    (tmp / "Plugins/Other").mkdir()
+    (tmp / "Plugins/Other/Other.manifest").write_text("<id>225</id>")
+    r = apps_mode.run_operation("install", dict(ctx, plugins=["Temperatures"]), lines.append)
+    check("etch clash refused", not r["success"] and "Other" in r["message"])
+    shutil.rmtree(tmp / "Plugins/Other")
+    # a framework without the symbols refuses
+    (tmp / "lib/libCoreFramework.A.so").write_bytes((HERE / "xdrive_src/hmi-libs/libAppFramework.A.so").read_bytes())
+    r = apps_mode.run_operation("install", dict(ctx, plugins=["Temperatures"]), lines.append)
+    check("missing framework symbols refused", not r["success"])
+    shutil.copyfile(HERE / "xdrive_src/hmi-libs/libCoreFramework.A.so", tmp / "lib/libCoreFramework.A.so")
+    r = apps_mode.run_operation("scan", ctx, lines.append)
+    check("scan: 2 units answered, 2 faults", r["success"] and "2" in r["message"]
+          and any("2A2800" in line for line in r["fault_lines"]))
+    r = apps_mode.run_operation("clear", dict(ctx, units=["12"]), lines.append)
+    check("clear: cleared", r["success"] and r["faults"]["units"][0].get("clear") == "cleared")
+    r = apps_mode.run_operation("logs", ctx, lines.append)
+    check("logs: runs", r["success"])
+    r = apps_mode.run_operation("uninstall", ctx, lines.append)
+    check("uninstall: all absent", r["success"] and set(r["apps"].values()) == {"absent"})
+    check("other plugin untouched", (tmp / "Plugins/NbtXdMode/NbtXdMode.manifest").exists())
+    shutil.rmtree(tmp, ignore_errors=True)
+    print("%d failed" % len(failures))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

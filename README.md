@@ -2,9 +2,9 @@
 
 # NBT Tool
 
-**A Windows app for the BMW NBT head unit (F-series): SSH, iPhone / Apple Music, Ukrainian language, xDrive mode**
+**A Windows app for the BMW NBT head unit (F-series): SSH, iPhone / Apple Music, Ukrainian language, xDrive mode, iDrive apps**
 
-`1.4.0` · by **MMSA TECH** · English | [Українська](README.uk.md)
+`1.5.0` · by **MMSA TECH** · English | [Українська](README.uk.md)
 
 <img src="docs/img/en_tab3_xd.png" alt="NBT Tool — xDrive mode" width="900">
 
@@ -23,6 +23,7 @@ PuTTY, WinSCP and manual shell commands:
 | 🎵 | **iPhone · Apple Music FIX** | Patches `iofs-mediabt.so` so the iPhone plays as plain Bluetooth audio, and Apple Music no longer restarts at the first song | [docs/en/02-apple-music-fix.md](docs/en/02-apple-music-fix.md) |
 | 🇺🇦 | **Ukrainian language** | Ukrainian in place of «Русский» or «English UK» in `text.db`, with a backup, cksum checks and a revert. BMW and BMW i | [docs/en/03-ukrainian.md](docs/en/03-ukrainian.md) |
 | ⚙️ | **xDrive mode** | Front axle off / on (RWD / AWD) from the PC or straight from the iDrive menu, with no OBD plug | [docs/en/04-xdrive-mode.md](docs/en/04-xdrive-mode.md) |
+| 📊 | **Apps** | Installs iDrive pages (Performance, Acceleration Timer, Trip and Fuel, Temperatures, Tuning Health, xDrive, Fault memory) and reads / clears the fault memory of every control unit | [docs/en/07-apps.md](docs/en/07-apps.md) |
 
 Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en/06-language-tools.md) ·
 [changelog (UA)](app/CHANGELOG.txt)
@@ -48,7 +49,7 @@ Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en
 
 ## Quick start
 
-1. **Build the exe** (once): Python 3.13 → double-click `app\build.bat` → `app\dist\NBT_Tool_1.4.0.exe`. See [05-build](docs/en/05-build.md).
+1. **Build the exe** (once): Python 3.13 → double-click `app\build.bat` → `app\dist\NBT_Tool_1.5.0.exe`. See [05-build](docs/en/05-build.md).
 2. **Connect the ENET cable** to the OBD port, switch the ignition on, close E-Sys / ISTA.
 3. **SSH access / NBT** tab → «FIND CAR» → «OPEN SSH».
 4. Then use any tab. Every operation writes each step to the log on the right, which you can copy or save.
@@ -89,6 +90,7 @@ docs/                     documentation UA / EN, diagrams, screenshots
 | SSH, Apple Music FIX, Ukrainian (BMW) | ✅ validated on an F25 X3 2016, NBT_M15392A |
 | Ukrainian on BMW i | ✅ validated in a BMW i (`ro/bmwi/db`) |
 | xDrive mode 1.4.0 (over MOST) | ⚠️ passes the simulation tests, not yet run in a car |
+| Apps and fault reading 1.5.0 | ⚠️ built and checked on the PC, not yet run in a car |
 
 ## Authors
 
@@ -97,6 +99,7 @@ docs/                     documentation UA / EN, diagrams, screenshots
 
 ## Credits
 
+- iDrive apps: Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon (GPL-3.0). Fault texts: [biofotis/nbt-android-auto](https://github.com/biofotis/nbt-android-auto). Details: [NOTICE.md](NOTICE.md).
 - [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp): the iDrive plugin mechanism (`bmw::PluginApp`).
 - [SFGtoha/NBTxDrive](https://github.com/SFGtoha/NBTxDrive) (and [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck)): diagnostics through the MOST tunnel 06.F0. nbt_xdrive itself is new code.
 - SSH reference: [docs/en/reference/ssh_unlock_spec.md](docs/en/reference/ssh_unlock_spec.md).

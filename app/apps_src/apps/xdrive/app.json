@@ -1,0 +1,15 @@
+{
+  "name": "xDrive",
+  "description": "Read-only DSC function, transfer case request and front axle torque reported by LMV.",
+  "image": "docs/images/xdrive.png",
+  "order": 10,
+  "license": "GPL-3.0-only",
+  "installer": "installer/descriptor.js",
+  "authors": [
+    {
+      "name": "Kammelleon",
+      "github": "Kammelleon"
+    }
+  ],
+  "project": "https://github.com/Kammelleon/myNBT-iD4-Apps/tree/main/apps/xdrive"
+}
