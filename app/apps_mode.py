@@ -4,16 +4,13 @@ iDrive apps for a plain NBT: the engine behind NBT Tool's "Додатки" tab. 
 
 The pages are myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon (GPL-3.0), built by
 apps_src/build_all.py into apps/<Plugin>/ with apps/apps.json (sizes, POSIX cksums, framework imports). The MOST
-reader and the fault reader nbt_faults are MMSA TECH's own.
+reader and the Fault memory page's reader nbt_faults are MMSA TECH's own.
 
 Install follows myNBT's order: the NBT's own framework libraries must export every symbol the page imports; 'armed'
 and the manifest go first, every file is written as <name>.tmp and checked with cksum, then moved into place, the
 manifest last; the start guard is reset and 'armed' is written at the end. A page whose start is not proven turns
 itself off, and a restart of iDrive alone in the same boot does that too, so the NBT is restarted only as a whole:
 by the diagnostic reset (tab 1, ENET) or by a sleep cycle of the car. Never /sbin/shutdown, never slay HmiMain3D.
-
-Faults: nbt_faults reads every unit of dtc-texts.txt (22 F1 50, 19 02 0C) and clears one unit (14 FF FF FF) only
-after the DME has just said 0 rpm and 0 km/h.
 """
 import json
 import struct
@@ -28,11 +25,8 @@ ATTRIBUTION = "Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://gith
 PLUGINS = "/var/opt/hmi/data/rw/Plugins"
 FRAMEWORK_DIR = "/opt/hmi/lib"
 FRAMEWORK = ("libAppFramework.A.so", "libCoreFramework.A.so")
-LIBS = "LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib:/boot/lib "
-FAULT_TOOL_DIR = "/fs/ram3/nbt-faults-tool"
 GUARD = ("armed", "attempt", "attempt.tmp", "disabled", "disabled.tmp", "proven", "proven.tmp", "displayed",
          "displayed.tmp", "active", "active.tmp")
-SCAN_TIMEOUT = 660.0
 OWN_ETCH = {211: "NbtXdMode"}
 DEFAULT_ENGINE = "MEVD1724"            # N20 (Misha's car); "" keeps the N55 values the pages have built in
 ENGINES = {"MEVD1724": "N20 (MEVD17.2.4)", "MEVD1725": "N26 / N20 (MEVD17.2.5)", "MEVD172": "N55 (MEVD17.2)",
@@ -91,84 +85,8 @@ def load_index():
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def parse_faults(text):
-    """nbt_faults output -> {units: [{unit, state, count, variant, faults: [...], more, clear}], end}"""
-    units, order, end = {}, [], None
-    for line in text.splitlines():
-        parts = line.strip().split(" ", 4)
-        if parts[0] == "unit" and len(parts) >= 5:
-            u = parts[1]
-            if u not in units:
-                order.append(u)
-            units[u] = dict(units.get(u, {}), unit=u, state=parts[2], count=int(parts[3]) if parts[3].isdigit() else 0,
-                            variant=parts[4], faults=[], more=0)
-        elif parts[0] == "fault" and len(parts) >= 4 and parts[1] in units:
-            units[parts[1]]["faults"].append({"code": parts[2], "status": parts[3],
-                                              "text": parts[4] if len(parts) > 4 else ""})
-        elif parts[0] == "more" and len(parts) >= 3 and parts[1] in units:
-            units[parts[1]]["more"] = int(parts[2]) if parts[2].isdigit() else 0
-        elif parts[0] == "clear" and len(parts) >= 3:
-            units.setdefault(parts[1], {"unit": parts[1], "faults": []})["clear"] = parts[2]
-            if parts[1] not in order:
-                order.append(parts[1])
-        elif parts[0] == "end":
-            end = " ".join(parts[1:])
-    return {"units": [units[u] for u in order], "end": end}
-
-
-UNIT_NAMES_CACHE = {}
-
-
-def unit_names():
-    """address -> name from the 'A' lines of the bundled dtc-texts.txt"""
-    if not UNIT_NAMES_CACHE:
-        path = resource("apps/FaultCodes/dtc-texts.txt")
-        if path.exists():
-            for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-                if line.startswith("A ") and "|" in line:
-                    address, _, name = line[2:].partition("|")
-                    UNIT_NAMES_CACHE[address.strip().upper()] = name.strip()
-    return UNIT_NAMES_CACHE
-
-
-STATE_TEXT = {"ok": "відповів", "no-reply": "не відповів", "incomplete": "відповідь неповна", "busy": "зайнято"}
-CLEAR_TEXT = {"cleared": "стерто", "unknown": "блок не підтвердив", "blocked-engine": "заблоковано: двигун працює",
-              "blocked-moving": "заблоковано: машина рухається",
-              "blocked-unknown": "заблоковано: DME не сказав оберти / швидкість"}
-
-
-def outcome_text(value, table):
-    if value.startswith("refused-"):
-        return T("відмова %s") % value[len("refused-"):]
-    return T(table.get(value, value))
-
-
-def fault_lines(report):
-    names = unit_names()
-    lines = []
-    for unit in report["units"]:
-        u = unit["unit"]
-        state = unit.get("state", "")
-        if state == "no-reply":
-            continue
-        head = "%s %s" % (u, names.get(u, ""))
-        if "clear" in unit:
-            c = unit["clear"]
-            lines.append("%s — %s" % (head, outcome_text(c, CLEAR_TEXT)))
-        if not state:
-            continue
-        status = outcome_text(state, STATE_TEXT)
-        lines.append("%s · SW %s · %s · %s" % (head, unit.get("variant", "-"), status,
-                                              T("помилок: %d") % unit.get("count", 0)))
-        for f in unit["faults"]:
-            lines.append("    %s  [%s]  %s" % (f["code"], f["status"], f["text"] or T("(немає опису)")))
-        if unit.get("more"):
-            lines.append("    " + T("…і ще %d") % unit["more"])
-    return lines
-
-
 class AppsMode:
-    """All operations return a dict for the GUI: success, message, apps (state per plugin), faults."""
+    """All operations return a dict for the GUI: success, message, apps (state per plugin)."""
 
     def __init__(self, ctx, log):
         self.ctx, self.log = ctx, log
@@ -371,86 +289,11 @@ class AppsMode:
                 "message": T("Журнали додатків прочитано (%d).") % len(parts) if parts else
                 T("Журналів додатків на NBT немає.")}
 
-    # -- faults of every unit
-    def _fault_tool(self, sh):
-        """the installed FaultCodes copy, else a copy in RAM (gone after a restart)"""
-        d = "%s/FaultCodes" % PLUGINS
-        code, _, _ = sh.run("test -x '%s/nbt_faults' && test -f '%s/dtc-texts.txt'" % (d, d), quiet=True)
-        states = self._states(sh)
-        if code == 0 and states.get("FaultCodes") in ("installed", "proven", "disabled"):
-            return d
-        files = self._payload(self.apps["FaultCodes"])
-        sh.run("mkdir -p '%s'" % FAULT_TOOL_DIR, check=True, quiet=True)
-        for name in ("nbt_faults", "dtc-texts.txt"):
-            self._upload(sh, "%s/%s" % (FAULT_TOOL_DIR, name), files[name])
-        sh.run("chmod 755 '%s/nbt_faults'" % FAULT_TOOL_DIR, check=True, quiet=True)
-        return FAULT_TOOL_DIR
-
-    def _faults(self, verb):
-        sh = self._shell()
-        try:
-            d = self._fault_tool(sh)
-            self.log(T("Опитую блоки (до кількох хвилин; блоки, яких немає в машині, мовчать)…"))
-            code, out, _ = sh.run(LIBS + "'%s/nbt_faults' '%s' %s" % (d, d, verb), timeout=SCAN_TIMEOUT, quiet=True)
-        finally:
-            sh.close()
-        if code is None:
-            raise FixError(T("nbt_faults не відповів за %d с.") % SCAN_TIMEOUT)
-        report = parse_faults(out.decode("utf-8", "replace"))
-        if report["end"] is None:
-            raise FixError(T("nbt_faults не запустився на NBT (код %s).") % code)
-        return report
-
-    def scan(self):
-        units = self.ctx.get("units")
-        report = self._faults("scan" + (" " + ",".join(units) if units else ""))
-        answered = [u for u in report["units"] if u.get("state") and u["state"] != "no-reply"]
-        total = sum(u.get("count", 0) + u.get("more", 0) for u in answered)
-        lines = fault_lines(report)
-        for line in lines:
-            self.log(line)
-        end = report["end"]
-        if end == "busy":
-            return {"success": False, "faults": report, "fault_lines": lines,
-                    "message": T("Зараз машину читає сторінка в iDrive. Вийди з неї і спробуй ще раз.")}
-        return {"success": end == "done", "faults": report, "fault_lines": lines,
-                "message": T("Блоків відповіло: %d · помилок: %d.") % (len(answered), total) if end == "done"
-                else T("Читання перервано: %s") % end}
-
-    def clear(self):
-        units = [u for u in self.ctx.get("units", []) if len(u) == 2]
-        if not units:
-            return {"success": False, "message": T("Немає блоків для стирання.")}
-        merged = {"units": [], "end": "done"}
-        for u in units:
-            report = self._faults("clear-now " + u)
-            merged["units"] += report["units"]
-            if report["end"] != "done":
-                merged["end"] = report["end"]
-                break
-            outcome = next((x.get("clear") for x in report["units"] if x["unit"] == u and "clear" in x), "")
-            if outcome.startswith("blocked"):
-                merged["end"] = "blocked"
-                break
-        lines = fault_lines(merged)
-        for line in lines:
-            self.log(line)
-        cleared = sum(1 for x in merged["units"] if x.get("clear") == "cleared")
-        if merged["end"] == "blocked":
-            message = T("Стирання заблоковано: двигун має бути заглушений, машина стоїть (запалювання увімкнене).")
-        elif merged["end"] == "busy":
-            message = T("Зараз машину читає сторінка в iDrive. Вийди з неї і спробуй ще раз.")
-        else:
-            message = T("Стерто в %d з %d блоків. Нижче — що лишилось після повторного читання.") % (cleared, len(units))
-        return {"success": merged["end"] == "done", "faults": merged, "fault_lines": lines, "message": message}
-
-
-OPERATIONS = {"status": "status", "install": "install", "uninstall": "uninstall", "logs": "logs", "scan": "scan",
-              "clear": "clear"}
+OPERATIONS = {"status": "status", "install": "install", "uninstall": "uninstall", "logs": "logs"}
 
 
 def run_operation(name, ctx, log):
-    """Entry point for the GUI thread. ctx: ssh {host, port, user, password}, plugins, engine, units."""
+    """Entry point for the GUI thread. ctx: ssh {host, port, user, password}, plugins, engine."""
     started = time.monotonic()
     try:
         result = getattr(AppsMode(ctx, log), OPERATIONS[name])()

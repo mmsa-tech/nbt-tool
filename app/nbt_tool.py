@@ -4,7 +4,7 @@
 Menu "SSH доступ / NBT": open SSH on the original BMW NBT over ENET (runs the nbt_ssh_open engine).
 Menu "iPhone · Apple Music": the iofs-mediabt fix over SSH (mediabt_fix).
 Menu "Українська мова": Ukrainian text.db (textdb_loc).  Menu "xDrive mode": xdrive_mode.
-Menu "Додатки": iDrive apps (myNBT-iD4-Apps by Kamil Bugla) and the fault memory of every unit (apps_mode).
+Menu "Додатки": iDrive apps (myNBT-iD4-Apps by Kamil Bugla) (apps_mode).
 No network actions occur on startup.
 """
 import contextlib
@@ -80,8 +80,6 @@ APPS_ACTIONS = {
     "install": "Встановлення додатків",
     "uninstall": "Видалення додатків",
     "logs": "Журнали додатків",
-    "scan": "Читання помилок усіх блоків",
-    "clear": "Стирання помилок",
 }
 LOC_ACTIONS = {
     "install": "Встановлення української",
@@ -554,8 +552,6 @@ class NbtToolWindow:
         self.apps_state_vars = {}
         self.apps_engine = tk.StringVar(value=apps_mode.ENGINES[apps_mode.DEFAULT_ENGINE])
         self.apps_message = LText(root, "Вибери додатки і натисни «Перевірити стан».")
-        self.faults_message = LText(root, "Читає всі блоки машини через NBT (MOST). Запалювання увімкнене.")
-        self.faults_found = []          # units with faults after the last read
         self.status_bar = LText(root, "Готово")
         self._style()
         self._build()
@@ -1008,7 +1004,7 @@ class NbtToolWindow:
             self.xd_buttons.append(b)
         self._label(inner, "hint", self.xd_message).pack(anchor="w", fill="x", pady=(8, 0))
 
-    # ---- tab 5: iDrive apps and fault memory ------------------------------------------------------
+    # ---- tab 5: iDrive apps ----------------------------------------------------------------------
     def _build_apps_tab(self, page):
         try:
             index = apps_mode.load_index()["apps"]
@@ -1057,18 +1053,6 @@ class NbtToolWindow:
         ctk.CTkLabel(inner, text=apps_mode.ATTRIBUTION, font=self.F["small"], text_color=MUT, anchor="w").pack(
             anchor="w", fill="x", pady=(4, 0))
 
-        flt, inner = self._card(page, "ПОМИЛКИ ВСІХ БЛОКІВ")
-        flt.pack(fill="x")
-        holder, b = self._button(inner, "list", "Прочитати помилки всіх блоків", lambda: self.start_apps("scan"))
-        holder.pack(fill="x")
-        self.apps_buttons.append(b)
-        holder, self.faults_clear_button = self._button(inner, "danger", "Стерти знайдені помилки",
-                                                        lambda: self.start_apps("clear"))
-        holder.pack(fill="x", pady=(8, 0))
-        self.apps_buttons.append(self.faults_clear_button)
-        self._label(inner, "hint", self.faults_message).pack(anchor="w", fill="x", pady=(8, 0))
-        self._hint(inner, "Стирання: двигун заглушений, машина стоїть. NBT перевіряє це в DME перед кожним блоком. "
-                          "Нічого не записується, крім команди стирання.").pack(anchor="w", fill="x", pady=(4, 0))
         self._ssh_note(page)
 
     def _apps_engine_table(self):
@@ -1102,23 +1086,11 @@ class NbtToolWindow:
         if operation == "uninstall" and not messagebox.askokcancel(T("Видалити додатки"), T(
                 "Видалити з NBT: %s?") % names, parent=self.root):
             return
-        if operation == "clear":
-            if not self.faults_found:
-                messagebox.showinfo(T("Стирання помилок"), T("Спершу «Прочитати помилки всіх блоків»."),
-                                    parent=self.root)
-                return
-            if not messagebox.askokcancel(T("Стерти помилки"), T(
-                    "Стерти пам'ять помилок у блоках: %s?\n\nДвигун має бути заглушений, машина стоїть. Записи "
-                    "зникнуть назавжди — збережи звіт (журнал), якщо він потрібен.") % ", ".join(self.faults_found),
-                    parent=self.root):
-                return
-            ctx["units"] = list(self.faults_found)
         if operation == "logs":
             ctx["plugins"] = plugins
         self.result = None
         self.save_result_button.configure(state="disabled")
-        target = self.faults_message if operation in ("scan", "clear") else self.apps_message
-        target.put(APPS_ACTIONS[operation] + "…")
+        self.apps_message.put(APPS_ACTIONS[operation] + "…")
         self.status_bar.put(APPS_ACTIONS[operation] + "…")
         self._append_log("")
         self._append_log("—— %s ——" % T(APPS_ACTIONS[operation]))
@@ -1136,12 +1108,7 @@ class NbtToolWindow:
                                                   "proven": "працює ✔", "outdated": "стара версія",
                                                   "partial": "неповний", "disabled": "вимкнувся сам"}.get(state, state))
         self._append_log(("✔ " if result.get("success") else "✖ ") + result.get("message", ""))
-        if operation in ("scan", "clear"):
-            report = result.get("faults") or {"units": []}
-            self.faults_found = [u["unit"] for u in report["units"] if u.get("count", 0) or u.get("more", 0)]
-            self.faults_message.put("%s", result.get("message", ""))
-        else:
-            self.apps_message.put("%s", result.get("message", ""))
+        self.apps_message.put("%s", result.get("message", ""))
         if operation == "logs" and result.get("logs"):
             path = filedialog.asksaveasfilename(parent=self.root, title=T("Зберегти журнал"), defaultextension=".txt",
                                                 initialfile="NBT_apps_logs_%s.txt" % datetime.now().strftime(
@@ -1244,7 +1211,7 @@ class NbtToolWindow:
         for var in (self.nbt_status, self.ssh_status, self.phase, self.fix_state, self.fix_backup,
                     self.fix_media, self.fix_message, self.loc_state, self.loc_backup, self.loc_message,
                     self.xd_state, self.xd_plugin, self.xd_message, self.status_bar,
-                    self.xd_reason, self.ssh_target, self.apps_message, self.faults_message,
+                    self.xd_reason, self.ssh_target, self.apps_message,
                     *self.apps_state_vars.values()):
             var.render()
 

@@ -23,7 +23,7 @@ PuTTY, WinSCP and manual shell commands:
 | 🎵 | **iPhone · Apple Music FIX** | Patches `iofs-mediabt.so` so the iPhone plays as plain Bluetooth audio, and Apple Music no longer restarts at the first song | [docs/en/02-apple-music-fix.md](docs/en/02-apple-music-fix.md) |
 | 🇺🇦 | **Ukrainian language** | Ukrainian in place of «Русский» or «English UK» in `text.db`, with a backup, cksum checks and a revert. BMW and BMW i | [docs/en/03-ukrainian.md](docs/en/03-ukrainian.md) |
 | ⚙️ | **xDrive mode** | Front axle off / on (RWD / AWD) from the PC or straight from the iDrive menu, with no OBD plug | [docs/en/04-xdrive-mode.md](docs/en/04-xdrive-mode.md) |
-| 📊 | **Apps** | Installs iDrive pages (Performance, Acceleration Timer, Trip and Fuel, Temperatures, Tuning Health, xDrive, Fault memory) and reads / clears the fault memory of every control unit | [docs/en/07-apps.md](docs/en/07-apps.md) |
+| 📊 | **Apps** | Installs iDrive pages (Performance, Acceleration Timer, Trip and Fuel, Temperatures, Tuning Health, xDrive, Fault memory) | [docs/en/07-apps.md](docs/en/07-apps.md) |
 
 Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en/06-language-tools.md) ·
 [changelog (UA)](app/CHANGELOG.txt)
@@ -90,7 +90,7 @@ docs/                     documentation UA / EN, diagrams, screenshots
 | SSH, Apple Music FIX, Ukrainian (BMW) | ✅ validated on an F25 X3 2016, NBT_M15392A |
 | Ukrainian on BMW i | ✅ validated in a BMW i (`ro/bmwi/db`) |
 | xDrive mode 1.4.0 (over MOST) | ⚠️ passes the simulation tests, not yet run in a car |
-| Apps and fault reading 1.5.0 | ⚠️ built and checked on the PC, not yet run in a car |
+| Apps 1.5.0 | ⚠️ built and checked on the PC, not yet run in a car |
 
 ## Authors
 

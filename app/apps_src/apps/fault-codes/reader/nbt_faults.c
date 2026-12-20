@@ -1,13 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* nbt_faults (MMSA TECH): fault memory reader for the Fault memory page and for NBT Tool.
+/* nbt_faults (MMSA TECH): fault memory reader for the Fault memory page.
  *
- * Page (exchange.md):  nbt_faults <dir> read <op>
- *                      nbt_faults <dir> clear <unit> <until_ms> <op>          units 12 and 63 only
- * NBT Tool:            nbt_faults <dir> scan                                  every unit of dtc-texts.txt
- *                      nbt_faults <dir> scan <unit>[,<unit>...]
- *                      nbt_faults <dir> clear-now <unit>                      engine off and car still, checked here
- * Records as exchange.md describes them; the page's go to the RAM result file, NBT Tool's to standard output.
- * Services: 22 F1 50, 19 02 0C, 14 FF FF FF, and for NBT Tool's clear the DME's 01 0C / 01 0D. Nothing else.
+ *   nbt_faults <dir> read <op>
+ *   nbt_faults <dir> clear <unit> <until_ms> <op>          units 12 and 63 only
+ * Records as exchange.md describes them, written to the RAM result file. The page itself allows a clear only with
+ * the engine off and the car still, and passes <until>.
+ * Services: 22 F1 50, 19 02 0C, 14 FF FF FF. Nothing else.
  * Unit 63 (the NBT) answers on its local HSFZ port 127.0.0.1:6801, every other unit through the MOST tunnel.
  */
 #include "apps/fault-codes/ram_files.h"
@@ -27,7 +25,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { MAX_FAULTS = 64, MAX_UNITS = 128, TEXT_BYTES = 120, GAP_MS = 250, REPLY_MS = 2000, SCAN_ID_MS = 1200 };
+enum { MAX_FAULTS = 64, TEXT_BYTES = 120, GAP_MS = 250, REPLY_MS = 2000 };
 enum { HEAD_UNIT = 0x63, ENGINE = 0x12, TESTER = 0xF4 };
 
 static long long now_ms(void)
@@ -38,8 +36,7 @@ static long long now_ms(void)
 }
 static void sleep_ms(long long ms) { if (ms > 0) usleep((useconds_t)(ms * 1000)); }
 
-/* ---- output: the page's result file, or standard output for NBT Tool ---- */
-static int page_mode;
+/* ---- output: the page's result file ---- */
 static char result[32768];
 static unsigned result_n;
 static unsigned long long op_id;
@@ -52,7 +49,6 @@ static void put(const char *format, ...)
     n = vsnprintf(result + result_n, sizeof result - result_n, format, ap);
     va_end(ap);
     if (n > 0 && result_n + (unsigned)n < sizeof result) result_n += (unsigned)n;
-    if (!page_mode && n > 0) { fwrite(result + result_n - n, 1, (size_t)n, stdout); fflush(stdout); }
 }
 
 static void replace_file(const char *path, const char *data, unsigned n)
@@ -71,15 +67,13 @@ static void progress(unsigned unit, const char *step)
     char line[96];
     int n = unit ? snprintf(line, sizeof line, "op %llu %02X %s\n", op_id, unit, step)
                  : snprintf(line, sizeof line, "op %llu - %s\n", op_id, step);
-    if (page_mode) replace_file(RAM3_FAULTS_PROGRESS, line, (unsigned)n);
-    else fprintf(stderr, "progress %s", line);
+    replace_file(RAM3_FAULTS_PROGRESS, line, (unsigned)n);
 }
 
 static void finish(const char *end)
 {
     put("end %s\n", end);
-    if (page_mode) replace_file(RAM3_FAULTS_RESULT, result, result_n);
-    fflush(stdout);
+    replace_file(RAM3_FAULTS_RESULT, result, result_n);
     /* DSI keeps its callbacks until the process ends */
     _exit(strcmp(end, "done") ? 1 : 0);
 }
@@ -105,7 +99,6 @@ static int take_lock(long long until)
 
 /* ---- fault texts: "A <unit>|<name>" and "C <unit>[,<unit>] <code>|<text>" ---- */
 static char texts[96 * 1024];
-static unsigned unit_list[MAX_UNITS], unit_count;
 
 static void load_texts(const char *dir)
 {
@@ -117,19 +110,6 @@ static void load_texts(const char *dir)
     n = read(fd, texts, sizeof texts - 1);
     close(fd);
     texts[n > 0 ? n : 0] = 0;
-    {
-        const char *p = texts;
-        while (*p && unit_count < MAX_UNITS) {
-            if (p[0] == 'A' && p[1] == ' ') {
-                char *end;
-                unsigned long unit = strtoul(p + 2, &end, 16);
-                if (end != p + 2 && *end == '|' && unit > 0 && unit < 0xF0) unit_list[unit_count++] = (unsigned)unit;
-            }
-            p = strchr(p, '\n');
-            if (!p) break;
-            p++;
-        }
-    }
 }
 
 static int has_unit(const char *list, unsigned unit)
@@ -274,8 +254,6 @@ static int request(unsigned unit, const unsigned char *req, unsigned n, unsigned
 }
 
 /* ---- reading one unit ---- */
-static unsigned scan_id_ms = REPLY_MS;
-
 static void read_unit(unsigned unit)
 {
     static const unsigned char identify[] = { 0x22, 0xF1, 0x50 }, faults[] = { 0x19, 0x02, 0x0C };
@@ -284,7 +262,7 @@ static void read_unit(unsigned unit)
     unsigned codes[MAX_FAULTS], status[MAX_FAULTS], count = 0, more = 0, i;
     int n;
     progress(unit, "identifying");
-    n = request(unit, identify, 3, a, sizeof a, (int)scan_id_ms);
+    n = request(unit, identify, 3, a, sizeof a, REPLY_MS);
     if (n < 0) { put("unit %02X no-reply 0 -\n", unit); return; }
     if (n >= 6 && a[0] == 0x62 && a[1] == 0xF1 && a[2] == 0x50) snprintf(variant, sizeof variant, "%02X%02X%02X", a[3], a[4], a[5]);
     else if (!(n >= 3 && a[0] == 0x7F)) snprintf(state, sizeof state, "incomplete");
@@ -320,19 +298,6 @@ static const char *clear_unit(unsigned unit)
     if (n >= 1 && a[0] == 0x54) return "cleared";
     if (n >= 3 && a[0] == 0x7F) { snprintf(outcome, sizeof outcome, "refused-%02X", a[2]); return outcome; }
     return "unknown";
-}
-
-/* NBT Tool's clear: the DME must say 0 rpm and 0 km/h now */
-static const char *car_still(void)
-{
-    static const unsigned char rpm[] = { 0x01, 0x0C }, speed[] = { 0x01, 0x0D };
-    unsigned char a[32];
-    int n = request(ENGINE, rpm, 2, a, sizeof a, REPLY_MS);
-    if (n < 4 || a[0] != 0x41 || a[1] != 0x0C) return "blocked-unknown";
-    if (a[2] || a[3]) return "blocked-engine";
-    n = request(ENGINE, speed, 2, a, sizeof a, REPLY_MS);
-    if (n < 3 || a[0] != 0x41 || a[1] != 0x0D) return "blocked-unknown";
-    return a[2] ? "blocked-moving" : 0;
 }
 
 static unsigned parse_unit(const char *s)
@@ -374,42 +339,6 @@ static void page_clear(unsigned unit, unsigned long long until)
     finish("done");
 }
 
-static void tool_scan(const char *only)
-{
-    unsigned i, list[MAX_UNITS], n = 0;
-    if (only) {
-        const char *p = only;
-        while (*p && n < MAX_UNITS) {
-            char two[3] = { p[0], p[0] ? p[1] : 0, 0 };
-            unsigned u = parse_unit(two);
-            if (!u) finish("failed unit");
-            list[n++] = u;
-            p += 2;
-            if (*p == ',') p++;
-            else if (*p) finish("failed unit");
-        }
-    } else {
-        for (i = 0; i < unit_count; i++) list[n++] = unit_list[i];
-        scan_id_ms = SCAN_ID_MS;
-    }
-    put("op %llu read %s\n", op_id, only ? only : "all");
-    if (!take_lock(now_ms() + 25000)) finish("busy");
-    for (i = 0; i < n; i++) read_unit(list[i]);
-    finish("done");
-}
-
-static void tool_clear(unsigned unit)
-{
-    const char *blocked;
-    put("op %llu clear %02X\n", op_id, unit);
-    if (!take_lock(now_ms() + 25000)) finish("busy");
-    blocked = car_still();
-    if (blocked) put("clear %02X %s\n", unit, blocked);
-    else put("clear %02X %s\n", unit, clear_unit(unit));
-    read_unit(unit);
-    finish("done");
-}
-
 static void on_alarm(int unused)
 {
     (void)unused;
@@ -424,28 +353,16 @@ int main(int argc, char **argv)
     if (argc < 3) finish("failed usage");
     load_texts(argv[1]);
     if (!strcmp(argv[2], "read") && argc == 4) {
-        page_mode = 1;
         op_id = parse_number(argv[3]);
         alarm(90);
         page_read();
     }
     if (!strcmp(argv[2], "clear") && argc == 6) {
         unsigned unit = parse_unit(argv[3]);
-        page_mode = 1;
         op_id = parse_number(argv[5]);
         alarm(45);
         if (unit != ENGINE && unit != HEAD_UNIT) finish("failed unit");
         page_clear(unit, parse_number(argv[4]));
-    }
-    if (!strcmp(argv[2], "scan") && (argc == 3 || argc == 4)) {
-        alarm(600);
-        tool_scan(argc == 4 ? argv[3] : 0);
-    }
-    if (!strcmp(argv[2], "clear-now") && argc == 4) {
-        unsigned unit = parse_unit(argv[3]);
-        alarm(60);
-        if (!unit) finish("failed unit");
-        tool_clear(unit);
     }
     finish("failed usage");
     return 1;

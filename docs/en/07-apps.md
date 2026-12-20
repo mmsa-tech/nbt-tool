@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-# iDrive apps and faults of all units
+# iDrive apps
 
 The «Apps» page (NBT Tool 1.5.0). It works over SSH only (opened on the first page).
 
@@ -39,16 +39,8 @@ written anew, so the apps carry none of myNBT's PolyForm code. Licenses: [NOTICE
 A page that did not start properly turns itself off (state «turned itself off»). Install it again and send the
 «App logs».
 
-## Faults of all units
-
-- «Read faults of all units»: the NBT asks all ~108 addresses of the list in turn (`22 F1 50` software version,
-  `19 02 0C` faults). Units the car does not have stay silent. Takes up to a few minutes. The result goes to the log.
-- «Clear the faults found»: only the units with faults. Before each unit `nbt_faults` asks the DME for rpm and speed and
-  clears (`14 FF FF FF`) only at 0 rpm and 0 km/h. The unit is read again afterwards.
-- If an iDrive page that reads the car is open, NBT Tool says «busy». Leave the page.
-
 ## Safety
 
-- The only write is the fault memory clear command. No coding, nothing else.
-- The pages, `nbt_xdrive` and `nbt_faults` share one lock: two of them never talk to the units at once.
+- The page writes nothing to the car's control units: it only copies the app files to the NBT.
+- The pages and `nbt_xdrive` share one lock: two of them never talk to the units at once.
 - Removal: the manifest first (iDrive stops loading the page), then the folder.

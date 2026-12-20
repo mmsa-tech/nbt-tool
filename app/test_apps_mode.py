@@ -14,23 +14,6 @@ sys.path.insert(0, str(HERE))
 import apps_mode  # noqa: E402
 
 BASH = next((p for p in (r"C:\Program Files\Git\bin\bash.exe", shutil.which("bash")) if p and Path(p).exists()), "bash")
-FAULTS = """fault-codes 1
-op 0 read all
-unit 12 ok 2 0B1C2D
-fault 12 2A2800 2F DME text one
-fault 12 CD8B04 08 DME text two
-unit 29 no-reply 0 -
-unit 63 ok 0 01A2B3
-end done
-"""
-CLEAR = """fault-codes 1
-op 0 clear 12
-clear 12 cleared
-unit 12 ok 0 0B1C2D
-end done
-"""
-
-
 class FakeShell:
     def __init__(self, root, log):
         self.root, self.log, self.commands = root, log, []
@@ -43,8 +26,6 @@ class FakeShell:
 
     def run(self, command, stdin=None, timeout=60.0, quiet=False, check=False, **kw):
         self.commands.append(command)
-        if command.startswith("LD_LIBRARY_PATH=") and "/nbt_faults' " in command:
-            return 0, (CLEAR if "clear-now" in command else FAULTS).encode(), ""
         p = subprocess.run([BASH, "-c", command], input=stdin or b"", capture_output=True, timeout=timeout)
         if check and p.returncode:
             raise apps_mode.FixError("command failed: %s\n%s" % (command, p.stderr.decode()))
@@ -59,7 +40,7 @@ def main():
     (tmp / "lib").mkdir()
     for name in apps_mode.FRAMEWORK:
         shutil.copyfile(HERE / "xdrive_src/hmi-libs" / name, tmp / "lib" / name)
-    apps_mode.PLUGINS, apps_mode.FRAMEWORK_DIR, apps_mode.FAULT_TOOL_DIR = root + "/Plugins", root + "/lib", root + "/ram3"
+    apps_mode.PLUGINS, apps_mode.FRAMEWORK_DIR = root + "/Plugins", root + "/lib"
     shells = []
 
     def shell(self):
@@ -106,11 +87,6 @@ def main():
     r = apps_mode.run_operation("install", dict(ctx, plugins=["Temperatures"]), lines.append)
     check("missing framework symbols refused", not r["success"])
     shutil.copyfile(HERE / "xdrive_src/hmi-libs/libCoreFramework.A.so", tmp / "lib/libCoreFramework.A.so")
-    r = apps_mode.run_operation("scan", ctx, lines.append)
-    check("scan: 2 units answered, 2 faults", r["success"] and "2" in r["message"]
-          and any("2A2800" in line for line in r["fault_lines"]))
-    r = apps_mode.run_operation("clear", dict(ctx, units=["12"]), lines.append)
-    check("clear: cleared", r["success"] and r["faults"]["units"][0].get("clear") == "cleared")
     r = apps_mode.run_operation("logs", ctx, lines.append)
     check("logs: runs", r["success"])
     r = apps_mode.run_operation("uninstall", ctx, lines.append)

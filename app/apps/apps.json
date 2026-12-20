@@ -536,7 +536,7 @@
     {
      "name": "FaultCodes_ALL_Texts.zip",
      "size": 3220,
-     "cksum": 2920156291,
+     "cksum": 2064796143,
      "exec": false
     },
     {
@@ -547,8 +547,8 @@
     },
     {
      "name": "nbt_faults",
-     "size": 17900,
-     "cksum": 3941866461,
+     "size": 15952,
+     "cksum": 1584718735,
      "exec": true
     },
     {
