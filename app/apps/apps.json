@@ -24,19 +24,19 @@
     {
      "name": "BoostSport_ALL_Images.zip",
      "size": 424454,
-     "cksum": 3723815518,
+     "cksum": 1577386535,
      "exec": false
     },
     {
      "name": "BoostSport_ALL_Texts.zip",
      "size": 2211,
-     "cksum": 2603095748,
+     "cksum": 470662051,
      "exec": false
     },
     {
      "name": "libBoostSport.so",
-     "size": 59464,
-     "cksum": 3669899517,
+     "size": 60160,
+     "cksum": 2256050028,
      "exec": false
     },
     {
@@ -113,19 +113,19 @@
     {
      "name": "AccelerationTimer_ALL_Images.zip",
      "size": 602239,
-     "cksum": 3172147872,
+     "cksum": 1223709888,
      "exec": false
     },
     {
      "name": "AccelerationTimer_ALL_Texts.zip",
      "size": 2083,
-     "cksum": 537131538,
+     "cksum": 2880086559,
      "exec": false
     },
     {
      "name": "libAccelerationTimer.so",
-     "size": 62520,
-     "cksum": 256772415,
+     "size": 63216,
+     "cksum": 4153334659,
      "exec": false
     },
     {
@@ -183,8 +183,8 @@
    "files": [
     {
      "name": "libTripAndFuel.so",
-     "size": 67296,
-     "cksum": 2612238792,
+     "size": 68008,
+     "cksum": 2403555207,
      "exec": false
     },
     {
@@ -220,13 +220,13 @@
     {
      "name": "TripAndFuel_ALL_Images.zip",
      "size": 658742,
-     "cksum": 4124285301,
+     "cksum": 2939386068,
      "exec": false
     },
     {
      "name": "TripAndFuel_ALL_Texts.zip",
      "size": 2122,
-     "cksum": 4144059984,
+     "cksum": 2025540544,
      "exec": false
     }
    ],
@@ -272,8 +272,8 @@
    "files": [
     {
      "name": "libTemperatures.so",
-     "size": 61068,
-     "cksum": 3056969028,
+     "size": 61772,
+     "cksum": 2928598528,
      "exec": false
     },
     {
@@ -303,13 +303,13 @@
     {
      "name": "Temperatures_ALL_Images.zip",
      "size": 561417,
-     "cksum": 2893579408,
+     "cksum": 707571406,
      "exec": false
     },
     {
      "name": "Temperatures_ALL_Texts.zip",
      "size": 2078,
-     "cksum": 1522271247,
+     "cksum": 3962452537,
      "exec": false
     }
    ],
@@ -355,8 +355,8 @@
    "files": [
     {
      "name": "libTuningHealth.so",
-     "size": 64364,
-     "cksum": 1059267696,
+     "size": 65052,
+     "cksum": 3122967484,
      "exec": false
     },
     {
@@ -386,13 +386,13 @@
     {
      "name": "TuningHealth_ALL_Images.zip",
      "size": 388333,
-     "cksum": 1893752113,
+     "cksum": 3998692960,
      "exec": false
     },
     {
      "name": "TuningHealth_ALL_Texts.zip",
      "size": 2041,
-     "cksum": 419278983,
+     "cksum": 2567378688,
      "exec": false
     }
    ],
@@ -438,8 +438,8 @@
    "files": [
     {
      "name": "libXDrive.so",
-     "size": 58028,
-     "cksum": 3482896779,
+     "size": 58716,
+     "cksum": 865096308,
      "exec": false
     },
     {
@@ -469,13 +469,13 @@
     {
      "name": "XDrive_ALL_Images.zip",
      "size": 139058,
-     "cksum": 3149424644,
+     "cksum": 4077230045,
      "exec": false
     },
     {
      "name": "XDrive_ALL_Texts.zip",
      "size": 2012,
-     "cksum": 2481224727,
+     "cksum": 1704680393,
      "exec": false
     }
    ],
@@ -530,13 +530,13 @@
     {
      "name": "FaultCodes_ALL_Images.zip",
      "size": 3823,
-     "cksum": 3185809008,
+     "cksum": 739056444,
      "exec": false
     },
     {
      "name": "FaultCodes_ALL_Texts.zip",
      "size": 2873,
-     "cksum": 4163168482,
+     "cksum": 1500058708,
      "exec": false
     },
     {
@@ -579,6 +579,84 @@
     "_ZNK3bmw6Parcel8readBoolERb"
    ],
    "channels": null
+  },
+  {
+   "folder": "engine-n20",
+   "plugin": "EngineN20",
+   "name": "Engine N20",
+   "description": "N20 engine: misfires and ignition angle per cylinder, VANOS, Valvetronic valve lift and mixture corrections.",
+   "etch": 228,
+   "log": "engine-n20",
+   "files": [
+    {
+     "name": "EngineN20.manifest",
+     "size": 657,
+     "cksum": 1037287775,
+     "exec": false
+    },
+    {
+     "name": "EngineN20.xml",
+     "size": 11353,
+     "cksum": 52369559,
+     "exec": false
+    },
+    {
+     "name": "EngineN20_ALL_Images.zip",
+     "size": 19138,
+     "cksum": 1483289520,
+     "exec": false
+    },
+    {
+     "name": "EngineN20_ALL_Texts.zip",
+     "size": 2040,
+     "cksum": 113014492,
+     "exec": false
+    },
+    {
+     "name": "libEngineN20.so",
+     "size": 62604,
+     "cksum": 2191922207,
+     "exec": false
+    },
+    {
+     "name": "nbt_log",
+     "size": 12068,
+     "cksum": 1573220763,
+     "exec": true
+    },
+    {
+     "name": "nbt_sport",
+     "size": 24568,
+     "cksum": 897572327,
+     "exec": true
+    }
+   ],
+   "framework": [
+    "_ZN3bmw11BasicStringIcEC1EPKc",
+    "_ZN3bmw11BasicStringIcED1Ev",
+    "_ZN3bmw6ParcelC1Eb",
+    "_ZN3bmw7ImageIDC1Ej",
+    "_ZN3bmw9PluginApp10addHandlerEjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp11updateModelEjPKc",
+    "_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE",
+    "_ZN3bmw9PluginApp11updateModelEjb",
+    "_ZN3bmw9PluginApp12triggerEventEj",
+    "_ZN3bmw9PluginApp12triggerEventEjRKNS_6ParcelE",
+    "_ZN3bmw9PluginApp19cdsGetPropertyAsyncERNS_11BasicStringIcEERKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp33cdsAddPropertyChangedEventHandlerERNS_11BasicStringIcEEjRKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp4postEPNS_8RunnableEj",
+    "_ZN3bmw9PluginApp4stopEv",
+    "_ZN3bmw9PluginApp5startEv",
+    "_ZN3bmw9PluginAppC2ERNS_11IDispatcherENS_11BasicStringIcEERKNS_6BundleES7_",
+    "_ZNK3bmw6Parcel8readBoolERb"
+   ],
+   "channels": {
+    "MEVD172": "12 4B23 2 1 1 0 0\n12 4B32 2 1 1 0 0\n12 4B31 2 1 1 0 0\n12 4B25 2 1 1 0 0\n12 4A49 2 0.1 1 0 1\n-\n-\n-\n-\n-\n-\n-\n-\n-\n12 5807 2 3.052e-05 1 0 0\n12 5806 2 3.052e-05 1 0 0\n",
+    "MEVD1724": "12 4B23 2 1 1 0 0\n12 4B32 2 1 1 0 0\n12 4B31 2 1 1 0 0\n12 4B25 2 1 1 0 0\n12 4A49 2 0.1 1 0 1\n12 4A4D 2 0.1 1 0 1\n12 4A4A 2 0.1 1 0 1\n12 4A4C 2 0.1 1 0 1\n12 59F3 2 0.1 1 0 1\n12 59F7 2 0.1 1 0 1\n12 59F1 2 0.1 1 0 1\n12 59F5 2 0.1 1 0 1\n12 4602 2 0.001 1 0 0\n12 4603 2 0.001 1 0 0\n12 5807 2 3.052e-05 1 0 0\n12 5806 2 3.052e-05 1 0 0\n",
+    "MEVD1725": "12 4B23 2 1 1 0 0\n12 4B32 2 1 1 0 0\n12 4B31 2 1 1 0 0\n12 4B25 2 1 1 0 0\n12 4A49 2 0.1 1 0 1\n12 4A4D 2 0.1 1 0 1\n12 4A4A 2 0.1 1 0 1\n12 4A4C 2 0.1 1 0 1\n-\n-\n-\n-\n12 4602 2 0.001 1 0 0\n12 4603 2 0.001 1 0 0\n12 5807 2 3.052e-05 1 0 0\n12 5806 2 3.052e-05 1 0 0\n",
+    "MEVD172Y": "12 4B23 2 1 1 0 0\n12 4B32 2 1 1 0 0\n12 4B31 2 1 1 0 0\n12 4B25 2 1 1 0 0\n12 4A49 2 0.1 1 0 1\n-\n-\n-\n12 59F3 2 0.1 1 0 1\n12 59F7 2 0.1 1 0 1\n12 59F1 2 0.1 1 0 1\n12 59F5 2 0.1 1 0 1\n12 4602 2 0.001 1 0 0\n12 4603 2 0.001 1 0 0\n12 5807 2 3.052e-05 1 0 0\n12 4A81 2 3.052e-05 1 0 0\n"
+   }
   }
  ]
 }

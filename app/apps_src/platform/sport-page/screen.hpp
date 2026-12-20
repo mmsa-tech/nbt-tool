@@ -7,7 +7,7 @@
 #include <stdint.h>
 
 namespace sport_page {
-enum { max_images = 60, max_feeds = 8 };
+enum { max_images = 60, max_feeds = 8, max_texts = 24, text_bytes = 48 };
 
 struct Feed {
     const char* property;
@@ -40,6 +40,10 @@ public:
     virtual bool dmeFallback() const { return false; }
     // the units to show from the next select on; a screen starts with metric_units()
     virtual void units(const units::Choice&) {}
+    // iDrive labels from firstText() on, filled after each select; empty on a blank page
+    virtual unsigned firstText() const { return 0; }
+    virtual unsigned textCount() const { return 0; }
+    virtual void text(unsigned, char* out, unsigned) const { *out = 0; }
 
 protected:
     ~Screen() {}

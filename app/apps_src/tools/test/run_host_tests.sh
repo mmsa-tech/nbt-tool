@@ -109,6 +109,8 @@ for test in test_page_host test_page_review_host; do
         "$FAULTS/draw.cpp" "$FAULTS/screen_calls.cpp" "$FAULTS/operations.cpp" "$FAULTS/timers.cpp" -o "$test"
     run "$test"
 done
+g++ -std=c++03 $F "$ROOT/apps/engine-n20/page/test_engine_host.cpp" -o test_engine_host
+run test_engine_host
 sh "$ROOT/apps/fault-codes/reader/test_host.sh"
 XDRIVE="$ROOT/apps/xdrive"
 g++ -std=c++11 $F -pthread $DIDS -DSPORT_PAGE_RAW_LIMIT=0xFFFFFFFFu "$XDRIVE/page/test_status_host.cpp" \

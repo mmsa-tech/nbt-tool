@@ -20,7 +20,7 @@ Page::Page(bmw::IDispatcher& d, const char* name, const bmw::Bundle& params, con
       hasImage_(false),
       subscribed_(false), proofDone_(present(files.proven)), drawn_(present(files.displayed)), trial_(false),
       imagePending_(false), visitPending_(false),
-      screen_(screen), timing_(screen.timing()), readings_(screen.readings()), images_(),
+      screen_(screen), timing_(screen.timing()), readings_(screen.readings()), images_(), texts_(), written_(),
       seen_(0), timer_(0), queued_(0), live_(0), blankTries_(0), guardTries_(0),
       faults_(0), readerStarts_(0), proofTries_(0), proofAsks_(0),
       visits_(0), valid_(0), changes_(0), asks_(0), timeouts_(0),

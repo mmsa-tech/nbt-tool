@@ -501,6 +501,76 @@
      "add": 0.0,
      "unit": "s",
      "source": "STAT_ZEIT_MOTOR_STEHT_WERT"
+    },
+    "misfire_1": {
+     "did": "4B23",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B23_WERT"
+    },
+    "misfire_2": {
+     "did": "4B32",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B32_WERT"
+    },
+    "misfire_3": {
+     "did": "4B31",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B31_WERT"
+    },
+    "misfire_4": {
+     "did": "4B25",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B25_WERT"
+    },
+    "ignition_1": {
+     "did": "4A49",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ZUENDWINKEL_ZYL1_WERT"
+    },
+    "mixture_adaptation": {
+     "did": "5807",
+     "bytes": 2,
+     "signed": false,
+     "mul": 3.052e-05,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_LAMBDA_ADAPTION_MULTIPLIKATIV_GRUPPE1_WERT"
+    },
+    "lambda_controller": {
+     "did": "5806",
+     "bytes": 2,
+     "signed": false,
+     "mul": 3.052e-05,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_INTEGRATOR_BANK1_WERT"
     }
    }
   },
@@ -656,6 +726,166 @@
      "add": 0.0,
      "unit": "s",
      "source": "STAT_ZEIT_MOTOR_STEHT_WERT"
+    },
+    "misfire_1": {
+     "did": "4B23",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B23_WERT"
+    },
+    "misfire_2": {
+     "did": "4B32",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B32_WERT"
+    },
+    "misfire_3": {
+     "did": "4B31",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B31_WERT"
+    },
+    "misfire_4": {
+     "did": "4B25",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B25_WERT"
+    },
+    "ignition_1": {
+     "did": "4A49",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ZUENDWINKEL_ZYL1_WERT"
+    },
+    "ignition_2": {
+     "did": "4A4D",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ZUENDWINKEL_ZYL2_WERT"
+    },
+    "ignition_3": {
+     "did": "4A4A",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ZUENDWINKEL_ZYL3_WERT"
+    },
+    "ignition_4": {
+     "did": "4A4C",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ZUENDWINKEL_ZYL4_WERT"
+    },
+    "vanos_intake": {
+     "did": "59F3",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ENWS_I_EINLASSSPREIZUNG_WERT"
+    },
+    "vanos_intake_target": {
+     "did": "59F7",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ENWS_S_AUSLASSSPREIZUNG_WERT"
+    },
+    "vanos_exhaust": {
+     "did": "59F1",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ANWS_I_AUSLASSSPREIZUNG_WERT"
+    },
+    "vanos_exhaust_target": {
+     "did": "59F5",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ANWS_S_AUSLASSSPREIZUNG_WERT"
+    },
+    "valve_lift": {
+     "did": "4602",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "mm",
+     "source": "STAT_0X4602_WERT"
+    },
+    "valve_lift_target": {
+     "did": "4603",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "mm",
+     "source": "STAT_0X4603_WERT"
+    },
+    "mixture_adaptation": {
+     "did": "5807",
+     "bytes": 2,
+     "signed": false,
+     "mul": 3.052e-05,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_LAMBDA_ADAPTION_MULTIPLIKATIV_GRUPPE1_WERT"
+    },
+    "lambda_controller": {
+     "did": "5806",
+     "bytes": 2,
+     "signed": false,
+     "mul": 3.052e-05,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_INTEGRATOR_BANK1_WERT"
     }
    }
   },
@@ -811,6 +1041,126 @@
      "add": 0.0,
      "unit": "s",
      "source": "STAT_ZEIT_MOTOR_STEHT_WERT"
+    },
+    "misfire_1": {
+     "did": "4B23",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B23_WERT"
+    },
+    "misfire_2": {
+     "did": "4B32",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B32_WERT"
+    },
+    "misfire_3": {
+     "did": "4B31",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B31_WERT"
+    },
+    "misfire_4": {
+     "did": "4B25",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B25_WERT"
+    },
+    "ignition_1": {
+     "did": "4A49",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ZUENDWINKEL_ZYL1_WERT"
+    },
+    "ignition_2": {
+     "did": "4A4D",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ZUENDWINKEL_ZYL2_WERT"
+    },
+    "ignition_3": {
+     "did": "4A4A",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ZUENDWINKEL_ZYL3_WERT"
+    },
+    "ignition_4": {
+     "did": "4A4C",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ZUENDWINKEL_ZYL4_WERT"
+    },
+    "valve_lift": {
+     "did": "4602",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "mm",
+     "source": "STAT_0X4602_WERT"
+    },
+    "valve_lift_target": {
+     "did": "4603",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "mm",
+     "source": "STAT_0X4603_WERT"
+    },
+    "mixture_adaptation": {
+     "did": "5807",
+     "bytes": 2,
+     "signed": false,
+     "mul": 3.052e-05,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_LAMBDA_ADAPTION_MULTIPLIKATIV_GRUPPE1_WERT"
+    },
+    "lambda_controller": {
+     "did": "5806",
+     "bytes": 2,
+     "signed": false,
+     "mul": 3.052e-05,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_INTEGRATOR_BANK1_WERT"
     }
    }
   },
@@ -976,6 +1326,136 @@
      "add": 0.0,
      "unit": "s",
      "source": "STAT_ZEIT_MOTOR_STEHT_WERT"
+    },
+    "misfire_1": {
+     "did": "4B23",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B23_WERT"
+    },
+    "misfire_2": {
+     "did": "4B32",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B32_WERT"
+    },
+    "misfire_3": {
+     "did": "4B31",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B31_WERT"
+    },
+    "misfire_4": {
+     "did": "4B25",
+     "bytes": 2,
+     "signed": false,
+     "mul": 1.0,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4B25_WERT"
+    },
+    "ignition_1": {
+     "did": "4A49",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ZUENDWINKEL_ZYL1_WERT"
+    },
+    "vanos_intake": {
+     "did": "59F3",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ENWS_I_EINLASSSPREIZUNG_WERT"
+    },
+    "vanos_intake_target": {
+     "did": "59F7",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ENWS_S_AUSLASSSPREIZUNG_WERT"
+    },
+    "vanos_exhaust": {
+     "did": "59F1",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ANWS_I_AUSLASSSPREIZUNG_WERT"
+    },
+    "vanos_exhaust_target": {
+     "did": "59F5",
+     "bytes": 2,
+     "signed": true,
+     "mul": 0.1,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "°kw",
+     "source": "STAT_ANWS_S_AUSLASSSPREIZUNG_WERT"
+    },
+    "valve_lift": {
+     "did": "4602",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "mm",
+     "source": "STAT_0X4602_WERT"
+    },
+    "valve_lift_target": {
+     "did": "4603",
+     "bytes": 2,
+     "signed": false,
+     "mul": 0.001,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "mm",
+     "source": "STAT_0X4603_WERT"
+    },
+    "mixture_adaptation": {
+     "did": "5807",
+     "bytes": 2,
+     "signed": false,
+     "mul": 3.052e-05,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_LAMBDA_ADAPTION_MULTIPLIKATIV_GRUPPE1_WERT"
+    },
+    "lambda_controller": {
+     "did": "4A81",
+     "bytes": 2,
+     "signed": false,
+     "mul": 3.052e-05,
+     "div": 1.0,
+     "add": 0.0,
+     "unit": "",
+     "source": "STAT_0X4A81_WERT"
     }
    }
   },

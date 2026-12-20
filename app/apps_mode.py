@@ -34,6 +34,43 @@ ENGINES = {"MEVD1724": "N20 (MEVD17.2.4)", "MEVD1725": "N26 / N20 (MEVD17.2.5)",
            "D72N47A0": "N47 diesel", "D73N57A0": "N57 diesel", "D73N57E0": "N57 diesel (E0)"}
 
 
+# free space the NBT keeps after an install: other mods (CarPlay, Android Auto) and iDrive itself need room too
+SPACE_RESERVE_KB = 20 * 1024
+SPACE_SCRIPT = ("df -k %s/. /fs/ram3/. 2>/dev/null; echo '##'; du -sk %s/* 2>/dev/null; echo '##'; "
+                "pidin info 2>/dev/null | head -n 4" % (PLUGINS, PLUGINS))
+
+
+def parse_df(text):
+    """(total, used, available) in KB per line of df -k that has them, in the order df printed them"""
+    found = []
+    for line in text.splitlines():
+        numbers = [int(t) for t in line.split() if t.isdigit()]
+        if len(numbers) >= 3 and not line.lower().startswith("filesystem"):
+            found.append(tuple(numbers[:3]))
+    return found
+
+
+def parse_du(text):
+    """plugin folder name -> KB, from du -sk lines"""
+    sizes = {}
+    for line in text.splitlines():
+        parts = line.split(None, 1)
+        if len(parts) == 2 and parts[0].isdigit():
+            sizes[parts[1].rstrip("/").split("/")[-1]] = int(parts[0])
+    return sizes
+
+
+def parse_memory(text):
+    """(free, total) MB from pidin info's FreeMem:<free>Mb/<total>Mb, or None"""
+    import re
+    match = re.search(r"FreeMem:\s*(\d+)\s*([KMG])b?\s*/\s*(\d+)\s*([KMG])b?", text, re.I)
+    if not match:
+        return None
+    scale = {"k": 1 / 1024, "m": 1, "g": 1024}
+    free, total = (int(match.group(i)) * scale[match.group(i + 1).lower()] for i in (1, 3))
+    return int(free), int(total)
+
+
 def resource(name):
     import sys
     base = getattr(sys, "_MEIPASS", None)
@@ -189,10 +226,42 @@ class AppsMode:
                                  "встановлено.") % (app["name"], len(missing), ", ".join(missing[:3])))
             self.log(T("✔ %s: прошивка NBT має всі %d функції iDrive.") % (app["name"], len(app["framework"])))
 
+    # -- room on the NBT: read always, an install that would leave less than the reserve stops before writing
+    def _space(self, sh, chosen=()):
+        code, out, _ = sh.run(SPACE_SCRIPT, quiet=True, timeout=60)
+        df, du, info = (out.decode("utf-8", "replace").split("##") + ["", ""])[:3]
+        disks, sizes, memory = parse_df(df), parse_du(du), parse_memory(info)
+        if sizes:
+            ours = set(self.apps)
+            listed = ", ".join("%s %d КБ%s" % (name, kb, "" if name in ours else T(" (чужий)"))
+                               for name, kb in sorted(sizes.items(), key=lambda item: -item[1]))
+            self.log(T("Плагіни на NBT: %s") % listed)
+        if memory:
+            self.log(T("Оперативна пам'ять NBT: вільно %d МБ з %d МБ.") % memory)
+        if len(disks) != 2:
+            self.log(T("⚠ Не вдалося прочитати вільне місце на NBT (df). Перевірку місця пропущено."))
+            return None
+        (total, used, free), ram = disks
+        self.log(T("Місце для додатків iDrive: вільно %.1f МБ з %.1f МБ; /fs/ram3: вільно %.1f МБ.")
+                 % (free / 1024, total / 1024, ram[2] / 1024))
+        need = 0
+        for plugin in chosen:
+            size = sum(f["size"] for f in self.apps[plugin]["files"])
+            # a reinstall replaces the files already there
+            need += max(0, (size + 1023) // 1024 - sizes.get(plugin, 0))
+        left = free - need
+        if chosen and left < SPACE_RESERVE_KB:
+            raise FixError(T("На NBT замало місця: після встановлення лишиться %.1f МБ, а треба щонайменше "
+                             "%d МБ запасу. Нічого не встановлено.") % (left / 1024, SPACE_RESERVE_KB // 1024))
+        if chosen:
+            self.log(T("✔ Місця досить: після встановлення лишиться %.1f МБ.") % (left / 1024))
+        return left
+
     def status(self):
         sh = self._shell()
         try:
             states = self._states(sh)
+            self._space(sh)
         finally:
             sh.close()
         return {"success": True, "message": T("Стан додатків прочитано."), "apps": states}
@@ -211,6 +280,7 @@ class AppsMode:
                     raise FixError(T("%s: номер Etch %d уже зайнятий плагіном %s. Нічого не встановлено.")
                                    % (self.apps[p]["name"], self.apps[p]["etch"], ", ".join(conflicts)))
             self._framework_check(sh, [self.apps[p] for p in chosen])
+            self._space(sh, chosen)
             for p in chosen:
                 self._install_one(sh, self.apps[p], payloads[p], engine)
             states = self._states(sh)

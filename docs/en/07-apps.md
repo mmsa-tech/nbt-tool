@@ -18,6 +18,7 @@ The «Apps» page (NBT Tool 1.5.0). It works over SSH only (opened on the first 
 | Temperatures | coolant, engine and gearbox oil, charge air |
 | Tuning Health | boost, rail pressure and lambda against targets, temperatures |
 | xDrive | read-only: DSC function, transfer case request, front axle torque |
+| Engine (N20) | per cylinder: misfires and ignition angle; VANOS, Valvetronic valve lift, mixture corrections |
 | Fault memory | faults of every control unit on its own iDrive page: an overview of units, faults with texts, clearing one unit at a time |
 
 The iDrive pages come from myNBT-iD4-Apps (GPL-3.0). The link to the car (MOST) and the fault reader `nbt_faults` are
@@ -38,6 +39,31 @@ written anew, so the apps carry none of myNBT's PolyForm code. Licenses: [NOTICE
 
 A page that did not start properly turns itself off (state «turned itself off»). Install it again and send the
 «App logs».
+
+## Room on the NBT
+
+"Check status" and every install read the free space on the NBT (`df -k` for the plugin folder and `/fs/ram3`),
+the size of each plugin in the Plugins folder, other people's too (CarPlay / Android Auto mods, for example), and
+the free memory (`pidin info`). All of it goes to the tab's log. An install that would leave less than 20 MB free
+stops before the first write. Other plugins are only counted, never changed. When the `df` output cannot be read,
+the log warns and the install goes on as before.
+
+> The `df` and `pidin` output of a real NBT has not been checked yet; the check will be tuned to it.
+
+## Engine (N20)
+
+iDrive → Vehicle information → **Engine**. Read only from the DME (16 values, each about every 2 s, the misfire
+counters every 5 s):
+
+- **Cylinders 1–4**: misfire counter and ignition angle. A red bar under a cylinder means it alone has the most
+  misfires; amber means its ignition angle is 3° or more below the others (the DME is retarding it, for example
+  for knock). The line under the table says the same in words.
+- **VANOS** intake and exhaust and the Valvetronic **valve lift**: actual and target.
+- **Mixture corrections**: adaptation and lambda controller in percent (+ means the DME adds fuel).
+
+The DIDs come from the MEVD17.2.4 (N20) table. The N26 / N20 MEVD17.2.5 table has no VANOS and the N55 lacks
+some values; those fields show "n/a". `--` means not received yet or too old. In split screen the right column
+is hidden.
 
 ## Fault memory: every unit
 

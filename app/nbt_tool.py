@@ -51,7 +51,7 @@ import xdrive_mode
 import apps_mode
 import enet_diag
 
-VERSION = "1.5.2"
+VERSION = "1.5.3"
 HERE = Path(globals().get("__file__") or sys.executable).resolve().parent
 
 ACTIONS = {

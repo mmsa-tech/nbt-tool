@@ -48,6 +48,7 @@ void Page::startVisit(uint64_t now) {
     trial_ = !drawn_ && who == ours;
     started_ = true;
     screen_.enter();
+    memset(written_, 0, sizeof written_);
     entered_ = now;
     fallback_ = Fallback();
     if (screen_.dmeFallback()) fallback_.load(files.guard.directory);
@@ -91,11 +92,33 @@ bool Page::apply(const unsigned* target, bool clearing) {
     return accepted;
 }
 
+// a text is written when it changed or the visit is new; like images, a call that outlived the visit stops
+bool Page::applyTexts(bool clearing) {
+    const unsigned count = screen_.textCount() < unsigned(max_texts) ? screen_.textCount() : unsigned(max_texts);
+    for (unsigned i = 0; i < count; ++i) {
+        char text[text_bytes];
+        if (clearing) text[0] = 0;
+        else screen_.text(i, text, sizeof text);
+        text[sizeof text - 1] = 0;
+        if (written_[i] && !strcmp(texts_[i], text)) continue;
+        pthread_mutex_unlock(&lock_);
+        watch_.call("text", screen_.firstText() + i);
+        const bool ok = updateModel(screen_.firstText() + i, text);
+        watch_.updated(ok);
+        pthread_mutex_lock(&lock_);
+        written_[i] = ok;
+        if (ok) memcpy(texts_[i], text, sizeof text);
+        if (!started_) return true;
+        if (!ok && !clearing) return false;
+    }
+    return true;
+}
+
 bool Page::blank() {
     if (blankTries_ < 5) ++blankTries_;
     unsigned empty[max_images];
     screen_.blank(empty);
-    const bool ok = apply(empty, true);
+    const bool ok = apply(empty, true) && applyTexts(true);
     if (started_ && ok) hasImage_ = false;
     return ok;
 }

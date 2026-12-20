@@ -4,7 +4,7 @@
 
 **Windows-програма для BMW NBT (F-серія): SSH, iPhone / Apple Music, українська мова, xDrive mode, додатки iDrive**
 
-`1.5.2` · by **MMSA TECH** · [English](README.md) | Українська
+`1.5.3` · by **MMSA TECH** · [English](README.md) | Українська
 
 <img src="docs/img/uk_tab3_xd.png" alt="NBT Tool — xDrive mode" width="900">
 
@@ -23,7 +23,7 @@ NBT Tool — один `.exe` для Windows, який робить із голо
 | 🎵 | **iPhone · Apple Music FIX** | Патч `iofs-mediabt.so`: iPhone грає як звичайне Bluetooth-аудіо, Apple Music не стартує з першої пісні за алфавітом | [docs/uk/02-apple-music-fix.md](docs/uk/02-apple-music-fix.md) |
 | 🇺🇦 | **Українська мова** | Українська замість «Русский» або «English UK» у `text.db`, з бекапом, перевіркою cksum і відкатом. BMW і BMW i | [docs/uk/03-ukrainian.md](docs/uk/03-ukrainian.md) |
 | ⚙️ | **xDrive mode** | Вимкнути / увімкнути передній привід (RWD / AWD) з ПК або прямо з меню iDrive, без заглушки в OBD | [docs/uk/04-xdrive-mode.md](docs/uk/04-xdrive-mode.md) |
-| 📊 | **Додатки** | Ставить сторінки iDrive (Performance, Acceleration Timer, Trip and Fuel, Temperatures, Tuning Health, xDrive, Fault memory всіх блоків) | [docs/uk/07-apps.md](docs/uk/07-apps.md) |
+| 📊 | **Додатки** | Ставить сторінки iDrive (Performance, Acceleration Timer, Trip and Fuel, Temperatures, Tuning Health, xDrive, Fault memory всіх блоків, Engine N20) | [docs/uk/07-apps.md](docs/uk/07-apps.md) |
 
 Плюс: [як зібрати exe](docs/uk/05-build.md) · [скрипти мовних пакетів](docs/uk/06-language-tools.md) ·
 [журнал змін](app/CHANGELOG.txt)
@@ -49,7 +49,7 @@ NBT Tool — один `.exe` для Windows, який робить із голо
 
 ## Швидкий старт
 
-1. **Зібрати exe** (раз): Python 3.13 → двічі клацнути `app\build.bat` → `app\dist\NBT_Tool_1.5.2.exe`. Докладно: [05-build](docs/uk/05-build.md).
+1. **Зібрати exe** (раз): Python 3.13 → двічі клацнути `app\build.bat` → `app\dist\NBT_Tool_1.5.3.exe`. Докладно: [05-build](docs/uk/05-build.md).
 2. **Під'єднати ENET-кабель** до OBD, увімкнути запалювання, закрити E-Sys / ISTA.
 3. Вкладка **SSH доступ / NBT** → «ЗНАЙТИ АВТОМОБІЛЬ» → «ВІДКРИТИ SSH».
 4. Далі будь-яка вкладка. Кожна операція пише кожен крок у журнал праворуч. Журнал можна скопіювати або зберегти.
@@ -90,7 +90,7 @@ docs/                     документація UA / EN, схеми, скри
 | SSH, Apple Music FIX, українська (BMW) | ✅ перевірено на F25 X3 2016, NBT_M15392A |
 | Українська BMW i | ✅ перевірено на BMW i (`ro/bmwi/db`) |
 | xDrive mode 1.4.0 (через MOST) | ⚠️ перевірено тестами на імітації, у машині ще не запускався |
-| Додатки 1.5.2 | ⚠️ зібрано й перевірено на ПК, у машині ще не запускалось |
+| Додатки 1.5.3 | ⚠️ зібрано й перевірено на ПК, у машині ще не запускалось |
 
 ## Автори
 

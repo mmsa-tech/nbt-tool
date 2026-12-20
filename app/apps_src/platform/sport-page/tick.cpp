@@ -58,7 +58,7 @@ bool Page::update(uint64_t now) {
     screen_.expire(now);
     unsigned target[max_images];
     screen_.select(data, target);
-    if (!apply(target)) return false;
+    if (!apply(target) || !applyTexts(false)) return false;
     if (!started_ || !shown_) return true;
     now = page_runtime::now_ms();
     if (!now) return false;

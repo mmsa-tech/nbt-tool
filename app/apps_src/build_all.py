@@ -22,7 +22,7 @@ from imports_check import check, needed
 
 LOG_NAMES = {"boost-sport": "boost-sport", "acceleration-timer": "acceleration-timer", "trip-and-fuel": "trip-and-fuel",
              "engine-temperatures": "temperatures", "tuning-health": "tuning-health", "xdrive": "xdrive",
-             "fault-codes": "fault-codes"}
+             "fault-codes": "fault-codes", "engine-n20": "engine-n20"}
 # folder, plugin, build output; the Etch connector id is in the manifest
 APPS = [
     ("boost-sport", "BoostSport", "build/boost-sport/page/payload"),
@@ -32,6 +32,7 @@ APPS = [
     ("tuning-health", "TuningHealth", "build/tuning-health/page/payload"),
     ("xdrive", "XDrive", "build/xdrive/page/payload"),
     ("fault-codes", "FaultCodes", "build/fault-codes/payload"),
+    ("engine-n20", "EngineN20", "build/engine-n20/page/payload"),
 ]
 # the values each app's reader table reads, in its order, and the tables its built-in values come from
 # (platform/ecu-profiles, as myNBT's installer/channels.js and sport-channels.js give them)
@@ -41,6 +42,10 @@ CHANNELS = {
     "engine-temperatures": (["intake_air", "gearbox_oil"], {"12": "MEVD172", "18": "GSB231"}),
     "tuning-health": (["boost_abs", "boost_target", "rail_actual", "rail_target", "lambda_actual", "lambda_target",
                        "intake_air", "ambient"], {"12": "MEVD172"}),
+    "engine-n20": (["misfire_1", "misfire_2", "misfire_3", "misfire_4", "ignition_1", "ignition_2", "ignition_3",
+                    "ignition_4", "vanos_intake", "vanos_intake_target", "vanos_exhaust", "vanos_exhaust_target",
+                    "valve_lift", "valve_lift_target", "mixture_adaptation", "lambda_controller"],
+                   {"12": "MEVD1724"}),
 }
 PROFILES = json.loads((HERE / "platform/ecu-profiles/profiles.json").read_text(encoding="utf-8"))["profiles"]
 VALUES = json.loads((HERE / "platform/ecu-profiles/values.json").read_text(encoding="utf-8"))["values"]

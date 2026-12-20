@@ -62,6 +62,7 @@ private:
     void startVisit(uint64_t);
     bool apply(const unsigned*, bool clearing = false);
     bool blank();
+    bool applyTexts(bool clearing);
     void expireGet(unsigned, uint64_t);
     void reportGap(Subscription&, uint64_t);
     void reportQuiet(Subscription&, uint64_t);
@@ -98,6 +99,8 @@ private:
     const bool timing_;
     const unsigned readings_;
     unsigned images_[max_images];
+    char texts_[max_texts][text_bytes];
+    bool written_[max_texts];
     unsigned seen_, timer_, queued_, live_, blankTries_, guardTries_;
     unsigned faults_, readerStarts_, proofTries_, proofAsks_;
     unsigned visits_, valid_, changes_, asks_, timeouts_;

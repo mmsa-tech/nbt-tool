@@ -775,3 +775,18 @@ def save_language(value):
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps({"language": value}) + "\n", encoding="utf-8")
     os.replace(temporary, path)
+
+# Apps tab: room on the NBT (1.5.3)
+EN.update({
+    ' (чужий)': ' (not ours)',
+    'Плагіни на NBT: %s': 'Plugins on the NBT: %s',
+    "Оперативна пам'ять NBT: вільно %d МБ з %d МБ.": 'NBT memory: %d MB free of %d MB.',
+    '⚠ Не вдалося прочитати вільне місце на NBT (df). Перевірку місця пропущено.':
+        '⚠ Could not read the free space on the NBT (df). The space check was skipped.',
+    'Місце для додатків iDrive: вільно %.1f МБ з %.1f МБ; /fs/ram3: вільно %.1f МБ.':
+        'Room for iDrive apps: %.1f MB free of %.1f MB; /fs/ram3: %.1f MB free.',
+    'На NBT замало місця: після встановлення лишиться %.1f МБ, а треба щонайменше %d МБ запасу. Нічого не встановлено.':
+        'Not enough room on the NBT: %.1f MB would be left after the install, at least %d MB must stay free. '
+        'Nothing was installed.',
+    '✔ Місця досить: після встановлення лишиться %.1f МБ.': '✔ Enough room: %.1f MB stays free after the install.',
+})

@@ -17,6 +17,22 @@
     "battery_voltage": { "ecu": "12", "unit": "v", "match": [{ "info": "^Batteriespannung vo[nm] IBS" }] },
     "battery_temp": { "ecu": "12", "unit": "c", "match": [{ "info": "^Batterietemperatur vom IBS" }] },
     "parking_time": { "ecu": "12", "unit": "s", "match": [{ "result": "STAT_ZEIT_MOTOR_STEHT_WERT" }] },
-    "gearbox_oil": { "ecu": "18", "unit": "c", "match": [{ "result": "STAT_GETRIEBEOELTMEPERATUR_WERT" }] }
+    "gearbox_oil": { "ecu": "18", "unit": "c", "match": [{ "result": "STAT_GETRIEBEOELTMEPERATUR_WERT" }] },
+    "misfire_1": { "ecu": "12", "match": [{ "result": "STAT_0X4B23_WERT" }, { "info": "Zaehler Aussetzerkennung Zylinder 1$" }] },
+    "misfire_2": { "ecu": "12", "match": [{ "result": "STAT_0X4B32_WERT" }, { "info": "Zaehler Aussetzerkennung Zylinder 2$" }] },
+    "misfire_3": { "ecu": "12", "match": [{ "result": "STAT_0X4B31_WERT" }, { "info": "Zaehler Aussetzerkennung Zylinder 3$" }] },
+    "misfire_4": { "ecu": "12", "match": [{ "result": "STAT_0X4B25_WERT" }, { "info": "Zaehler Aussetzerkennung Zylinder 4$" }] },
+    "ignition_1": { "ecu": "12", "unit": "°kw", "match": [{ "result": "STAT_ZUENDWINKEL_ZYL1_WERT" }] },
+    "ignition_2": { "ecu": "12", "unit": "°kw", "match": [{ "result": "STAT_ZUENDWINKEL_ZYL2_WERT" }] },
+    "ignition_3": { "ecu": "12", "unit": "°kw", "match": [{ "result": "STAT_ZUENDWINKEL_ZYL3_WERT" }] },
+    "ignition_4": { "ecu": "12", "unit": "°kw", "match": [{ "result": "STAT_ZUENDWINKEL_ZYL4_WERT" }] },
+    "vanos_intake": { "ecu": "12", "unit": "°kw", "match": [{ "result": "STAT_ENWS_I_EINLASSSPREIZUNG_WERT" }] },
+    "vanos_intake_target": { "ecu": "12", "unit": "°kw", "match": [{ "result": "STAT_ENWS_S_AUSLASSSPREIZUNG_WERT" }, { "info": "^Sollwert Einlassspreizung variable NWS$" }] },
+    "vanos_exhaust": { "ecu": "12", "unit": "°kw", "match": [{ "result": "STAT_ANWS_I_AUSLASSSPREIZUNG_WERT" }] },
+    "vanos_exhaust_target": { "ecu": "12", "unit": "°kw", "match": [{ "result": "STAT_ANWS_S_AUSLASSSPREIZUNG_WERT" }] },
+    "valve_lift": { "ecu": "12", "unit": "mm", "match": [{ "info": "^Einlassventilhub \\(aus Exzenterwinkel" }] },
+    "valve_lift_target": { "ecu": "12", "unit": "mm", "match": [{ "info": "^Sollwert Einlassventilhub" }] },
+    "mixture_adaptation": { "ecu": "12", "match": [{ "info": "^Faktor aus Lambdaregelungsadaption" }] },
+    "lambda_controller": { "ecu": "12", "match": [{ "info": "^Lambda-Regler-Ausgang" }] }
   }
 }

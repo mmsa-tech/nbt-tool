@@ -87,6 +87,23 @@ def main():
     r = apps_mode.run_operation("install", dict(ctx, plugins=["Temperatures"]), lines.append)
     check("missing framework symbols refused", not r["success"])
     shutil.copyfile(HERE / "xdrive_src/hmi-libs/libCoreFramework.A.so", tmp / "lib/libCoreFramework.A.so")
+    check("channels: Engine N20 file", (tmp / "Plugins/EngineN20/channels").read_text().startswith(
+        "12 4B23 2 1 1 0 0\n12 4B32 2 1 1 0 0\n"))
+    # the room on the NBT, as df -k, du -sk and pidin info print it
+    script = apps_mode.SPACE_SCRIPT
+    fake = ("printf 'Filesystem 1K-blocks Used Available Capacity Mounted on\\n/dev/hd0t177 200000 180000 %d 90%%%% "
+            "/var/opt\\n/dev/ram3 32768 1024 31744 3%%%% /fs/ram3\\n##\\n90000 /x/Plugins/NbtAa\\n##\\n"
+            "CPU:X86 Release:6.5.0 FreeMem:182Mb/512Mb\\n'")
+    apps_mode.SPACE_SCRIPT = fake % 21000
+    lines.clear()
+    r = apps_mode.run_operation("install", dict(ctx, plugins=["Temperatures"]), lines.append)
+    check("space: too little refused", not r["success"] and "замало" in r["message"])
+    check("space: foreign plugin listed", any("NbtAa 90000" in l for l in lines))
+    check("space: memory shown", any("182" in l and "512" in l for l in lines))
+    apps_mode.SPACE_SCRIPT = fake % 90000
+    r = apps_mode.run_operation("install", dict(ctx, plugins=["Temperatures"]), lines.append)
+    check("space: enough installs", r["success"])
+    apps_mode.SPACE_SCRIPT = script
     r = apps_mode.run_operation("logs", ctx, lines.append)
     check("logs: runs", r["success"])
     r = apps_mode.run_operation("uninstall", ctx, lines.append)
