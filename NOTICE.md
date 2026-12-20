@@ -1,0 +1,49 @@
+# Notices
+
+NBT Tool — Copyright (C) 2026 MMSA TECH
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License version 3 as published by the Free Software Foundation (`GPL-3.0-only`, see [LICENSE](LICENSE)), with the
+additional permission below.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. It changes vehicle software: use it at your own risk.
+
+## Which file is under which license
+
+| Part | License |
+|---|---|
+| MMSA TECH's code, scripts, documentation, diagrams and the Ukrainian translation (`localization/translation/`) | GPL-3.0-only |
+| Fonts in `app/fonts/` (Exo 2, Inter, JetBrains Mono) | SIL Open Font License 1.1, texts next to the fonts |
+| BMW AG files, listed below | not covered by the GPL: they belong to BMW AG |
+
+A file that carries an `SPDX-License-Identifier` line is under the license named there.
+
+## BMW AG files
+
+These files are BMW AG software or are built from it. They are kept in the repository for development and are not
+licensed under the GPL or any other license by MMSA TECH:
+
+- `localization/factory/bmw/text.db`, the factory text database of the NBT;
+- `app/text_uk_slot17_multi.db`, `app/text_uk_inplace_v3.db`, `app/text_bmwi_uk_slot17.db`,
+  `app/text_bmwi_uk_slot2.db`: the factory databases with the Ukrainian translation applied;
+- `app/xdrive_src/hmi-libs/libAppFramework.A.so`, `app/xdrive_src/hmi-libs/libCoreFramework.A.so` and
+  `app/xdrive_src/libsys_dsi_base.so.2`: head unit libraries, used only to link the xDrive plugin and helper.
+
+## Additional permission under GNU GPL version 3 section 7
+
+If you modify this program, or any covered work, by linking or combining it with the libraries of the BMW NBT head
+unit (its operating system, iDrive framework and diagnostic libraries, such as `libAppFramework.A.so`,
+`libCoreFramework.A.so` and `libsys_dsi_base.so.2`, and the libraries they use), containing parts covered by the terms
+of their own licenses, MMSA TECH grants you additional permission to convey the resulting work. Corresponding Source
+for a non-source form of such a combination shall not include the source code for the parts of those libraries.
+
+## Credits
+
+Methods, not code, come from these projects; the code of NBT Tool is written anew
+(details: [app/xdrive_src/THIRD_PARTY.txt](app/xdrive_src/THIRD_PARTY.txt)):
+
+- [SFGtoha/NBTxDrive](https://github.com/SFGtoha/NBTxDrive): the MOST diagnosis tunnel 06.F0, the identifiers DBE1,
+  4002 and DA27 and the list of verified DSC / LMV / EGS combinations;
+- [inotbarnacle/iDriveDeck](https://github.com/inotbarnacle/iDriveDeck): the switching method NBTxDrive adapted;
+- [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp): the iDrive plugin interface (`bmw::PluginApp`).

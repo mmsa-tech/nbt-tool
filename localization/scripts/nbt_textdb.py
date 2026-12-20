@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Read NBT text.db containers and their NRV-style bit streams.
 
 Format recovered from the user's HmiMain3D (decoder at 0x08d49cac).

@@ -101,7 +101,11 @@ docs/                     документація UA / EN, схеми, скри
 - [SFGtoha/NBTxDrive](https://github.com/SFGtoha/NBTxDrive) (і [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck)): спосіб діагностики через MOST-тунель 06.F0. Код nbt_xdrive написано заново.
 - Довідник SSH: [docs/uk/reference/ssh_unlock_spec.md](docs/uk/reference/ssh_unlock_spec.md).
 
+## Ліцензія
+
+Copyright (C) 2026 MMSA TECH. NBT Tool — вільна програма за [GNU GPL версії 3](LICENSE) (`GPL-3.0-only`), з додатковим дозволом на лінкування з бібліотеками NBT. Файли BMW AG у репо (текстові бази та бібліотеки головного пристрою) під GPL не підпадають. Який файл під якою ліцензією — [NOTICE.md](NOTICE.md).
+
 ---
 
-<sub>Приватний репозиторій MMSA TECH. Усі права застережено. Програма змінює ПЗ автомобіля: користуйтеся на власний ризик,
+<sub>Ліцензія GPL-3.0-only, без жодних гарантій. Програма змінює ПЗ автомобіля: користуйтеся на власний ризик,
 зі стабільним живленням і тільки на своїй машині. xDrive OFF — лише трек / приватна територія.</sub>

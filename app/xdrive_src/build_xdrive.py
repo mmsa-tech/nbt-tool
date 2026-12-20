@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Rebuild xDrive mode for NBT_Tool: the helper nbt_xdrive and the iDrive plugin NbtXdMode -> ..\\xdrive\\
 
     py -3 build_xdrive.py               car build -> ..\\xdrive\\ (what NBT_Tool installs)

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """
 NBT language-text collector (MMSA TECH) — READ ONLY.
 

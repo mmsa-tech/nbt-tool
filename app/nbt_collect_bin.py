@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """
 NBT HMI binary collector (MMSA TECH) — READ ONLY.
 

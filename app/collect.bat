@@ -1,4 +1,5 @@
 @echo off
+rem SPDX-License-Identifier: GPL-3.0-only
 chcp 65001 >nul
 cd /d "%~dp0"
 echo === Збір інформації з NBT (тільки читання, нічого не змінюється) ===

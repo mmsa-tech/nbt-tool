@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* NbtXdMode 1.0 (MMSA TECH) - iDrive plugin "xDrive mode" on a plain BMW NBT (F-series xDrive car).
  * A row "xDrive mode" in Settings opens a page: mode line, status line, car line and the buttons
  * "xDrive OFF (RWD)", "xDrive ON (AWD)", "Refresh".

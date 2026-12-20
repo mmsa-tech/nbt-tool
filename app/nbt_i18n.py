@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """UI language for NBT Tool. Source strings are Ukrainian; English is a lookup table."""
 import json
 import os

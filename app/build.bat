@@ -1,4 +1,5 @@
 @echo off
+rem SPDX-License-Identifier: GPL-3.0-only
 chcp 65001 >nul
 cd /d "%~dp0"
 rem On GitHub Actions (CI=true) nothing waits for a key press

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
 """Reusable builder for the Ukrainian NBT text.db variants.
 
 It takes the factory text.db, applies the Ukrainian translation (the idx-keyed

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 import json,re,sys,glob,hashlib
 sys.path.insert(0,"tools2_zip")
 from nbt_textdb import blocks,replace_slot

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Host test of the plugin's helper call and parsing (xdrive_plugin.cpp built with -DNBT_XD_HOSTTEST)."""
 import os
 import subprocess

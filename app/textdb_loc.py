@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Ukrainian localization for recognized BMW and BMW i NBT text databases."""
 import sys
 import time

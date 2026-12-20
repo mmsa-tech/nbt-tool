@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """(Linux: needs /bin/sh and test/nbt_xdrive_host) NBT_Tool's xDrive tab end to end: a real paramiko SSH server that
 runs commands with /bin/sh in a temporary "NBT", the host build of nbt_xdrive with the simulated car behind it.
 The NBT paths are moved into the temporary folder; the car files are the real ones from ..\\..\\xdrive, except that the

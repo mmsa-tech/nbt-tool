@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """
 xDrive mode (xDrive ON = AWD / xDrive OFF = RWD) for F-series xDrive cars with a plain NBT: the engine behind
 NBT_Tool's "xDrive mode" tab. Everything goes over SSH to the NBT (opened on tab 1): no ENET diagnostics, no OBD plug.

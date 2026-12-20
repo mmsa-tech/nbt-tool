@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Draws the documentation diagrams (docs/img/<lang>_*.svg). python make_diagrams.py"""
 BG = "#141416"; CARD = "#1f1f23"; LINE = "#3a3a40"; OR = "#f05a28"; TX = "#e9e9ec"; MU = "#9a9aa3"
 MONO = "JetBrains Mono, Consolas, monospace"

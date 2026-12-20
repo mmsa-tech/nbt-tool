@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Scenario tests of nbt_xdrive against the simulated car (test/fake_car.c). Linux only:
     python build_xdrive.py      (builds test/nbt_xdrive_host)
     python test/test_helper.py

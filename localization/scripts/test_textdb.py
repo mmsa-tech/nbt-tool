@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Checks for reversible resource editing and malformed-stream rejection."""
 import random
 import sys

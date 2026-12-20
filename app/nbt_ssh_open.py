@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Original HU_NBT SSH diagnostic client; Python 3.8+, standard library only.
 
 Default: identify/read IP/probe SSH without requesting diagnostic unlock.

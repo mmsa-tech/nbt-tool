@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """
 iPhone / Apple Music fix for the original BMW NBT (iofs-mediabt.so "no iAP over Bluetooth" patch).
 

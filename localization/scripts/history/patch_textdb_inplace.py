@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """In-place overwrite of opt/hmi/data/ro/bmw/db/text.db inside a QNX IFS.
 
 Unlike repack_nbt_ifs.py this does NOT append or rebuild the directory: the

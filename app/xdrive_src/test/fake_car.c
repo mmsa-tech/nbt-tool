@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* Host test double for nbt_xdrive: libsys_dsi_base.so.2 with a DSYSMOSTServer that has a diagnosis tunnel (06.F0)
  * and a simulated car behind it. Streams honour alignment like the real library. The car comes from env variables:
  *   FAKE_DSC/FAKE_LMV/FAKE_EGS  software ids (hex, default the F25: 0F1620 0F1480 0F14B0)

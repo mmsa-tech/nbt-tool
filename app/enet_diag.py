@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """
 ENET diagnostics (HSFZ, TCP 6801 on the ZGW) for NBT_Tool's NBT reboot button on tab 1.
 Moved unchanged out of drift_mode.py (1.3.6) when xDrive mode switched to the NBT's own MOST tunnel (1.4.0).

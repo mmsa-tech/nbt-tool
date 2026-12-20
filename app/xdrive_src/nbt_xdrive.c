@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* nbt_xdrive 1.0 (MMSA TECH) - xDrive mode for an F-series car with a plain BMW NBT (QNX 6.5 x86).
  *
  * Talks to the DSC, LMV and EGS from the NBT itself, over MOST: no ENET cable, no OBD plug.

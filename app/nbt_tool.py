@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """NBT tool by MMSA TECH — iDrive-style UI (CustomTkinter).
 
 Menu "SSH доступ / NBT": open SSH on the original BMW NBT over ENET (runs the nbt_ssh_open engine).

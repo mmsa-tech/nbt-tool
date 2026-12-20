@@ -101,7 +101,11 @@ docs/                     documentation UA / EN, diagrams, screenshots
 - [SFGtoha/NBTxDrive](https://github.com/SFGtoha/NBTxDrive) (and [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck)): diagnostics through the MOST tunnel 06.F0. nbt_xdrive itself is new code.
 - SSH reference: [docs/en/reference/ssh_unlock_spec.md](docs/en/reference/ssh_unlock_spec.md).
 
+## License
+
+Copyright (C) 2026 MMSA TECH. NBT Tool is free software under the [GNU GPL version 3](LICENSE) (`GPL-3.0-only`), with an additional permission for linking with the NBT's libraries. The BMW AG files in the repository (text databases and head unit libraries) are not covered by the GPL. Which file is under which license: [NOTICE.md](NOTICE.md).
+
 ---
 
-<sub>Private MMSA TECH repository. All rights reserved. This software changes vehicle software: use it at your own risk,
+<sub>Licensed under GPL-3.0-only, without any warranty. This software changes vehicle software: use it at your own risk,
 with stable power and only on your own car. xDrive OFF is for the track / private ground only.</sub>

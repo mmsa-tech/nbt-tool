@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """
 ENET gateway discovery over ALL network adapters.
 
