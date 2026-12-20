@@ -16,19 +16,21 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
       timer_(0), queued_(0), live_(0),
       proof_posts_(0), registration_posts_(0), proof_done_(false), closing_(false), subscribed_(false),
       pending_(false), show_units_(false), visit_(0), lists_(0), drawing_(false), again_(false), units_(),
-      selected_(all), rows_(), row_count_(0), read_line_(), clear_line_(), listed_(), detailed_(false), drawn_(),
-      shown_() {
+      selected_(all), rows_(), row_count_(0), home_index_(0), fault_index_(0), chosen_address_(-1), read_line_(), clear_line_(), drawn_(),
+      shown_(), pictured_() {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
     loaded();
     registerFocus(home);
     bmw::FocusHandler read_handler = {this, pressRead};
     addHandler(read_action, read_handler);
-    addHandler(read_again_action, read_handler);
     bmw::FocusHandler search_handler = {this, pressSearch};
     addHandler(search_action, search_handler);
     bmw::FocusHandler select_handler = {this, pressSelect};
-    addHandler(select_action, select_handler);
+    addHandler(open_unit_action, select_handler);
+    bmw::FocusHandler up_handler = {this, pressUp}, down_handler = {this, pressDown};
+    addHandler(up_action, up_handler);
+    addHandler(down_action, down_handler);
     registerFocus(unit_base);
     registerFocus(confirm_base);
     registerFocus(result_base);
@@ -74,26 +76,14 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
     return true;
 }
 
-// iDrive passes the row of the list that was pressed
-bool Page::pressDetail(void* object, const bmw::Parcel& parcel) {
+// the detail opens on the fault chosen on the unit screen
+bool Page::pressDetail(void* object, const bmw::Parcel&) {
     Page& page = *static_cast<Page*>(object);
-    int row = -1;
-    if (!parcel.readInt32(row)) row = -1;
     pthread_mutex_lock(&page.lock_);
     if (!page.closing_ && isUnit(page.focused_) && page.selected_ < all) {
         page.detail_origin_ = page.focused_;
-        const Unit unit = page.selected_;
-        const bool known = row >= 0 && unsigned(row) < page.units_[unit].count;
-        page.detail_index_ = known ? unsigned(row) : unsigned(fault_limit);
-        page.detailed_ = false;
-        // the list is ready when its screen comes; a draw already running leaves it to that focus
-        if (!page.drawing_) {
-            page.drawing_ = true;
-            page.drawDetail(detail);
-            page.drawing_ = false;
-            if (page.again_) page.draw();
-        }
-        page.detailed_ = false;
+        const bool known = page.fault_index_ < page.units_[page.selected_].count;
+        page.detail_index_ = known ? page.fault_index_ : unsigned(fault_limit);
     }
     pthread_mutex_unlock(&page.lock_);
     return true;
@@ -110,19 +100,59 @@ bool Page::pressClear(void* object, const bmw::Parcel&) {
     return true;
 }
 
-// iDrive passes the row of the home list that was pressed; its screen opens next and shows that unit
-bool Page::pressSelect(void* object, const bmw::Parcel& parcel) {
+// the unit chosen with up and down opens next
+bool Page::pressSelect(void* object, const bmw::Parcel&) {
     Page& page = *static_cast<Page*>(object);
-    int row = -1;
-    if (!parcel.readInt32(row)) row = -1;
     pthread_mutex_lock(&page.lock_);
     if (!page.closing_ && page.focused_ == home) {
-        page.selected_ = row >= 0 && unsigned(row) < page.row_count_ ? page.rows_[row] : Unit(all);
+        page.listUnits();
+        page.selected_ = page.home_index_ < page.row_count_ ? page.rows_[page.home_index_] : Unit(all);
+        page.fault_index_ = 0;
         page.detail_origin_ = 0;
         page.forgetLists();
     }
     pthread_mutex_unlock(&page.lock_);
     return true;
+}
+
+bool Page::pressUp(void* object, const bmw::Parcel&) {
+    Page& page = *static_cast<Page*>(object);
+    pthread_mutex_lock(&page.lock_);
+    page.step(-1);
+    pthread_mutex_unlock(&page.lock_);
+    return true;
+}
+
+bool Page::pressDown(void* object, const bmw::Parcel&) {
+    Page& page = *static_cast<Page*>(object);
+    pthread_mutex_lock(&page.lock_);
+    page.step(1);
+    pthread_mutex_unlock(&page.lock_);
+    return true;
+}
+
+// moves the chosen row of the focused screen, or the shown fault of the detail, and stops at either end
+void Page::step(int by) {
+    if (closing_) return;
+    unsigned* index = 0;
+    unsigned count = 0;
+    if (focused_ == home) {
+        listUnits();
+        index = &home_index_;
+        count = row_count_;
+    } else if (isUnit(focused_) && selected_ < all) {
+        index = &fault_index_;
+        count = units_[selected_].count;
+    } else if (focused_ == detail && isUnit(detail_origin_) && selected_ < all) {
+        index = &detail_index_;
+        count = units_[selected_].count;
+    }
+    if (!index || !count) return;
+    if (*index >= count) *index = count - 1;
+    else if (by < 0 && *index > 0) --*index;
+    else if (by > 0 && *index + 1 < count) ++*index;
+    if (focused_ == detail) fault_index_ = detail_index_;
+    draw();
 }
 
 bool Page::pressSearch(void* object, const bmw::Parcel&) {

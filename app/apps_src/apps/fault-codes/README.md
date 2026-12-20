@@ -7,10 +7,12 @@ address of the unit list (`dtc-texts.txt`) through the head unit's MOST diagnost
 through its local diagnostic server at 127.0.0.1:6801, and keeps the units that answered. **Read fault memory** then
 reads those units. No external adapter is needed.
 
-MMSA TECH (NBT Tool 1.5.1) changed the page from two fixed units to every unit of the car: one list on the home screen,
-one unit screen for the unit chosen there. Select a unit to see its faults, and select a fault to see the description
-and status bits. Up to 40 units and 40 faults per unit. The **Fault memory** detail screen shows the unit below the
-fault code. Press **Back** to return to the same list page. The app reports an incomplete reply and any
+MMSA TECH (NBT Tool 1.5.1) changed the page from two fixed units to every unit of the car, and 1.5.2 draws its own
+screens (`page/page_layout.py`): an overview of the units, one unit screen and a fault detail, each with up, down and
+open buttons in the toolbar on the left, as the Sport pages have them. iDrive's own labels carry the texts; the page
+draws only row frames, marks and icons. Choose a unit to see its faults, and a fault to see the description
+and status bits. Confirmation and result of a clear stay native screens. Up to 40 units and 40 faults per unit. The detail screen shows the unit after the
+fault code. Press **Back** to return to the unit screen. The app reports an incomplete reply and any
 faults omitted by the reader. Only an OK reply with zero faults is reported as **no pending or confirmed
 faults**: the list asks for those statuses, while a clear removes every stored record, as the confirmation says.
 

@@ -9,7 +9,7 @@ APP = HERE.parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "build"))
 from idrive_page import build
-from page_layout import TEXTS, write
+from page_layout import TEXTS, images, write
 from session_log import build_session_log
 import qnx_toolchain as qnx
 
@@ -27,5 +27,5 @@ def programs(args, staging):
 if __name__ == "__main__":
     qnx.use_toolchain()
     build(HERE, "FaultCodes", ["entry.cpp", "page.cpp", "draw.cpp", "screen_calls.cpp", "operations.cpp",
-                              "records.cpp", "reader.cpp", "subscriptions.cpp", "timers.cpp"], TEXTS, (),
+                              "records.cpp", "reader.cpp", "subscriptions.cpp", "timers.cpp"], TEXTS, images(),
           layout=write, programs=programs)

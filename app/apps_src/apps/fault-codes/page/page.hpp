@@ -36,6 +36,9 @@ private:
     static bool pressRead(void* object, const bmw::Parcel& parcel);
     static bool pressSearch(void* object, const bmw::Parcel& parcel);
     static bool pressSelect(void* object, const bmw::Parcel& parcel);
+    static bool pressUp(void* object, const bmw::Parcel& parcel);
+    static bool pressDown(void* object, const bmw::Parcel& parcel);
+    void step(int by);
     static bool pressDetail(void* object, const bmw::Parcel& parcel);
     static bool pressClear(void* object, const bmw::Parcel& parcel);
     static bool receive(void* object, const bmw::BasicString<unsigned short>& value);
@@ -62,6 +65,8 @@ private:
     bool drawConfirm(unsigned state);
     void unitTitle(Unit unit, char* text, size_t capacity) const;
     bool row(unsigned state, unsigned index, const char* text, bool hide_empty = false);
+    bool picture(unsigned state, unsigned slot, unsigned image);
+    void listUnits();
     template<class Value> bool send(unsigned id, const Value& value, bool& ok);
     bool property(unsigned id, unsigned key, const bmw::Parcel& value);
     void forgetLists();
@@ -84,15 +89,17 @@ private:
     unsigned visit_, lists_;
     bool drawing_, again_;
     UnitResult units_[all];
-    // the unit the home list chose, and which slot each row of that list shows
+    // the unit opened from home, the units home lists in order, and the row chosen with up and down there
+    // and on the unit screen
     Unit selected_;
     Unit rows_[all];
-    unsigned row_count_;
+    unsigned row_count_, home_index_, fault_index_;
+    int chosen_address_;    // the unit open when a read started, -1 for none
     char read_line_[160], clear_line_[all][160];
-    // a list and the detail text go to iDrive only when they changed or their screen came back
-    bool listed_[all], detailed_;
-    bool drawn_[24];
-    char shown_[24][160];
+    // a text or a picture goes to iDrive only when it changed or its screen came back
+    bool drawn_[slot_count];
+    char shown_[slot_count][160];
+    unsigned pictured_[slot_count];
 };
 }
 #endif

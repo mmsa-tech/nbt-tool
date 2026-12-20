@@ -13,6 +13,8 @@ void Page::startRead(uint64_t now, Kind kind) {
     }
     detail_origin_ = 0;
     show_units_ = false;
+    // a read from the unit screen comes back to the same unit
+    chosen_address_ = selected_ < all && units_[selected_].present ? int(units_[selected_].address) : -1;
     memset(units_, 0, sizeof units_);
     forgetLists();
     for (unsigned i = 0; i < all; ++i) permission_.read(Unit(i), missing, false, 0);
@@ -95,7 +97,8 @@ void Page::apply(ReaderEvent event) {
     if (read) show_units_ = true;
     forgetLists();
     // a read gives the units new slots: the chosen unit is found again by its address
-    const int chosen = selected_ < all && units_[selected_].present ? int(units_[selected_].address) : -1;
+    const int chosen = read ? chosen_address_ :
+                       selected_ < all && units_[selected_].present ? int(units_[selected_].address) : -1;
     for (unsigned i = 0; i < all; ++i) {
         if (!read && i != unsigned(operation.unit)) continue;
         // a clear whose unit was not read again keeps the slot's unit with no reading

@@ -221,7 +221,7 @@ def demo_reader(work):
     return target
 
 
-def stage(work, engine, demo, chosen, libraries):
+def stage(work, engine, demo, chosen, libraries, overrides=None):
     """app/apps as NBT Tool installs it, checked against apps.json"""
     index = json.loads((APPS / "apps.json").read_text(encoding="utf-8"))
     known = [app["plugin"] for app in index["apps"]]
@@ -242,6 +242,8 @@ def stage(work, engine, demo, chosen, libraries):
                 raise SystemExit("%s/%s does not match apps.json: run build_all.py" % (plugin, item["name"]))
             if demo is not None and plugin == "FaultCodes" and item["name"] == "nbt_faults":
                 data = demo.read_bytes()
+            if overrides and "%s/%s" % (plugin, item["name"]) in overrides:
+                data = overrides["%s/%s" % (plugin, item["name"])].read_bytes()
             missing = [name for name in needed(data) or () if name not in libraries]
             if missing:
                 skipped.append("%s/%s (%s)" % (plugin, item["name"], ", ".join(missing)))
@@ -264,6 +266,8 @@ def main():
                         help="the emulator image to copy (default: original)")
     parser.add_argument("--engine", default="MEVD1724", help="engine table for the channels file (default N20)")
     parser.add_argument("--apps", help="comma-separated plugin names (default: all), e.g. FaultCodes,XDrive")
+    parser.add_argument("--override", action="append", default=[], metavar="PLUGIN/FILE=HOST_FILE",
+                        help="experiments only: put another file in the copy, e.g. XDrive/XDrive.xml=test.xml")
     parser.add_argument("--no-demo", action="store_true", help="keep the real nbt_faults (it finds no units)")
     args = parser.parse_args()
     emulator = args.emulator.resolve()
@@ -285,7 +289,13 @@ def main():
 
     chosen = [name.strip() for name in args.apps.split(",") if name.strip()] if args.apps else None
     demo = None if args.no_demo or (chosen and "FaultCodes" not in chosen) else demo_reader(work)
-    files, names, skipped = stage(work, args.engine, demo, chosen, libraries)
+    overrides = {}
+    for spec in args.override:
+        name, _, host = spec.partition("=")
+        if not host or not Path(host).is_file():
+            raise SystemExit("--override needs PLUGIN/FILE=HOST_FILE: %s" % spec)
+        overrides[name] = Path(host).resolve()
+    files, names, skipped = stage(work, args.engine, demo, chosen, libraries, overrides)
 
     entry = next(e for e in entries if e["path"] == "proc/boot/.startupscript")
     compact = work / "compact.ifs"
