@@ -2,7 +2,9 @@
 /* The PC test's stand-in for the car (nbt_faults built with -DFAULTS_HOST, see test_reader_host.py).
  * FAKE_CAR lists the units that answer: "12:2,29:0,18:R,63:1" = unit 12 with 2 faults, 29 with none,
  * 18 refuses 19 02 (NRC 11), 63 with 1. FAKE_LOCK=busy: the reader lock is held. FAKE_CLEAR=refuse: 14 is refused.
- * Every request is written to fake-requests.txt. Time is simulated: waits cost nothing. */
+ * Every request is written to fake-requests.txt. Time is simulated: waits cost nothing.
+ * FAULTS_DEMO (the emulator image, tools/emulator): built for the NBT, a fixed demo car with real fault codes,
+ * no request log. It never talks to a control unit. */
 #ifndef APPS_FAULT_CODES_READER_TEST_FAKE_CAR_H
 #define APPS_FAULT_CODES_READER_TEST_FAKE_CAR_H
 #include <errno.h>
@@ -16,8 +18,13 @@
 #include <time.h>
 #include <unistd.h>
 
+#ifdef FAULTS_DEMO
+#define RAM3_FAULTS_RESULT "/fs/ram3/fault-codes.result"
+#define RAM3_FAULTS_PROGRESS "/fs/ram3/fault-codes.progress"
+#else
 #define RAM3_FAULTS_RESULT "fault-codes.result"
 #define RAM3_FAULTS_PROGRESS "fault-codes.progress"
+#endif
 #ifndef SIGALRM
 #define SIGALRM SIGINT
 #endif
@@ -49,10 +56,26 @@ static int take_lock(long long until)
 static long long last_exchange_ms;
 static void hsfz_close(void) {}
 
+#ifdef FAULTS_DEMO
+/* the demo car: real codes of dtc-texts.txt, so the page shows their descriptions */
+static const struct { unsigned unit, code, status; } demo_faults[] = {
+    { 0x12, 0x140001, 0x2F }, { 0x12, 0x180001, 0x08 }, { 0x12, 0x140002, 0x28 },
+    { 0x29, 0x480A11, 0x08 }, { 0x29, 0x480A13, 0x2F },
+    { 0x63, 0xE1C440, 0x08 },
+    { 0x40, 0x804415, 0x08 },
+};
+static unsigned fake_cleared[256];
+#endif
+
 /* faults of a unit: -1 absent, -2 refuses the fault read, else the count */
 static int fake_unit(unsigned unit)
 {
+#ifdef FAULTS_DEMO
+    const char *car = "63:1,00:0,01:0,12:3,18:R,29:2,40:1,60:0";
+    if (fake_cleared[unit & 0xFF]) return 0;
+#else
     const char *car = getenv("FAKE_CAR");
+#endif
     char want[4];
     if (!car) return -1;
     snprintf(want, sizeof want, "%02X:", unit);
@@ -69,7 +92,11 @@ static int request(unsigned unit, const unsigned char *req, unsigned n, unsigned
                    int timeout_ms)
 {
     int faults = fake_unit(unit), i;
+#ifdef FAULTS_DEMO
+    FILE *log = 0;
+#else
     FILE *log = fopen("fake-requests.txt", "a");
+#endif
     sleep_ms(last_exchange_ms + 250 - now_ms());
     if (log) {
         fprintf(log, "%02X", unit);
@@ -88,6 +115,20 @@ static int request(unsigned unit, const unsigned char *req, unsigned n, unsigned
     if (req[0] == 0x19) {
         if (faults == -2) { answer[0] = 0x7F; answer[1] = 0x19; answer[2] = 0x11; return 3; }
         answer[0] = 0x59; answer[1] = 0x02; answer[2] = 0xFF;
+#ifdef FAULTS_DEMO
+        {
+            unsigned k, m = 0;
+            for (k = 0; k < sizeof demo_faults / sizeof *demo_faults && faults > 0; k++) {
+                if (demo_faults[k].unit != unit) continue;
+                answer[3 + 4 * m] = (unsigned char)(demo_faults[k].code >> 16);
+                answer[4 + 4 * m] = (unsigned char)(demo_faults[k].code >> 8);
+                answer[5 + 4 * m] = (unsigned char)demo_faults[k].code;
+                answer[6 + 4 * m] = (unsigned char)demo_faults[k].status;
+                m++;
+            }
+            return 3 + 4 * (int)m;
+        }
+#endif
         for (i = 0; i < faults && 3 + 4 * i + 4 <= 4096; i++) {
             answer[3 + 4 * i] = 0x2A; answer[4 + 4 * i] = 0x28; answer[5 + 4 * i] = (unsigned char)i;
             answer[6 + 4 * i] = 0x2F;
@@ -97,6 +138,9 @@ static int request(unsigned unit, const unsigned char *req, unsigned n, unsigned
     if (req[0] == 0x14) {
         const char *clear = getenv("FAKE_CLEAR");
         if (clear && !strcmp(clear, "refuse")) { answer[0] = 0x7F; answer[1] = 0x14; answer[2] = 0x22; return 3; }
+#ifdef FAULTS_DEMO
+        fake_cleared[unit & 0xFF] = 1;
+#endif
         answer[0] = 0x54;
         return 1;
     }

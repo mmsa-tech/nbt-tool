@@ -50,6 +50,31 @@ A page that did not start properly turns itself off (state «turned itself off»
 
 Search again after control units were changed in the car.
 
+## Checking in the emulator (no car)
+
+The pages can be looked at on the PC in [BMW-NBT-Emulator](https://github.com/DAviS0d/BMW-NBT-Emulator).
+Get it separately, with its firmware, as its README says. The emulator itself is not changed: the script makes
+a separate copy of its image with our apps in the emulator's `outputs/mmsa-apps` folder.
+
+1. Build the copy (Windows cmd, in `app/apps_src`, safe):
+   `py -3.13 -B tools/emulator/make_emulator_image.py --emulator "<emulator folder>"`
+2. Start the emulator with it (Windows cmd, same folder, safe):
+   `py -3 tools/emulator/run_emulator.py --emulator "<emulator folder>"`
+
+The emulator has no car (MOST, CAN, diagnostics), so only screens, buttons and navigation can be checked.
+Boost, temperatures and other data stay empty. In this copy Fault memory runs with a demo car
+(8 made-up units with real fault codes), so the unit list, faults and descriptions show.
+The demo reader exists only in the emulator copy; it is never installed in a car.
+
+Good to know:
+- The apps are under **Vehicle information**, at the bottom of the list.
+- The "keep the head unit on" notice and the 2-minute check come at every start: the emulator's app folder is new
+  each time. In the emulator the check starts a few minutes late.
+- The programs that read car data are left out of the copy: the emulator lacks the libraries they need.
+- The emulator's image sits close to the memory limit the NBT starts with, so the script first drops old unused bytes
+  from the copy (~4.7 MB) and leaves the system programs where they are.
+  To add only some apps: `--apps FaultCodes,XDrive`.
+
 ## Safety
 
 - The page writes nothing to the car's control units: it only copies the app files to the NBT.
