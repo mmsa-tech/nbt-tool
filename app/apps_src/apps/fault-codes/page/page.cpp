@@ -16,7 +16,8 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
       timer_(0), queued_(0), live_(0),
       proof_posts_(0), registration_posts_(0), proof_done_(false), closing_(false), subscribed_(false),
       pending_(false), show_units_(false), visit_(0), lists_(0), drawing_(false), again_(false), units_(),
-      read_line_(), clear_line_(), listed_(), detailed_(false), drawn_(), shown_() {
+      selected_(all), rows_(), row_count_(0), read_line_(), clear_line_(), listed_(), detailed_(false), drawn_(),
+      shown_() {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
     loaded();
@@ -24,17 +25,18 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
     bmw::FocusHandler read_handler = {this, pressRead};
     addHandler(read_action, read_handler);
     addHandler(read_again_action, read_handler);
-    for (unsigned state = unit_base; state <= detail; ++state) {
-        if (isUnit(state) || isConfirm(state) || isResult(state) || state == detail) registerFocus(state);
-    }
+    bmw::FocusHandler search_handler = {this, pressSearch};
+    addHandler(search_action, search_handler);
+    bmw::FocusHandler select_handler = {this, pressSelect};
+    addHandler(select_action, select_handler);
+    registerFocus(unit_base);
+    registerFocus(confirm_base);
+    registerFocus(result_base);
+    registerFocus(detail);
     bmw::FocusHandler detail_handler = {this, pressDetail};
     addHandler(detail_action, detail_handler);
-    for (unsigned i = 0; i < all; ++i) {
-        clear_routes_[i].page = this;
-        clear_routes_[i].id = i;
-        bmw::FocusHandler handler = {&clear_routes_[i], pressClear};
-        addHandler(clear_action + i, handler);
-    }
+    bmw::FocusHandler clear_handler = {this, pressClear};
+    addHandler(clear_action, clear_handler);
     for (unsigned i = 0; i < 2; ++i) {
         cds_routes_[i].page = this;
         cds_routes_[i].id = i;
@@ -78,9 +80,9 @@ bool Page::pressDetail(void* object, const bmw::Parcel& parcel) {
     int row = -1;
     if (!parcel.readInt32(row)) row = -1;
     pthread_mutex_lock(&page.lock_);
-    if (!page.closing_ && isUnit(page.focused_)) {
+    if (!page.closing_ && isUnit(page.focused_) && page.selected_ < all) {
         page.detail_origin_ = page.focused_;
-        const Unit unit = stateUnit(page.detail_origin_, unit_base);
+        const Unit unit = page.selected_;
         const bool known = row >= 0 && unsigned(row) < page.units_[unit].count;
         page.detail_index_ = known ? unsigned(row) : unsigned(fault_limit);
         page.detailed_ = false;
@@ -98,12 +100,35 @@ bool Page::pressDetail(void* object, const bmw::Parcel& parcel) {
 }
 
 bool Page::pressClear(void* object, const bmw::Parcel&) {
-    const Route& route = *static_cast<Route*>(object);
-    Page& page = *route.page;
+    Page& page = *static_cast<Page*>(object);
     // the press time is taken before the lock, so a wait for it never stretches the two seconds a clear has
     const uint64_t pressed = page_runtime::now_ms();
     pthread_mutex_lock(&page.lock_);
-    if (!page.closing_ && page.focused_ == confirm_base + route.id) page.permission_.press(Unit(route.id), pressed);
+    if (!page.closing_ && page.focused_ == confirm_base && page.selected_ < all)
+        page.permission_.press(page.selected_, pressed);
+    pthread_mutex_unlock(&page.lock_);
+    return true;
+}
+
+// iDrive passes the row of the home list that was pressed; its screen opens next and shows that unit
+bool Page::pressSelect(void* object, const bmw::Parcel& parcel) {
+    Page& page = *static_cast<Page*>(object);
+    int row = -1;
+    if (!parcel.readInt32(row)) row = -1;
+    pthread_mutex_lock(&page.lock_);
+    if (!page.closing_ && page.focused_ == home) {
+        page.selected_ = row >= 0 && unsigned(row) < page.row_count_ ? page.rows_[row] : Unit(all);
+        page.detail_origin_ = 0;
+        page.forgetLists();
+    }
+    pthread_mutex_unlock(&page.lock_);
+    return true;
+}
+
+bool Page::pressSearch(void* object, const bmw::Parcel&) {
+    Page& page = *static_cast<Page*>(object);
+    pthread_mutex_lock(&page.lock_);
+    if (!page.closing_ && page.focused_ == home) page.startRead(page_runtime::now_ms(), search_memory);
     pthread_mutex_unlock(&page.lock_);
     return true;
 }
@@ -124,13 +149,12 @@ void Page::switchScreen(unsigned state, uint64_t now) {
     memset(drawn_, 0, sizeof drawn_);
     forgetLists();
     if (isResult(state)) {
-        const Unit unit = stateUnit(state, result_base);
-        if (previous == confirm_base + unsigned(unit)) startClear(unit, now);
+        if (previous == confirm_base && selected_ < all) startClear(selected_, now);
         else permission_.leave();
         return;
     }
     permission_.leave();
-    if (isConfirm(state)) permission_.visit(stateUnit(state, confirm_base), now);
+    if (isConfirm(state) && selected_ < all) permission_.visit(selected_, now);
 }
 
 }

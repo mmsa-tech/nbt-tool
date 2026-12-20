@@ -50,6 +50,7 @@ void Page::draw() {
         else if (isUnit(focused_)) drawUnit(focused_);
         else if (focused_ == detail) drawDetail(focused_);
         else if (isResult(focused_)) drawResult(focused_);
+        else if (isConfirm(focused_)) drawConfirm(focused_);
     } while (again_ && !closing_);
     drawing_ = false;
 }

@@ -9,7 +9,9 @@
 
 namespace faults {
 namespace journal {
-inline const char* action(Kind kind) { return kind == read_memory ? "read" : "clear"; }
+inline const char* action(Kind kind) {
+    return kind == read_memory ? "read" : kind == search_memory ? "search" : "clear";
+}
 
 inline const char* state(Status status) {
     static const char* const names[] = {"missing", "ok", "no_reply", "refused", "incomplete", "busy"};
@@ -28,33 +30,38 @@ inline void say(const char* format, ...) {
     log(line);
 }
 
-inline void launch(const Operation& op, Kind kind, Unit unit, bool started) {
-    if (started) say("scan launch action=%s ecu=%s op=%llu result=started", action(kind), unitCode(unit),
+inline void launch(const Operation& op, Kind kind, int address, bool started) {
+    char code[4];
+    if (started) say("scan launch action=%s ecu=%s op=%llu result=started", action(kind), addressCode(address, code),
                      (unsigned long long)op.id);
-    else say("scan launch action=%s ecu=%s op=na result=failed", action(kind), unitCode(unit));
+    else say("scan launch action=%s ecu=%s op=na result=failed", action(kind), addressCode(address, code));
 }
 
 // the reason is the sentence the driver sees, so the log names the same check
-inline void blocked(Unit unit, const char* reason) {
-    say("clear blocked ecu=%s sent=no reason=\"%s\"", unitCode(unit), reason);
+inline void blocked(int address, const char* reason) {
+    char code[4];
+    say("clear blocked ecu=%s sent=no reason=\"%s\"", addressCode(address, code), reason);
 }
 
 inline void unresolved(const Operation& op, const char* why, uint64_t elapsed_ms) {
-    say("scan unresolved op=%llu action=%s ecu=%s reason=%s elapsed_ms=%llu limit_ms=120000 clear=%s",
-        (unsigned long long)op.id, action(op.kind), unitCode(op.unit), why, (unsigned long long)elapsed_ms,
+    char code[4];
+    say("scan unresolved op=%llu action=%s ecu=%s reason=%s elapsed_ms=%llu limit_ms=300000 clear=%s",
+        (unsigned long long)op.id, action(op.kind), operationCode(op, code), why, (unsigned long long)elapsed_ms,
         op.kind == clear_memory ? "unknown" : "na");
 }
 
 // one line for the verdict, then one per unit the operation covered
 inline void result(const Operation& op, const Result& r, uint64_t elapsed_ms) {
+    char code[4];
     say("scan result op=%llu action=%s ecu=%s end=%s reason=%s clear=%s elapsed_ms=%llu", (unsigned long long)op.id,
-        action(op.kind), unitCode(op.unit), ending(r.ending), *r.reason ? r.reason : "na",
+        action(op.kind), operationCode(op, code), ending(r.ending), *r.reason ? r.reason : "na",
         *r.outcome ? r.outcome : "na", (unsigned long long)elapsed_ms);
     for (unsigned i = 0; i < all; ++i) {
-        if (op.unit != all && op.unit != Unit(i)) continue;
+        if (op.kind == clear_memory && op.unit != Unit(i)) continue;
         const UnitResult& u = r.units[i];
+        if (!u.present) continue;
         say("scan unit op=%llu ecu=%s state=%s listed=%u omitted=%u nrc=%s", (unsigned long long)op.id,
-            unitCode(Unit(i)), state(u.state), u.count, u.omitted, *u.refusal ? u.refusal : "na");
+            addressCode(int(u.address), code), state(u.state), u.count, u.omitted, *u.refusal ? u.refusal : "na");
     }
 }
 }

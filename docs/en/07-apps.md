@@ -18,7 +18,7 @@ The «Apps» page (NBT Tool 1.5.0). It works over SSH only (opened on the first 
 | Temperatures | coolant, engine and gearbox oil, charge air |
 | Tuning Health | boost, rail pressure and lambda against targets, temperatures |
 | xDrive | read-only: DSC function, transfer case request, front axle torque |
-| Fault memory | faults of the DME and of the NBT itself in iDrive, with texts, and clearing |
+| Fault memory | faults of every control unit in iDrive: a list of units, faults with texts, clearing one unit at a time |
 
 The iDrive pages come from myNBT-iD4-Apps (GPL-3.0). The link to the car (MOST) and the fault reader `nbt_faults` are
 written anew, so the apps carry none of myNBT's PolyForm code. Licenses: [NOTICE.md](../../NOTICE.md).
@@ -38,6 +38,17 @@ written anew, so the apps carry none of myNBT's PolyForm code. Licenses: [NOTICE
 
 A page that did not start properly turns itself off (state «turned itself off»). Install it again and send the
 «App logs».
+
+## Fault memory: every unit
+
+1. iDrive → Vehicle information → Fault memory → **Search for control units**.
+   The NBT asks all 108 addresses of the list in turn. Units the car does not have stay silent. Up to ~2.5 min.
+2. The units found show as a list: name, address, number of faults. The list is kept, so **Read fault memory**
+   then asks only those units (a few seconds each).
+3. Pick a unit to see its faults. Pick a fault for its description and status bits.
+4. **Clear fault memory ...** clears that unit only: confirmation, engine off, car still. The unit is read again.
+
+Search again after control units were changed in the car.
 
 ## Safety
 

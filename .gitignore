@@ -16,3 +16,5 @@ localization/build/
 localization/slots/
 __pycache__/
 *.pyc
+app/apps_src/h/
+app/apps_src/o/

@@ -1,13 +1,18 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* nbt_faults (MMSA TECH): fault memory reader for the Fault memory page.
+/* nbt_faults (MMSA TECH): fault memory reader for the Fault memory page, every control unit of the car.
  *
- *   nbt_faults <dir> read <op>
- *   nbt_faults <dir> clear <unit> <until_ms> <op>          units 12 and 63 only
+ *   nbt_faults <dir> search <op>                          every address of dtc-texts.txt; keeps <dir>/units
+ *   nbt_faults <dir> read <op>                            the units <dir>/units lists (a search when there is none)
+ *   nbt_faults <dir> clear <unit> <until_ms> <op>         one unit
  * Records as exchange.md describes them, written to the RAM result file. The page itself allows a clear only with
  * the engine off and the car still, and passes <until>.
  * Services: 22 F1 50, 19 02 0C, 14 FF FF FF. Nothing else.
  * Unit 63 (the NBT) answers on its local HSFZ port 127.0.0.1:6801, every other unit through the MOST tunnel.
  */
+#ifdef FAULTS_HOST
+/* the PC test: a fake car instead of HSFZ and MOST, files in the current folder (test_reader_host.py) */
+#include "apps/fault-codes/reader/test_fake_car.h"
+#else
 #include "apps/fault-codes/ram_files.h"
 #include "platform/most-link/most-link.h"
 #include <arpa/inet.h>
@@ -24,10 +29,14 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#endif
 
-enum { MAX_FAULTS = 64, TEXT_BYTES = 120, GAP_MS = 250, REPLY_MS = 2000 };
+enum { MAX_FAULTS = 40, MAX_UNITS = 40, TEXT_BYTES = 120, NAME_BYTES = 47, GAP_MS = 250, REPLY_MS = 2000 };
+/* a search waits this long for a unit that may not be in the car */
+enum { SEARCH_ID_MS = 900 };
 enum { HEAD_UNIT = 0x63, ENGINE = 0x12, TESTER = 0xF4 };
 
+#ifndef FAULTS_HOST
 static long long now_ms(void)
 {
     struct timespec t;
@@ -35,11 +44,13 @@ static long long now_ms(void)
     return (long long)t.tv_sec * 1000 + t.tv_nsec / 1000000;
 }
 static void sleep_ms(long long ms) { if (ms > 0) usleep((useconds_t)(ms * 1000)); }
+#endif
 
 /* ---- output: the page's result file ---- */
-static char result[32768];
+static char result[262144];
 static unsigned result_n;
 static unsigned long long op_id;
+static const char *op_kind = "read";
 
 static void put(const char *format, ...)
 {
@@ -62,10 +73,11 @@ static void replace_file(const char *path, const char *data, unsigned n)
     else { close(fd); unlink(temp); }
 }
 
-static void progress(unsigned unit, const char *step)
+/* unit -1: no unit */
+static void progress(int unit, const char *step)
 {
     char line[96];
-    int n = unit ? snprintf(line, sizeof line, "op %llu %02X %s\n", op_id, unit, step)
+    int n = unit >= 0 ? snprintf(line, sizeof line, "op %llu %02X %s\n", op_id, unit, step)
                  : snprintf(line, sizeof line, "op %llu - %s\n", op_id, step);
     replace_file(RAM3_FAULTS_PROGRESS, line, (unsigned)n);
 }
@@ -78,6 +90,7 @@ static void finish(const char *end)
     _exit(strcmp(end, "done") ? 1 : 0);
 }
 
+#ifndef FAULTS_HOST
 /* ---- the shared MOST lock of every reader on the NBT ---- */
 static int lock_fd = -1;
 static int take_lock(long long until)
@@ -97,8 +110,12 @@ static int take_lock(long long until)
     }
 }
 
+#endif
+
 /* ---- fault texts: "A <unit>|<name>" and "C <unit>[,<unit>] <code>|<text>" ---- */
 static char texts[96 * 1024];
+
+static unsigned text_units[160], text_unit_count;
 
 static void load_texts(const char *dir)
 {
@@ -110,6 +127,43 @@ static void load_texts(const char *dir)
     n = read(fd, texts, sizeof texts - 1);
     close(fd);
     texts[n > 0 ? n : 0] = 0;
+    {
+        const char *p = texts;
+        while (p && *p && text_unit_count < sizeof text_units / sizeof *text_units) {
+            if (p[0] == 'A' && p[1] == ' ') {
+                char *end;
+                unsigned long u = strtoul(p + 2, &end, 16);
+                if (end == p + 4 && *end == '|' && u < 0xF0) text_units[text_unit_count++] = (unsigned)u;
+            }
+            p = strchr(p, '\n');
+            if (p) p++;
+        }
+    }
+}
+
+/* the name of a unit's "A" line, printable, or "Unit XX" */
+static void unit_name(unsigned unit, char *out)
+{
+    char want[6];
+    const char *p = texts;
+    unsigned k = 0;
+    snprintf(want, sizeof want, "A %02X|", unit);
+    while (p && *p) {
+        if (!strncmp(p, want, 5)) {
+            const char *t = p + 5;
+            while (*t && *t != '\n' && *t != '\r' && k < NAME_BYTES) {
+                out[k++] = *t >= 0x20 && *t < 0x7F ? *t : ' ';
+                t++;
+            }
+            while (k && out[k - 1] == ' ') k--;
+            out[k] = 0;
+            if (k) return;
+            break;
+        }
+        p = strchr(p, '\n');
+        if (p) p++;
+    }
+    snprintf(out, NAME_BYTES + 1, "Unit %02X", unit);
 }
 
 static int has_unit(const char *list, unsigned unit)
@@ -150,6 +204,7 @@ static void lookup(unsigned unit, unsigned code, char *out)
     }
 }
 
+#ifndef FAULTS_HOST
 /* ---- HSFZ to the NBT's own diagnostic server ---- */
 static int hsfz = -1;
 static long long last_exchange_ms;
@@ -253,17 +308,24 @@ static int request(unsigned unit, const unsigned char *req, unsigned n, unsigned
     return r;
 }
 
-/* ---- reading one unit ---- */
-static void read_unit(unsigned unit)
+#endif
+
+/* ---- reading one unit ----
+ * quiet: a unit that does not answer the identification writes nothing (a search). 1 when the unit answered. */
+static int read_unit(unsigned unit, int id_ms, int quiet)
 {
     static const unsigned char identify[] = { 0x22, 0xF1, 0x50 }, faults[] = { 0x19, 0x02, 0x0C };
     unsigned char a[4096];
-    char variant[8] = "-", state[16] = "ok", text[TEXT_BYTES + 1];
+    char variant[8] = "-", state[16] = "ok", text[TEXT_BYTES + 1], name[NAME_BYTES + 1];
     unsigned codes[MAX_FAULTS], status[MAX_FAULTS], count = 0, more = 0, i;
     int n;
+    unit_name(unit, name);
     progress(unit, "identifying");
-    n = request(unit, identify, 3, a, sizeof a, REPLY_MS);
-    if (n < 0) { put("unit %02X no-reply 0 -\n", unit); return; }
+    n = request(unit, identify, 3, a, sizeof a, id_ms);
+    if (n < 0) {
+        if (!quiet) put("unit %02X no-reply 0 - %s\n", unit, name);
+        return 0;
+    }
     if (n >= 6 && a[0] == 0x62 && a[1] == 0xF1 && a[2] == 0x50) snprintf(variant, sizeof variant, "%02X%02X%02X", a[3], a[4], a[5]);
     else if (!(n >= 3 && a[0] == 0x7F)) snprintf(state, sizeof state, "incomplete");
     progress(unit, "reading");
@@ -281,12 +343,44 @@ static void read_unit(unsigned unit)
         }
         if (((unsigned)n - 3) % 4) snprintf(state, sizeof state, "incomplete");
     }
-    put("unit %02X %s %u %s\n", unit, state, count, variant);
+    /* a unit that did not answer has no faults to list */
+    if (strcmp(state, "ok") && strcmp(state, "incomplete")) count = more = 0;
+    put("unit %02X %s %u %s %s\n", unit, state, count, variant, name);
     for (i = 0; i < count; i++) {
         lookup(unit, codes[i], text);
         put("fault %02X %06X %02X %s\n", unit, codes[i], status[i], text);
     }
-    if (more) put("more %02X %u\n", unit, more);
+    /* the page lists a "more" only after a full list */
+    if (more && count == MAX_FAULTS) put("more %02X %u\n", unit, more);
+    return 1;
+}
+
+/* ---- the units of this car: <dir>/units, written by a search ---- */
+static char units_path[256];
+
+static unsigned load_units(unsigned *list)
+{
+    char data[512], *p, *end;
+    unsigned n = 0;
+    int fd = open(units_path, O_RDONLY), k;
+    if (fd < 0) return 0;
+    k = read(fd, data, sizeof data - 1);
+    close(fd);
+    data[k > 0 ? k : 0] = 0;
+    for (p = data; *p && n < MAX_UNITS; p = end) {
+        unsigned long u = strtoul(p, &end, 16);
+        if (end == p) break;
+        if (u < 0xF0) list[n++] = (unsigned)u;
+    }
+    return n;
+}
+
+static void save_units(const unsigned *list, unsigned n)
+{
+    char data[512];
+    unsigned k = 0, i;
+    for (i = 0; i < n && k + 4 < sizeof data; i++) k += (unsigned)snprintf(data + k, sizeof data - k, "%02X\n", list[i]);
+    replace_file(units_path, data, k);
 }
 
 static const char *clear_unit(unsigned unit)
@@ -300,11 +394,12 @@ static const char *clear_unit(unsigned unit)
     return "unknown";
 }
 
-static unsigned parse_unit(const char *s)
+/* two hex digits 00..EF, else -1 */
+static int parse_unit(const char *s)
 {
     char *end;
     unsigned long u = strtoul(s, &end, 16);
-    return end == s + 2 && !*end && u > 0 && u < 0xF0 ? (unsigned)u : 0;
+    return end == s + 2 && !*end && u < 0xF0 ? (int)u : -1;
 }
 
 static unsigned long long parse_number(const char *s)
@@ -314,14 +409,37 @@ static unsigned long long parse_number(const char *s)
     return end != s && !*end ? v : 0;
 }
 
-static void page_read(void)
+static void page_read(int search)
 {
-    put("op %llu read all\n", op_id);
-    read_unit(HEAD_UNIT);
+    unsigned list[160], n, i, found[MAX_UNITS], found_n = 0;
+    const unsigned *ask;
+    n = search ? 0 : load_units(list);
+    if (!n) { search = 1; ask = text_units; n = text_unit_count; }
+    else ask = list;
+    /* a read without a list searches, but answers as the read the page asked for */
+    put("op %llu %s all\n", op_id, op_kind);
+    /* the NBT itself answers on HSFZ and needs no MOST lock */
+    for (i = 0; i < n; i++) {
+        if (ask[i] != HEAD_UNIT) continue;
+        if (read_unit(HEAD_UNIT, REPLY_MS, search)) found[found_n++] = HEAD_UNIT;
+    }
     hsfz_close();
-    progress(ENGINE, "waiting-lock");
-    if (!take_lock(now_ms() + 25000)) put("unit 12 busy 0 -\n");
-    else read_unit(ENGINE);
+    progress(-1, "waiting-lock");
+    if (!take_lock(now_ms() + 25000)) {
+        if (search) finish("busy");
+        for (i = 0; i < n; i++) {
+            char name[NAME_BYTES + 1];
+            if (ask[i] == HEAD_UNIT) continue;
+            unit_name(ask[i], name);
+            put("unit %02X busy 0 - %s\n", ask[i], name);
+        }
+        finish("done");
+    }
+    for (i = 0; i < n && found_n < MAX_UNITS; i++) {
+        if (ask[i] == HEAD_UNIT) continue;
+        if (read_unit(ask[i], search ? SEARCH_ID_MS : REPLY_MS, search)) found[found_n++] = ask[i];
+    }
+    if (search && found_n) save_units(found, found_n);
     finish("done");
 }
 
@@ -334,8 +452,12 @@ static void page_clear(unsigned unit, unsigned long long until)
     else if (now_ms() >= (long long)until || now_ms() - started > 2000) put("clear %02X blocked-late\n", unit);
     else put("clear %02X %s\n", unit, clear_unit(unit));
     progress(unit, "rereading");
-    if (lock_fd >= 0) read_unit(unit);
-    else put("unit %02X busy 0 -\n", unit);
+    if (lock_fd >= 0 || unit == HEAD_UNIT) read_unit(unit, REPLY_MS, 0);
+    else {
+        char name[NAME_BYTES + 1];
+        unit_name(unit, name);
+        put("unit %02X busy 0 - %s\n", unit, name);
+    }
     finish("done");
 }
 
@@ -349,20 +471,23 @@ int main(int argc, char **argv)
 {
     signal(SIGPIPE, SIG_IGN);
     signal(SIGALRM, on_alarm);
-    put("fault-codes 1\n");
+    put("fault-codes 2\n");
     if (argc < 3) finish("failed usage");
     load_texts(argv[1]);
-    if (!strcmp(argv[2], "read") && argc == 4) {
+    snprintf(units_path, sizeof units_path, "%s/units", argv[1]);
+    if ((!strcmp(argv[2], "read") || !strcmp(argv[2], "search")) && argc == 4) {
         op_id = parse_number(argv[3]);
-        alarm(90);
-        page_read();
+        op_kind = argv[2];
+        /* the page waits 300 s: a search of every address fits in it */
+        alarm(280);
+        page_read(!strcmp(argv[2], "search"));
     }
     if (!strcmp(argv[2], "clear") && argc == 6) {
-        unsigned unit = parse_unit(argv[3]);
+        const int unit = parse_unit(argv[3]);
         op_id = parse_number(argv[5]);
         alarm(45);
-        if (unit != ENGINE && unit != HEAD_UNIT) finish("failed unit");
-        page_clear(unit, parse_number(argv[4]));
+        if (unit < 0) finish("failed unit");
+        page_clear((unsigned)unit, parse_number(argv[4]));
     }
     finish("failed usage");
     return 1;

@@ -7,17 +7,21 @@
 #include <stdio.h>
 
 namespace faults {
-enum Unit { engine, head, all };
-enum Kind { read_memory, clear_memory };
+// a unit is a slot of the last read: the reader lists every control unit that answered, in its order
+typedef unsigned Unit;
+enum { all = 40 };
+// read: the units found before; search: every address of the text list, which also renews that list
+enum Kind { read_memory, clear_memory, search_memory };
 enum Status { missing, ok, no_reply, refused, incomplete, busy };
 enum Ending { done, locked, failed };
 enum Step { waiting_lock, identifying, reading, clearing, rereading };
-enum { fault_limit = 64, text_limit = 120 };
+enum { fault_limit = 40, text_limit = 120, name_limit = 47 };
 
 struct Operation {
     uint64_t id;
     Kind kind;
-    Unit unit;
+    Unit unit;          // clear: the slot of the unit
+    unsigned address;   // clear: its diagnostic address
     uint64_t until;
 };
 
@@ -28,6 +32,9 @@ struct Fault {
 };
 
 struct UnitResult {
+    bool present;       // the slot holds a unit (address 00 is a unit too)
+    unsigned address;
+    char name[name_limit + 1];
     Status state;
     bool identified;
     unsigned count, omitted;
@@ -42,12 +49,13 @@ struct Result {
 };
 
 struct Progress {
-    Unit unit;
+    int address;        // -1 for none
     Step step;
 };
 
-const char* unitName(Unit unit);
-const char* unitCode(Unit unit);
+// the address as the reader writes it, or "all" for -1
+const char* addressCode(int address, char (&text)[4]);
+const char* operationCode(const Operation& operation, char (&text)[4]);
 bool parseResult(FILE* file, const Operation& operation, Result& result);
 bool parseProgress(FILE* file, uint64_t id, Progress& progress);
 }

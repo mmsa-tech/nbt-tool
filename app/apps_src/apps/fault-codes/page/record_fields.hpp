@@ -57,10 +57,11 @@ inline bool same(const char* left, const char* right) {
     return strcmp(left, right) == 0;
 }
 
-inline Unit parseUnit(const char* code) {
-    if (same(code, "12")) return engine;
-    if (same(code, "63")) return head;
-    return all;
+// two hex digits 00..EF, else -1
+inline int parseAddress(const char* code) {
+    if (!hex(code, 2)) return -1;
+    const int value = 16 * hexDigit(code[0]) + hexDigit(code[1]);
+    return value < 0xF0 ? value : -1;
 }
 
 inline bool opField(char*& rest, uint64_t expected) {

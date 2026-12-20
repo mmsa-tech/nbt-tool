@@ -11,6 +11,7 @@
 #include "platform/idrive/notice.hpp"
 #include "platform/idrive/wakeup.hpp"
 #include <pthread.h>
+#include <stddef.h>
 
 namespace faults {
 class Page : public bmw::PluginApp {
@@ -33,6 +34,8 @@ private:
     struct Route { Page* page; unsigned id; };
     static bool focus(void* object, const bmw::Parcel& parcel);
     static bool pressRead(void* object, const bmw::Parcel& parcel);
+    static bool pressSearch(void* object, const bmw::Parcel& parcel);
+    static bool pressSelect(void* object, const bmw::Parcel& parcel);
     static bool pressDetail(void* object, const bmw::Parcel& parcel);
     static bool pressClear(void* object, const bmw::Parcel& parcel);
     static bool receive(void* object, const bmw::BasicString<unsigned short>& value);
@@ -47,7 +50,7 @@ private:
     void prove();
     void subscribe();
     void requestSamples();
-    void startRead(uint64_t now);
+    void startRead(uint64_t now, Kind kind = read_memory);
     void startClear(Unit unit, uint64_t now);
     void apply(ReaderEvent event);
 
@@ -56,6 +59,8 @@ private:
     bool drawUnit(unsigned state);
     bool drawDetail(unsigned state);
     bool drawResult(unsigned state);
+    bool drawConfirm(unsigned state);
+    void unitTitle(Unit unit, char* text, size_t capacity) const;
     bool row(unsigned state, unsigned index, const char* text, bool hide_empty = false);
     template<class Value> bool send(unsigned id, const Value& value, bool& ok);
     bool property(unsigned id, unsigned key, const bmw::Parcel& value);
@@ -69,7 +74,7 @@ private:
     Permission permission_;
     Reader reader_;
     pthread_mutex_t lock_, cds_lock_;
-    Route routes_[detail + 1], cds_routes_[2], clear_routes_[all];
+    Route routes_[detail + 1], cds_routes_[2];
     uint64_t asked_[2];
     unsigned focused_, last_focused_, detail_origin_, detail_index_;
     unsigned timer_, queued_, live_, proof_posts_, registration_posts_;
@@ -79,6 +84,10 @@ private:
     unsigned visit_, lists_;
     bool drawing_, again_;
     UnitResult units_[all];
+    // the unit the home list chose, and which slot each row of that list shows
+    Unit selected_;
+    Unit rows_[all];
+    unsigned row_count_;
     char read_line_[160], clear_line_[all][160];
     // a list and the detail text go to iDrive only when they changed or their screen came back
     bool listed_[all], detailed_;

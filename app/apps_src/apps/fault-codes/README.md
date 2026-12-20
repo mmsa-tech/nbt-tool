@@ -2,13 +2,14 @@
 <!-- scope, operation and build instructions for fault memory -->
 # Fault memory
 
-Open **Vehicle information → Fault memory** and select **Read fault memory**. The app reads the engine electronics
-(unit 0x12) through the head unit's MOST diagnostic tunnel and the head unit (0x63) through its local
-diagnostic server at 127.0.0.1:6801. Both paths work without an external adapter when the units respond.
-The app has no gateway route, discovery, broadcasts or other targets.
+Open **Vehicle information → Fault memory** and select **Search for control units** once. The reader asks every
+address of the unit list (`dtc-texts.txt`) through the head unit's MOST diagnostic tunnel, and the head unit (0x63)
+through its local diagnostic server at 127.0.0.1:6801, and keeps the units that answered. **Read fault memory** then
+reads those units. No external adapter is needed.
 
-Select a unit to see its faults, and select a fault to see the description and status bits. Lists show up to
-15 faults per screen and up to 64 per unit. The **Fault memory** detail screen shows the unit below the
+MMSA TECH (NBT Tool 1.5.1) changed the page from two fixed units to every unit of the car: one list on the home screen,
+one unit screen for the unit chosen there. Select a unit to see its faults, and select a fault to see the description
+and status bits. Up to 40 units and 40 faults per unit. The **Fault memory** detail screen shows the unit below the
 fault code. Press **Back** to return to the same list page. The app reports an incomplete reply and any
 faults omitted by the reader. Only an OK reply with zero faults is reported as **no pending or confirmed
 faults**: the list asks for those statuses, while a clear removes every stored record, as the confirmation says.
@@ -28,7 +29,7 @@ cannot launch a clear. The reader sends the clear only within two seconds of the
 readings are still fresh; the page stops it at once when the engine runs, the car moves, a reading is lost or
 the page closes. The reader reports the clear outcome and reads the selected unit again.
 
-The page stops waiting for a result at 120 seconds. It keeps the reader slot occupied until the child exits
+The page stops waiting for a result at 300 seconds. It keeps the reader slot occupied until the child exits
 so another operation cannot overlap it. Read and clear output is published through the versioned RAM
 records described in [exchange.md](exchange.md).
 

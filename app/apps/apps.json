@@ -505,7 +505,7 @@
    "folder": "fault-codes",
    "plugin": "FaultCodes",
    "name": "Fault memory",
-   "description": "Read and clear the fault memory of the engine and the head unit.",
+   "description": "Read and clear the fault memory of every control unit of the car.",
    "etch": 219,
    "log": "fault-codes",
    "files": [
@@ -523,8 +523,8 @@
     },
     {
      "name": "FaultCodes.xml",
-     "size": 7643,
-     "cksum": 1395871547,
+     "size": 5255,
+     "cksum": 3824713026,
      "exec": false
     },
     {
@@ -535,20 +535,20 @@
     },
     {
      "name": "FaultCodes_ALL_Texts.zip",
-     "size": 3220,
-     "cksum": 2064796143,
+     "size": 3237,
+     "cksum": 710246906,
      "exec": false
     },
     {
      "name": "libFaultCodes.so",
-     "size": 41320,
-     "cksum": 3563594755,
+     "size": 44116,
+     "cksum": 2176737378,
      "exec": false
     },
     {
      "name": "nbt_faults",
-     "size": 15952,
-     "cksum": 1584718735,
+     "size": 17316,
+     "cksum": 2285933154,
      "exec": true
     },
     {

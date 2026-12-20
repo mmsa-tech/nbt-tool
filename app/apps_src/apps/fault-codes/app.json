@@ -1,6 +1,6 @@
 {
   "name": "Fault memory",
-  "description": "Read and clear the fault memory of the engine and the head unit.",
+  "description": "Read and clear the fault memory of every control unit of the car.",
   "image": "docs/images/fault-codes.png",
   "order": 8,
   "license": "GPL-3.0-only AND PolyForm-Noncommercial-1.0.0",

@@ -6,23 +6,27 @@ the short-lived reader `nbt_faults` and shows what the reader publishes. Paths a
 ## Starting the reader
 
 ```
+nbt_faults <app folder> search <op>
 nbt_faults <app folder> read <op>
 nbt_faults <app folder> clear <unit> <until> <op>
 ```
 
 - `<app folder>`: the installed app folder; the reader loads `dtc-texts.txt` from it.
 - `<op>`: a decimal number the page chooses, different for every operation of one page process.
-- `<unit>`: two hex digits, `12` (engine electronics, over the MOST tunnel) or `63` (head unit, over its local
-  diagnostic port). Any other unit is refused with `end failed unit`.
+- `<unit>`: two hex digits `00`..`EF`. `63` (the head unit) answers on its local diagnostic port, every other unit
+  over the MOST tunnel. Anything else is refused with `end failed unit`.
 - `<until>`: the monotonic time in ms (CLOCK_MONOTONIC, as the page reads it) after which the clear must not be
   sent: 2 s after the driver pressed Clear now, earlier when a stationary engine or vehicle speed reading goes stale.
-- `read` asks both units. `clear` sends at most one clear request and then reads that unit again when the
+- `search` asks every address of the `A` lines of `dtc-texts.txt` (a short identification timeout), lists only the
+  units that answered and keeps their addresses in `<app folder>/units`, one per line.
+- `read` asks the units of `<app folder>/units`, and lists every one of them, a silent one as `no-reply`. Without that
+  file it searches. The head unit comes first, before the MOST lock is taken. `clear` sends at most one clear request and then reads that unit again when the
   transport is available. The reader sends the clear only before `<until>` and within 2 s of its own start, and
   skips it if the Boost lock is held. The page stops a clear reader at once when the engine runs, the car moves,
   a reading is lost or the page closes.
 - The page offers a clear only after a complete read of an identified unit in the last 5 minutes.
 
-The page starts at most one reader at a time and gives up waiting after 120 s.
+The page starts at most one reader at a time and gives up waiting after 300 s; the reader stops itself at 280 s.
 
 ## Progress
 
@@ -40,9 +44,9 @@ op <op> <unit or -> <step>
 ends, one record per line, single spaces between fields:
 
 ```
-fault-codes 1
-op <op> <read|clear> <unit or all>
-unit <unit> <state> <count> <variant>
+fault-codes 2
+op <op> <read|search|clear> <unit or all>
+unit <unit> <state> <count> <variant> <name>
 fault <unit> <code> <status> <text>
 more <unit> <n>
 clear <unit> <outcome>
@@ -55,9 +59,11 @@ end <done|busy|failed <reason>>
     time).
   - `<count>`: the number of `fault` lines that follow for this unit.
   - `<variant>`: the unit's diagnostic index from `22 F1 50` as hex, or `-`.
+  - `<name>`: the rest of the line, at most 47 bytes: the unit's name from its `A` line, or `Unit XX`.
+  - At most 40 units; the page keeps them in the order they come.
 - `fault`: `<code>` six hex digits, `<status>` the ISO 14229 status byte as two hex digits, `<text>` the rest of the
   line, at most 120 bytes, possibly empty when no description is known.
-- `more`: written when a unit reported more than 64 faults; `<n>` faults were not listed.
+- `more`: written when a unit reported more than 40 faults; `<n>` faults were not listed.
 - `clear`: only for `clear`, before the unit's lines of the reading that follows. `<outcome>` is `cleared`,
   `refused-XX`, `unknown` or `blocked-<reason>`. `unknown` means the request may have reached the unit and no
   definitive reply arrived. `blocked-late` means the send window expired before the request was sent.
