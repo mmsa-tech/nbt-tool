@@ -4,7 +4,7 @@
 
 **A Windows app for the BMW NBT head unit (F-series): SSH, iPhone / Apple Music, Ukrainian language, xDrive mode**
 
-`1.4.0` · by **MMSA TECH** · English | [Українська](README.uk.md)
+`1.4.1` · by **MMSA TECH** · English | [Українська](README.uk.md)
 
 <img src="docs/img/en_tab3_xd.png" alt="NBT Tool — xDrive mode" width="900">
 
@@ -48,7 +48,7 @@ Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en
 
 ## Quick start
 
-1. **Build the exe** (once): Python 3.13 → double-click `app\build.bat` → `app\dist\NBT_Tool_1.4.0.exe`. See [05-build](docs/en/05-build.md).
+1. **Build the exe** (once): Python 3.13 → double-click `app\build.bat` → `app\dist\NBT_Tool_1.4.1.exe`. See [05-build](docs/en/05-build.md).
 2. **Connect the ENET cable** to the OBD port, switch the ignition on, close E-Sys / ISTA.
 3. **SSH access / NBT** tab → «FIND CAR» → «OPEN SSH».
 4. Then use any tab. Every operation writes each step to the log on the right, which you can copy or save.
@@ -88,7 +88,7 @@ docs/                     documentation UA / EN, diagrams, screenshots
 |---|---|
 | SSH, Apple Music FIX, Ukrainian (BMW) | ✅ validated on an F25 X3 2016, NBT_M15392A |
 | Ukrainian on BMW i | ✅ validated in a BMW i (`ro/bmwi/db`) |
-| xDrive mode 1.4.0 (over MOST) | ⚠️ passes the simulation tests, not yet run in a car |
+| xDrive mode 1.4.1 (over MOST) | ⚠️ passes the simulation tests; in the car 1.4.0 could not start its helper, fixed in 1.4.1, not yet run in a car again |
 
 ## Authors
 
