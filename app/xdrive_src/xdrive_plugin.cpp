@@ -64,14 +64,16 @@ int pthread_detach(int);
 #ifdef NBT_XD_HOSTTEST
 int system(const char*);
 #else
-int spawnl(int, const char*, const char*, ...);    /* QNX <process.h>: spawn is a message to procnto, no fork */
+/* QNX <spawn.h>, <sys/wait.h>, <errno.h>: spawn is a message to procnto, no fork, no shell */
+int spawn(const char*, int, const int*, const void*, char* const*, char* const*);
+int waitpid(int, int*, int);
+int* __get_errno_ptr(void);
 #endif
 }
 
 namespace {
 #ifndef NBT_XD_HOSTTEST
 const int kO_RDONLY = 0, kO_WRONLY = 0x0001, kO_APPEND = 0x0008, kO_CREAT = 0x0100;
-const int kP_WAIT = 0;
 #else
 const int kO_RDONLY = 0, kO_WRONLY = 0x0001, kO_APPEND = 0x0400, kO_CREAT = 0x0040;
 #endif
@@ -133,17 +135,69 @@ void copyLine(Line& to, const char* from) {
 }
 
 /* run the helper and wait for it (it stops itself after at most 25 s) */
+#ifdef NBT_XD_HOSTTEST
 int runHelper(int op) {
     const char* verb = op == kOpRwd ? "rwd" : op == kOpAwd ? "awd" : "check";
     Str cmd;
     cmd.s("LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib ").s(kHelper).s(" ").s(verb).s(" >").s(kOut)
        .s(" 2>&1 </dev/null; rc=$?; echo \"XD RC $rc\" >>").s(kOut).s("; cat ").s(kOut).s(" >>").s(kLog);
-#ifdef NBT_XD_HOSTTEST
     return system(cmd.b);
-#else
-    return spawnl(kP_WAIT, "/bin/sh", "sh", "-c", cmd.b, (char*)0);
-#endif
 }
+#else
+/* struct inheritance of QNX 6.5 <spawn.h>: flags, pgroup, sigmask, sigdefault, then fields left at 0 */
+struct Inherit { unsigned long flags; int pgroup; long sigmask[2]; long sigdefault[2]; unsigned char rest[256]; };
+const unsigned long kSpawnSetGroup = 0x1, kSpawnSetSigMask = 0x2, kSpawnSetSigDef = 0x4;
+const int kO_TRUNC = 0x0200, kEINTR = 4;
+
+const char* errName(int e) {
+    return e == 1 ? "EPERM" : e == 2 ? "ENOENT (file missing)" : e == 8 ? "ENOEXEC (not a program)" :
+           e == 11 ? "EAGAIN" : e == 12 ? "ENOMEM" : e == 13 ? "EACCES (not executable)" : "";
+}
+
+/* copies the helper's answer into the log, as the car build did through the shell */
+void logAnswer() {
+    int in = open(kOut, kO_RDONLY);
+    if (in < 0) return;
+    int fd = open(kLog, kO_WRONLY | kO_APPEND | kO_CREAT, 0644);
+    char buf[512];
+    int r;
+    while (fd >= 0 && (r = read(in, buf, sizeof buf)) > 0) write(fd, buf, (unsigned)r);
+    if (fd >= 0) close(fd);
+    close(in);
+}
+
+/* the helper is started directly: no /bin/sh, only stdin, stdout and stderr given to it, signals reset */
+int runHelper(int op) {
+    const char* verb = op == kOpRwd ? "rwd" : op == kOpAwd ? "awd" : "check";
+    int out = open(kOut, kO_WRONLY | kO_CREAT | kO_TRUNC, 0644);
+    if (out < 0) { Str s; plog(s.s("cannot open ").s(kOut).s(", errno ").d(*__get_errno_ptr()).b); return -1; }
+    int nul = open("/dev/null", kO_RDONLY);
+    const int fds[3] = { nul, out, out };
+    Inherit inh;
+    unsigned char* raw = (unsigned char*)&inh;
+    for (unsigned i = 0; i < sizeof inh; ++i) raw[i] = 0;
+    inh.flags = kSpawnSetGroup | kSpawnSetSigMask | kSpawnSetSigDef;
+    inh.pgroup = 0;                               /* SPAWN_NEWPGROUP */
+    inh.sigdefault[0] = inh.sigdefault[1] = -1;   /* every signal back to its default; mask empty */
+    const char* argv[] = { kHelper, verb, 0 };
+    const char* envp[] = { "LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib", "PATH=/bin:/usr/bin:/proc/boot", 0 };
+    int pid = spawn(kHelper, 3, fds, &inh, (char* const*)argv, (char* const*)envp);
+    int err = *__get_errno_ptr();
+    close(out);
+    if (nul >= 0) close(nul);
+    if (pid == -1) {
+        Str s; plog(s.s("helper could not start: errno ").d(err).s(" ").s(errName(err)).s(", ").s(kHelper).b);
+        return -1;
+    }
+    int status = 0, w;
+    do w = waitpid(pid, &status, 0); while (w == -1 && *__get_errno_ptr() == kEINTR);
+    int rc = w == pid ? (status >> 8) & 0xff : -2;
+    int fd = open(kOut, kO_WRONLY | kO_APPEND, 0644);
+    if (fd >= 0) { Str s; s.s("XD RC ").d(rc).s("\n"); write(fd, s.b, s.n); close(fd); }
+    logAnswer();
+    return rc;
+}
+#endif
 
 void runOp(int op, Result& res) {
     {   /* a stale answer must never be shown as this one */
