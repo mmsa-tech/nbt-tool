@@ -87,10 +87,10 @@ docs/                     documentation UA / EN, diagrams, screenshots
 
 | Part | Status |
 |---|---|
-| SSH, Apple Music FIX, Ukrainian (BMW) | ✅ validated on an F25 X3 2016, NBT_M15392A |
-| Ukrainian on BMW i | ✅ validated in a BMW i (`ro/bmwi/db`) |
-| xDrive mode 1.4.1 (over MOST) | ✅ checked in a car: BMW X3 F25, reading and switching OFF (RWD) / ON (AWD) |
-| NBT reboot over ENET after a change (1.4.2) | ✅ checked in a car: BMW X3 F25 |
+| SSH opener | ✅ tested on 30+ cars |
+| Apple Music FIX | ✅ validated on an F25 X3 2016, NBT_M15392A |
+| Ukrainian language | ✅ checked on BMW and BMW i with NBT systems |
+| xDrive mode (over MOST) | ✅ checked in a car: BMW X3 F25, reading and switching OFF (RWD) / ON (AWD) |
 
 ## Authors
 
