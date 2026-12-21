@@ -9,7 +9,7 @@
 - The app ships as one exe (PyInstaller onefile, app/build.bat). GitHub Actions runs the same build.bat on push to main (app/**) and uploads the exe as the NBT_Tool_exe artifact; keep build.bat CI-safe (%PAUSE%). GUI text goes through nbt_i18n.T(); add the English entry for every new Ukrainian string.
 - Never put the NBT root password, VINs or other personal data into new files, logs or commit messages.
 - Car safety: never write to a control unit or the NBT without a verified original (size + cksum) and a backup; xDrive writes only through nbt_xdrive with all its checks.
-- Not yet validated in a car: xDrive mode 1.4.1 (1.4.0 could not start its helper in the car; first car run: «Identify car» only).
+- Validated in a car: xDrive mode 1.4.1 on BMW X3 F25 (reading and switching OFF/ON, 2026-12-21).
 
 ## Map
 - app/ the Windows app; app/xdrive_src/ NBT helper + iDrive plugin (Zig build, tests in test/).

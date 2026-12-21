@@ -7,6 +7,8 @@
 Temporarily **switch the front axle off** (xDrive OFF = RWD) and **back to stock** (xDrive ON = AWD) on an
 F-series xDrive car with a plain NBT. Switch from the PC, or straight from the iDrive menu: **Settings → xDrive mode**.
 
+> ✅ Checked in a car: BMW X3 F25, NBT Tool 1.4.1 — reading, switching OFF (RWD) and back ON (AWD).
+
 > Track / private ground only. Without the front axle the car behaves differently, and DSC warnings may show in the cluster.
 
 ## What changed in 1.4.0

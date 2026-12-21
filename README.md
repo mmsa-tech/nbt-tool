@@ -44,7 +44,7 @@ Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en
 | <img src="docs/img/en_tab2_loc.png" width="440"> | <img src="docs/img/en_tab3_xd.png" width="440"> |
 
 > Screenshots are from app 1.4.0. Two of them show the state after an operation (Ukrainian installed; car identified).
-> For xDrive mode that is real `nbt_xdrive` output from the car simulation in the tests, because 1.4.0 has not run in a car yet.
+> For xDrive mode that is real `nbt_xdrive` output from the car simulation in the tests.
 
 ## Quick start
 
@@ -88,7 +88,7 @@ docs/                     documentation UA / EN, diagrams, screenshots
 |---|---|
 | SSH, Apple Music FIX, Ukrainian (BMW) | ✅ validated on an F25 X3 2016, NBT_M15392A |
 | Ukrainian on BMW i | ✅ validated in a BMW i (`ro/bmwi/db`) |
-| xDrive mode 1.4.1 (over MOST) | ⚠️ passes the simulation tests; in the car 1.4.0 could not start its helper, fixed in 1.4.1, not yet run in a car again |
+| xDrive mode 1.4.1 (over MOST) | ✅ checked in a car: BMW X3 F25, reading and switching OFF (RWD) / ON (AWD) |
 
 ## Authors
 
