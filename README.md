@@ -90,7 +90,7 @@ docs/                     documentation UA / EN, diagrams, screenshots
 | SSH, Apple Music FIX, Ukrainian (BMW) | ✅ validated on an F25 X3 2016, NBT_M15392A |
 | Ukrainian on BMW i | ✅ validated in a BMW i (`ro/bmwi/db`) |
 | xDrive mode 1.4.1 (over MOST) | ✅ checked in a car: BMW X3 F25, reading and switching OFF (RWD) / ON (AWD) |
-| NBT reboot over ENET after a change (1.4.2) | ⏳ checked on a simulation only, not in a car yet |
+| NBT reboot over ENET after a change (1.4.2) | ✅ checked in a car: BMW X3 F25 |
 
 ## Authors
 
