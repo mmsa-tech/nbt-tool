@@ -17,6 +17,16 @@ NBT_Tool_1.4.2.exe --selftest
 
 > `build.bat` must have Windows line endings (CRLF), or its window closes at once. The repo pins this in `.gitattributes`.
 
+## Test without a car
+
+Checks that the NBT is rebooted over ENET after a change only on a yes, and that nothing stops iDrive
+(from the `app` folder, after the first `build.bat`; port 6801 must be free):
+
+```
+.venv\Scripts\python.exe -B test_restart.py
+→ 0 failed
+```
+
 ## The xDrive mode plugin and nbt_xdrive
 
 They are already built in `app/xdrive/`. Rebuild only after changing `xdrive_src`:
