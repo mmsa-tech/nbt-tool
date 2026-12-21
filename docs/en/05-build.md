@@ -8,10 +8,10 @@
 2. Put the `app` folder on a path without Cyrillic, e.g. `C:\NBT_Tool`.
 3. Double-click **`build.bat`**. The first run needs internet: paramiko, customtkinter and pyinstaller go into a separate
    `.venv` folder, and the system Python is not touched. It takes 1–3 min.
-4. Result: **`dist\NBT_Tool_1.4.1.exe`** (one file, PyInstaller onefile). At the end the bat runs the self-test:
+4. Result: **`dist\NBT_Tool_1.4.2.exe`** (one file, PyInstaller onefile). At the end the bat runs the self-test:
 
 ```
-NBT_Tool_1.4.1.exe --selftest
+NBT_Tool_1.4.2.exe --selftest
 → xDrive plugin: car build | … · Ukrainian text.db: bmw/slot17=ok … · SELFTEST OK
 ```
 

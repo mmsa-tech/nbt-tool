@@ -62,9 +62,9 @@ F-серії з xDrive і звичайним NBT. Перемикати можн�
 |---|---|
 | **Визначити машину** | `nbt_xdrive check`. Працює ще **до** встановлення: програма тимчасово копіюється в `/fs/ram3` (RAM) |
 | **xDrive OFF (RWD)** / **xDrive ON (AWD)** | `nbt_xdrive rwd` / `awd` через SSH; усі перевірки робить NBT |
-| **ВСТАНОВИТИ XDRIVE MODE НА NBT** | Спершу check → файли в `Plugins/NbtXdMode/*.new` → cksum кожного → `mv` одним рядком → старий `NbtDrift` видаляється → перезапуск iDrive |
+| **ВСТАНОВИТИ XDRIVE MODE НА NBT** | Спершу check → файли в `Plugins/NbtXdMode/*.new` → cksum кожного → `mv` одним рядком → старий `NbtDrift` видаляється → `sync` → програма пропонує перезавантажити NBT через ENET |
 | **Лог плагіна** | `tail /fs/ram3/nbt-xdmode.log` |
-| **Видалити з NBT** | Тільки якщо машина зараз в AWD |
+| **Видалити з NBT** | Тільки якщо машина зараз в AWD; з меню зникає після перезавантаження NBT |
 
 ## Файли на NBT
 

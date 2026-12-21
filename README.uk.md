@@ -4,7 +4,7 @@
 
 **Windows-програма для BMW NBT (F-серія): SSH, iPhone / Apple Music, українська мова, xDrive mode**
 
-`1.4.1` · by **MMSA TECH** · [English](README.md) | Українська
+`1.4.2` · by **MMSA TECH** · [English](README.md) | Українська
 
 <img src="docs/img/uk_tab3_xd.png" alt="NBT Tool — xDrive mode" width="900">
 
@@ -48,7 +48,7 @@ NBT Tool — один `.exe` для Windows, який робить із голо
 
 ## Швидкий старт
 
-1. **Зібрати exe** (раз): Python 3.13 → двічі клацнути `app\build.bat` → `app\dist\NBT_Tool_1.4.1.exe`. Докладно: [05-build](docs/uk/05-build.md).
+1. **Зібрати exe** (раз): Python 3.13 → двічі клацнути `app\build.bat` → `app\dist\NBT_Tool_1.4.2.exe`. Докладно: [05-build](docs/uk/05-build.md).
 2. **Під'єднати ENET-кабель** до OBD, увімкнути запалювання, закрити E-Sys / ISTA.
 3. Вкладка **SSH доступ / NBT** → «ЗНАЙТИ АВТОМОБІЛЬ» → «ВІДКРИТИ SSH».
 4. Далі будь-яка вкладка. Кожна операція пише кожен крок у журнал праворуч. Журнал можна скопіювати або зберегти.

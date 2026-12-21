@@ -60,7 +60,6 @@ EN = {
     "ПЕРЕЗАВАНТАЖИТИ NBT": "REBOOT NBT",
     "Логін": "Login",
     "Повернути сток драйвер": "Restore stock driver",
-    "Перезавантажити NBT (HMI only)": "Restart NBT (HMI only)",
     "Drift mode (test)": "Drift mode (test)",
     "АВТОМОБІЛЬ": "CAR",
     "КЕРУВАННЯ З PC (ПРАЦЮЄ, ПОКИ ЗАПУЩЕНИЙ NBT TOOL)": "CONTROL FROM PC (WORKS WHILE NBT TOOL IS RUNNING)",
@@ -70,6 +69,21 @@ EN = {
     "Причина: %s": "Reason: %s",
     "Перезавантаження NBT": "Rebooting the NBT",
     "Перезавантажити NBT": "Reboot NBT",
+    "Перезавантажити NBT (ENET)": "Reboot NBT (ENET)",
+    "NBT не перезавантажено": "The NBT was not rebooted",
+    "Перезавантажити NBT зараз через ENET? Займає ~1–2 хв, музика й навігація на цей час вимкнуться.\n\nЯкщо ні — зміни з'являться, коли машина засне й прокинеться.":
+        "Reboot the NBT over ENET now? Takes ~1–2 min; audio and navigation are off meanwhile.\n\nIf not, the change appears after the car has gone to sleep and woken up.",
+    "Зроби це вручну: дай машині заснути або утримуй кнопку живлення iDrive ~30 с. Ніколи не використовуй на NBT команду shutdown.":
+        "Do it by hand: let the car go to sleep or hold the iDrive power button ~30 s. Never use the shutdown command on the NBT.",
+    "Українська встановлена (%s). З'явиться після перезавантаження NBT.":
+        "Ukrainian installed (%s). It appears after the NBT is rebooted.",
+    "Заводську базу повернено. З'явиться після перезавантаження NBT.":
+        "Factory database restored. It appears after the NBT is rebooted.",
+    "xDrive mode встановлено. Після перезавантаження NBT: Налаштування → xDrive mode.":
+        "xDrive mode installed. After the NBT is rebooted: Settings → xDrive mode.",
+    "xDrive mode видалено. Зникне з меню після перезавантаження NBT.":
+        "xDrive mode removed. It leaves the menu after the NBT is rebooted.",
+    "Видалити плагін xDrive mode з NBT?": "Remove the xDrive mode plugin from the NBT?",
     "NBT отримає по діагностиці (ENET) команду ECU Reset 11 01 (hard reset) і повністю перезавантажиться, як після відключення живлення. Займає ~1–2 хв, музика й навігація на цей час вимкнуться.\n\nПродовжити?":
         "The NBT will receive diagnostic ECU Reset 11 01 (hard reset) over ENET and fully reboot, like after a power cut. Takes ~1–2 min; audio and navigation are off meanwhile.\n\nContinue?",
     "NBT підтвердив reset (51 01) — перезавантажується. SSH і статуси перевір через 1–2 хв.":
@@ -443,7 +457,6 @@ EN = {
     'Встановлення української': 'Installing Ukrainian',
     'Перевірка локалізації': 'Checking localization',
     'Повернення заводського text.db': 'Restoring factory text.db',
-    'Перезапуск HMI': 'Restarting HMI',
     'Залити українську': 'Flash Ukrainian',
     'Програма збереже заводський text.db (на ПК і на магнітолі), завантажить українську версію, перевірить '
     'контрольні суми й замінить файл. Мова %s стане українською; решта мов лишаться.\n\nМашина має стояти, '
@@ -452,8 +465,6 @@ EN = {
         'checks the checksums and replaces the file. Language %s becomes Ukrainian; all other languages stay.'
         '\n\nThe car must be parked, ignition on, power stable.\n\nContinue?',
     'Повернути заводський text.db на NBT?': 'Restore the factory text.db on the NBT?',
-    'Перезапустити процес HMI (HmiMain3D)? Екран на кілька секунд згасне й підніметься заново.':
-        'Restart the HMI process (HmiMain3D)? The screen goes dark for a few seconds and comes back.',
     # tab 3 — engine messages
     'Стоїть заводський text.db.': 'The factory text.db is in place.',
     'Українська локалізація вже встановлена.': 'The Ukrainian localization is already installed.',
@@ -623,10 +634,6 @@ EN.update({
         "Keep the car stationary with ignition on and stable power.\n\nContinue?",
     "Визначено %s.": "Detected %s.",
     "Ця локалізація вже встановлена.": "This localization is already installed.",
-    "Українська встановлена (%s). За потреби перезапустіть HMI.":
-        "Ukrainian installed (%s). Restart HMI if needed.",
-    "Заводську базу повернено. За потреби перезапустіть HMI.":
-        "Factory database restored. Restart HMI if needed.",
     # 1.4.0 xDrive mode
     '%s об/хв': '%s rpm',
     '%s увімкнено, read-back підтвердив.': '%s engaged, read-back confirmed.',
@@ -638,8 +645,6 @@ EN.update({
     'nbt_xdrive не встиг за 25 с: блоки відповідають надто повільно.': 'nbt_xdrive ran out of time (25 s): the control units answer too slowly.',
     'nbt_xdrive не відповів за %d с.': 'nbt_xdrive did not answer within %d s.',
     'nbt_xdrive не запустився на NBT (код %s).': 'nbt_xdrive did not start on the NBT (code %s).',
-    'xDrive mode видалено. iDrive перезапускається без нього.': 'xDrive mode removed. iDrive restarts without it.',
-    'xDrive mode встановлено. Через ~30 с iDrive підніметься: Налаштування → xDrive mode.': 'xDrive mode installed. iDrive comes back in ~30 s: Settings → xDrive mode.',
     'Інша перевірка вже йде (кнопка в iDrive?). Спробуй за кілька секунд.': 'Another check is running (a button in iDrive?). Try again in a few seconds.',
     'Блок DSC / LMV / EGS не відповів: xDrive тут не визначено.': 'The DSC / LMV / EGS did not answer: xDrive is not identified here.',
     'Блоки не відповіли': 'Control units did not answer',
@@ -649,7 +654,6 @@ EN.update({
     'Вбудований libNbtXdMode.so — не автомобільна збірка. Нічого не надіслано.': 'The embedded libNbtXdMode.so is not the car build. Nothing was sent.',
     'Вбудований файл xDrive mode не знайдено (%s).': 'Embedded xDrive mode file not found (%s).',
     'Видалення xDrive mode': 'Removing xDrive mode',
-    'Видалити плагін xDrive mode з NBT і перезапустити iDrive?': 'Remove the xDrive mode plugin from the NBT and restart iDrive?',
     'Вимкнути передній привід (xDrive OFF)?\n\nNBT спершу перевірить: машина в списку перевірених, швидкість 0, P, двигун працює. Зміна поведінки машини — тільки трек / приватна територія. Можливі попередження DSC на приладці.': 'Switch the front axle off (xDrive OFF)?\n\nThe NBT checks first: car on the verified list, speed 0, P, engine running. The car will behave differently — track / private ground only. DSC warnings may show on the cluster.',
     'Встановити xDrive mode': 'Install xDrive mode',
     'Встановлення xDrive mode': 'Installing xDrive mode',
@@ -665,7 +669,7 @@ EN.update({
     'Нічого не встановлено.': 'Nothing was installed.',
     'ПЕРЕМИКАННЯ З PC (ЧЕРЕЗ NBT ПО SSH)': 'SWITCHING FROM THE PC (THROUGH THE NBT OVER SSH)',
     'Перемикання йде через саму NBT (MOST), без ENET і без заглушки в OBD. Тільки стоячи, у P, із заведеним двигуном. Трек / приватна територія.': 'Switching goes through the NBT itself (MOST), without ENET and without an OBD plug. Only standing still, in P, with the engine running. Track / private ground only.',
-    'Програма прочитає блоки машини через NBT, завантажить плагін на NBT, перевірить контрольні суми, прибере старий Drift mode і перезапустить iDrive.\n\nПродовжити?': 'The tool reads the car through the NBT, uploads the plugin to the NBT, verifies the checksums, removes the old Drift mode and restarts iDrive.\n\nContinue?',
+    'Програма прочитає блоки машини через NBT, завантажить плагін на NBT, перевірить контрольні суми, прибере старий Drift mode і запропонує перезавантажити NBT.\n\nПродовжити?': 'The tool reads the car through the NBT, uploads the plugin to the NBT, verifies the checksums, removes the old Drift mode and offers to reboot the NBT.\n\nContinue?',
     'Профіль: %s': 'Profile: %s',
     'Режим: %s  (DSC %s, LMV %s)': 'Mode: %s  (DSC %s, LMV %s)',
     'Старий плагін NbtDrift видалено.': 'Old NbtDrift plugin removed.',

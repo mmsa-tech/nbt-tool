@@ -10,6 +10,8 @@ This module only starts it and shows what it says:
   * before the plugin is installed the helper is copied to /fs/ram3 (RAM, gone after a restart) for the check;
   * the iDrive plugin "xDrive mode" (Settings) runs the same helper from its own folder.
 Install also removes the old 1.3.x plugin NbtDrift (it needed the OBD plug).
+iDrive loads or drops the plugin at the next start of the NBT. This module never stops HmiMain3D: the GUI offers the
+diagnostic reset over ENET (result "restart").
 """
 import time
 from datetime import datetime
@@ -27,7 +29,6 @@ PLUGIN_LOG = "/fs/ram3/nbt-xdmode.log"
 PLUGIN_FILES = ("libNbtXdMode.so", "nbt_xdrive", "NbtXdMode.manifest", "NbtXdMode.xml", "NbtXdMode_ALL_Texts.zip",
                 "NbtXdMode_ALL_Images.zip")
 EXECUTABLE = ("libNbtXdMode.so", "nbt_xdrive")
-RESTART_HMI = "slay -f HmiMain3D"      # ziploader starts it again (as the text.db tab does)
 LIBS = "LD_LIBRARY_PATH=/opt/sys/lib:/lib:/usr/lib "
 HELPER_TIMEOUT = 40.0                  # the helper stops itself after 25 s
 
@@ -268,17 +269,18 @@ class XDriveMode:
                 sh.run("rm -rf %s" % OLD_PLUGIN_DIR)
                 self.log(T("Старий плагін NbtDrift видалено."))
             sh.run("rm -f %s" % TEMP_HELPER, quiet=True)
-            sh.run(RESTART_HMI, timeout=20)
-            time.sleep(4)
+            sh.run("sync", check=True, quiet=True)       # a reset follows: everything must be on the disk
             plugin, old = self._plugin_state(sh)
         finally:
             sh.close()
         ok = plugin == "installed" and not old
         note = "" if kind_of(info) == "verified" else " " + T("Машини немає в списку перевірених: у меню буде тільки "
                                                                "читання.")
-        return self._result(ok, (T("xDrive mode встановлено. Через ~30 с iDrive підніметься: Налаштування → "
-                                   "xDrive mode.") + note) if ok else T("Після встановлення файли не на місці."),
-                            info, plugin)
+        result = self._result(ok, (T("xDrive mode встановлено. Після перезавантаження NBT: Налаштування → "
+                                     "xDrive mode.") + note) if ok else T("Після встановлення файли не на місці."),
+                              info, plugin)
+        result["restart"] = ok
+        return result
 
     def uninstall(self):
         sh = self._shell()
@@ -293,10 +295,13 @@ class XDriveMode:
             plugin, old = self._plugin_state(sh)
             if plugin != "absent" or old:
                 raise FixError(T("Папка плагіна лишилась на NBT."))
-            sh.run(RESTART_HMI, timeout=20)
+            sh.run("sync", check=True, quiet=True)
         finally:
             sh.close()
-        return self._result(True, T("xDrive mode видалено. iDrive перезапускається без нього."), plugin="absent")
+        result = self._result(True, T("xDrive mode видалено. Зникне з меню після перезавантаження NBT."),
+                              plugin="absent")
+        result["restart"] = True
+        return result
 
     def log_view(self):
         sh = self._shell()
