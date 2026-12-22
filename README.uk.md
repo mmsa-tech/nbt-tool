@@ -34,20 +34,32 @@ NBT Tool — один `.exe` для Windows, який робить із голо
 
 - Перша вкладка говорить зі шлюзом **ZGW** по ENET (HSFZ, TCP 6801) і відкриває SSH на NBT.
 - Решта вкладок працюють **тільки через SSH** (paramiko, вшитий у exe). PuTTY, plink і окремий Python не потрібні.
-- xDrive mode не потребує ENET: програма `nbt_xdrive` на самій NBT говорить з DSC / LMV / EGS по шині **MOST**.
+- xDrive mode і Fault memory не потребують ENET: програми `nbt_xdrive` і `nbt_faults` на самій NBT говорять з блоками по шині **MOST**.
 
 ## Скриншоти
+
+### Вікна програми
 
 | SSH доступ / NBT | iPhone · Apple Music FIX |
 |---|---|
 | <img src="docs/img/uk_tab0.png" width="440"> | <img src="docs/img/uk_tab1.png" width="440"> |
 | **Українська мова** | **xDrive mode** |
 | <img src="docs/img/uk_tab2_loc.png" width="440"> | <img src="docs/img/uk_tab3_xd.png" width="440"> |
-| **Додатки** | **Fault memory в iDrive** |
-| <img src="docs/img/uk_tab4_apps.png" width="440"> | <img src="docs/img/idrive_fault_unit.png" width="440"> |
+| **Додатки** | |
+| <img src="docs/img/uk_tab4_apps.png" width="440"> | |
 
-> Скриншоти зняті з програми 1.4.0, «Українська мова» — з 1.4.2, «Додатки» — з 1.6.0 (замість NBT — тестова папка). На двох із них показано стан після операції (українська встановлена;
-> машину визначено). Для xDrive mode це справжній вивід `nbt_xdrive` на імітації машини з тестів. Fault memory знято в емуляторі NBT з вигаданою машиною.
+> SSH, Apple Music і xDrive mode зняті з програми 1.4.0, «Українська мова» — з 1.4.2, «Додатки» — з 1.6.0. Де показано стан після
+> операції, замість машини працювала імітація з тестів або тестова папка.
+
+### Додатки в iDrive
+
+**Fault memory** — помилки всіх блоків машини прямо на екрані NBT. [Докладно](docs/uk/07-apps.md)
+
+| Головний екран: усі блоки | Блок: його помилки |
+|---|---|
+| <img src="docs/img/idrive_fault_overview.png" width="440"> | <img src="docs/img/idrive_fault_unit.png" width="440"> |
+
+> Знято в емуляторі NBT, машина і помилки вигадані.
 
 ## Швидкий старт
 
@@ -111,10 +123,6 @@ docs/                     документація UA / EN, схеми, скри
 - [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp): механізм плагінів iDrive (`bmw::PluginApp`).
 - [SFGtoha/NBTxDrive](https://github.com/SFGtoha/NBTxDrive) (і [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck)): спосіб діагностики через MOST-тунель 06.F0. Код nbt_xdrive написано заново.
 - Довідник SSH: [docs/uk/reference/ssh_unlock_spec.md](docs/uk/reference/ssh_unlock_spec.md).
-
-## Ліцензія
-
-Copyright (C) 2026 MMSA TECH. NBT Tool — вільна програма за [GNU GPL версії 3](LICENSE) (`GPL-3.0-only`), з додатковим дозволом на лінкування з бібліотеками NBT. Файли BMW AG у репо (текстові бази та бібліотеки головного пристрою) під GPL не підпадають. Який файл під якою ліцензією — [NOTICE.md](NOTICE.md).
 
 ---
 
