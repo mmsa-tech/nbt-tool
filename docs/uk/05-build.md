@@ -8,10 +8,10 @@
 2. Покласти теку `app` у шлях без кирилиці, наприклад `C:\NBT_Tool`.
 3. Двічі клацнути **`build.bat`**. Перший раз потрібен інтернет: paramiko, customtkinter і pyinstaller встановлюються в окрему теку
    `.venv`, системний Python не змінюється. Триває 1–3 хв.
-4. Результат: **`dist\NBT_Tool_1.5.4.exe`** (один файл, PyInstaller onefile). У кінці bat запускає самоперевірку:
+4. Результат: **`dist\NBT_Tool_1.5.5.exe`** (один файл, PyInstaller onefile). У кінці bat запускає самоперевірку:
 
 ```
-NBT_Tool_1.5.4.exe --selftest
+NBT_Tool_1.5.5.exe --selftest
 → xDrive plugin: car build | … · Ukrainian text.db: bmw/slot17=ok … · SELFTEST OK
 ```
 

@@ -1,0 +1,799 @@
+# Parts of German fault texts with no English counterpart in the source, translated by MMSA TECH: German, tab, English
+nur zum Test	for test only
+Leitungsunterbrechung Standby-Schalter	Line disconnection standby switch
+Verdacht auf Undichtigkeit zwischen Turbolader und Einlassventilen	Suspected leak between turbocharger and intake valves
+Katschutz wegen Druck zu niedrig im Kraftstoff-System	Catalyst protection because fuel system pressure is too low
+Reglerwert außerhalb gültigem Bereich	Controller value outside valid range
+Grundadaption	Basic adaptation
+Einschwingen des Reglers fehlgeschlagen	Controller did not settle
+Öffnungsverzugszeit unplausibel gegenüber Defaultwert	Opening delay implausible compared with default value
+Öffnungsverzugszeit unplausibel gegenüber zuletzt gelernten Wert	Opening delay implausible compared with last learned value
+Signalerkennung	Signal detection
+Gemischfeinregelung	Mixture fine control
+Warnschwelle Temperatur überschritten	Temperature warning threshold exceeded
+Unterbrechung Pumpstromleitung	Pump current line interrupted
+Muster ungültig	Pattern invalid
+Warnschwelle Regelabweichung zu oft überschritten	Warning threshold for control deviation exceeded too often
+Aktive Kühlluftklappensteuerung	Active air-flap control
+Positionsabweichungsfehler erkannt	Position deviation detected
+Blockade bei warmer Umgebungstemperatur	Blocked at warm ambient temperature
+Blockade bei allen Umgebungstemperaturen in Initial- und Anlernphase	Blocked at all ambient temperatures during initial and learning phase
+Blockade bei warmer Umgebungstemperatur in Initial- und Anlernphase	Blocked at warm ambient temperature during initial and learning phase
+Fahrweg zu groß bei allen Umgebungstemperaturen	Travel too large at all ambient temperatures
+Zylinderausblendung auf Grund von Ladeluftkondensat	Cylinder shut-off due to charge air condensate
+Ersatzwertberechung internes Signal	substitute value calculation, internal signal
+Kurbelwelle Drehzhal	Crankshaft speed
+Impulsbreite unplausibel	Pulse width implausible
+Signal-Eingang A	Signal input A
+Signal-Eingang B	Signal input B
+Tankfüllstand	Fuel level
+Tankleckagemodul	Tank leak module
+Eigendiagnose Stufe 2	Self-diagnosis level 2
+Lüfterfehler mit potentieller Gefährdung für den Lüfter	Fan fault with possible risk of fan damage
+Status Stabilisierung DSC 2	Status, DSC stabilisation 2
+Motorkühlmitteltemperatur Kühlerausgang	Engine coolant temperature at radiator outlet
+unplausibel zueinander	implausible to each other
+Signal Fehlfunktion	Signal malfunction
+Plausiblisierung Kraftstoffmasse	Fuel mass plausibility check
+Trennkupplungsmoment zu Trägheitsmoment unplausibel	Separating clutch torque implausible to moment of inertia
+Überwachung SPI-Kommunikation	SPI communication monitoring
+Fehlfunktion an Baustein TLE6232/2	Malfunction of component TLE6232/2
+Niedrigen Gang wählen	Select a low gear
+Anforderung Dauergong aufgrund Getriebefehler	Continuous gong requested due to gearbox fault
+A- / FA-CAN Hardware	A- / FA-CAN Hardware
+Bauteileschutz Temporäre Motorleistungsreduzierung	Component protection, temporary engine power reduction
+Aktivierung Notlauf zum Schutz des Motors aufgrund Komponentenfehler	Limp-home mode active to protect the engine after a component fault
+Motor-Kühlsystem Status Entlüftungsprozedur	Engine cooling system, bleeding procedure status
+unplausible Gangwechsel erkannt	Implausible gear change detected
+Generator/Startergenerator	Alternator/starter generator
+Verbraucherreduzierung aktiv	Consumer reduction active
+Erweiterte Kommunikation	Extended communication
+Sekundäre Batterie	Secondary battery
+Batterieladeeinheit für Zustart	Battery charging unit for engine start
+Startspannungswandler/Startergenerator	Starting voltage converter/starter generator
+Anforderung Fahrbereitschaft Aufheben von Steuergerät Elektromaschine	Request to cancel drive readiness from electric motor control unit
+Anforderung Aktivierung Leerlaufregelung Verbrennungsmotor von Steuergerät Elektromaschine	Request for combustion engine idle control from electric motor control unit
+Anforderung Nullstromregelung von Steuergerät Elektromaschine	Request for zero current control from electric motor control unit
+Anforderung Verbrennungsmotor Abschaltverhinderer von Steuergerät Elektromaschine	Request to prevent combustion engine shut-off from electric motor control unit
+Anforderung Standby Elektromaschine von Steuergerät Elektromaschine	Request for electric motor standby from electric motor control unit
+Anforderung Deaktivierung Starteinrichtung Elektromaschine von Steuergerät Elektromaschine	Request to disable electric motor starting device from electric motor control unit
+elektischer Notlauf Drehzahlschwelle 2 unterschritten	Electrical limp-home, speed below threshold 2
+elektischer Notlauf Drehzahlschwelle 1 unterschritten	Electrical limp-home, speed below threshold 1
+Anforderung EGS Zwangshochschaltung Stufe 2 von Steuergerät Elektromaschine	Request for EGS forced upshift level 2 from electric motor control unit
+Anforderung EGS Zwangshochschaltung Stufe 3 von Steuergerät Elektromaschine	Request for EGS forced upshift level 3 from electric motor control unit
+Anforderung EGS Zwangshochschaltung Stufe 1 von Steuergerät Elektromaschine	Request for EGS forced upshift level 1 from electric motor control unit
+Getriebe Hybridablaufsteuerung fehlerhaft	Gearbox hybrid sequence control faulty
+AE Ausfall erkannt	AE failure detected
+Freilauf und Deaktivierung Startsystem Elektromaschine	Freewheel and deactivation of electric motor starting system
+Anforderung Verbrennungsmotor Einschaltaufforderer von Steuergerät Elektromaschine	Request to switch on combustion engine from electric motor control unit
+Anforderung Deaktivierung MSA von Steuergerät Elektromaschine	Request to disable MSA from electric motor control unit
+Anforderung Deaktivierung MSA mit Verbrennungsmotor Einschaltaufforderer von Steuergerät Elektromaschine	Request to disable MSA and switch on combustion engine from electric motor control unit
+Anforderung Deaktivierung MSA mit Verbrennungsmotor Einschaltaufforderer und Check-Control-Meldung von Steuergerät Elektromaschine	Request to disable MSA, switch on combustion engine and show Check Control message from electric motor control unit
+Anforderung Verbrennungsmotor Einschaltverhinderer von Steuergerät Elektromaschine	Request to prevent combustion engine start from electric motor control unit
+Anforderung Verbrennungsmotor MSA Abschaltaufforderer von Steuergerät Elektromaschine	Request for MSA combustion engine shut-off from electric motor control unit
+Anforderung Deaktivierung Anzeige verbrennungsmotorischen Reichweite von Steuergerät Elektromaschine	Request to hide combustion engine range from electric motor control unit
+Anforderung Deaktivierung Zustarteinrichtung von Steuergerät Elektromaschine	Request to disable engine start device from electric motor control unit
+Notlauf 1	Limp-home mode 1
+Sammelfehler für DME Kopplung	Group fault, DME coupling
+Notlauf 2	Limp-home mode 2
+Notlauf 3	Limp-home mode 3
+Notlauf 4	Limp-home mode 4
+Notlauf 5	Limp-home mode 5
+maximaler Sektorwechsel erreicht	Maximum sector changes reached
+Adresse ungültig	Address invalid
+TripRec	TripRec
+Gen	Gen
+Parameteränderung zur Laufzeit	Parameter change at run time
+Durchfahrt tiefen Wassers erkannt	Driving through deep water detected
+DOBD-TFM-Kraftstofftank Drucksensor/Temperaturfühler Schaltkreis	DOBD-TFM fuel tank pressure/temperature sensor circuit
+Fehlfunktion oder Leitungsunterbrechung	Malfunction or line disconnection
+DOBD-TFM-Kraftstofftank Drucksensor/Temperaturfühler	DOBD-TFM fuel tank pressure/temperature sensor
+DOBD-TFM-Kraftstofftank Drucksensor/Temperaturfühler Bereichs- oder Leistungsproblem	DOBD-TFM fuel tank pressure/temperature sensor range or performance
+DOBD-TFM-Kraftstofftank Drucksensor/Temperaturfühler Temperatur unplausibel	DOBD-TFM fuel tank pressure/temperature sensor, temperature implausible
+Drucksignal festliegend	Pressure signal stuck
+DOBD-TFM-Tankentlüftungssystem Tankfunktionsmodul Zeitgeber	DOBD-TFM tank ventilation, tank function module timer
+DOBD-TFM-Tankentlüftungssystem	DOBD-TFM tank ventilation system
+sehr kleines Leck entdeckt	Very small leak detected
+DOBD-TFM-Tankabsperrventil Steuerkreis	DOBD-TFM tank shut-off valve control circuit
+DOBD-TFM-Tankabsperrventil	DOBD-TFM tank shut-off valve
+DOBD-TFM-Atmosphären Isolationsventil Steuerkreis	DOBD-TFM atmosphere isolation valve control circuit
+DOBD-TFM-Atmosphären Isolationsventil	DOBD-TFM atmosphere isolation valve
+DOBD-TFM-Tankklappe Positionssensor/-schalter Schaltkreis	DOBD-TFM fuel flap position sensor/switch circuit
+DOBD-TFM-Tankklappe	DOBD-TFM fuel flap
+DOBD-TFM-Tankklappe Öffnungsanforderungssensor/-schalter Schaltkreis	DOBD-TFM fuel flap opening request sensor/switch circuit
+DOBD-TFM-Tankklappe Öffnungsanforderungssensor/-schalter	DOBD-TFM fuel flap opening request sensor/switch
+Leistungsproblem oder klemmt offen	Performance problem or stuck open
+DOBD-TFM-Tankklappe Verriegelungsteuerung	DOBD-TFM fuel flap lock control
+DOBD-TFM-Tankklappe Verriegelungsteuerung Schaltkreis	DOBD-TFM fuel flap lock control circuit
+außerhalb OBD Diagnosebereich	outside OBD diagnosis range
+Automatische Kühlluftklappensteuerung	Automatic air-flap control
+Kommunikation Einschlafkoordinator	Communication, sleep coordinator
+Nachricht unplausibel	Message implausible
+FA-CAN Control Module Bus OFF	FA-CAN control module bus off
+Kommunikationsfehler nach FlexRay Wake-up	Communication fault after FlexRay wake-up
+A-CAN Control Module Bus OFF	A-CAN control module bus off
+Startup	Startup
+Netzwerkfehler	Network fault
+Ladeeinheit für Zustarteinrichtung	Charging unit for engine start device
+Daten Getriebestrang	Drive train data
+Anforderung Radmoment Antriebsstrang Summe Rekuperation	Wheel torque request, drive train, total recuperation
+Konfiguration Schalter Fahrdynamik 2	Configuration, driving dynamics switch 2
+Steuerung Diagnose OBD Fahrdynamik	Control, OBD diagnosis, driving dynamics
+Daten Zusatzbatterie	Auxiliary battery data
+Status Kontakt Handbremse	Status, handbrake contact
+Status Stabilisierung DSC	Status, DSC stabilisation
+Status Verteilung Längsmoment Vorderachse Hinterachse	Status, longitudinal torque distribution front/rear axle
+Daten Hybrid / Betriebsart Drehzahl Drehmoment Hybrid	Hybrid data / operating mode, speed, torque
+Ist Kraft Zahnstange	Actual steering rack force
+Daten Anzeige Getriebestrang	Drive train display data
+Status Drucktank	Status, pressure tank
+FlexRay,Botschaft	FlexRay, message
+Vorgabe Drehmoment Betriebsstrategie Traktion	Torque demand, traction operating strategy
+Ist Fahrstufe	Actual drive position
+Gang Getriebe 1	Gear, gearbox 1
+Gesamtübersetzung Hybridachse	Total ratio, hybrid axle
+Elektromaschine bis Rad	Electric motor to wheel
+Übersetzung Getriebe verbrennungsmotorische Achse	Gear ratio, combustion engine axle
+Getriebeübersetzung	Gear ratio
+Verbrennungsmotor bis Rad	Combustion engine to wheel
+Gesamtübersetzung Hinterachse	Total ratio, rear axle
+Abgesichert Ist Daten Kurzzeit E-Motor 1	Protected short-term actual data, electric motor 1
+Vorgabe konstanter Ersatzwert	Constant substitute value used
+Ist Moment Antriebselektromaschine	Actual torque, electric drive motor
+Drehzahl Antriebselektromaschine	Speed, electric drive motor
+Status Getriebestrang	Status, drive train
+Kraftschluss Getriebe Verbrennungsmotorische Achse	Power transmission, gearbox, combustion engine axle
+Vorgabe Ersatzwert	Substitute value used
+kurzzeitige maximale Momentengrenze Antriebsstrategie Elektromaschine verbrennungsmotorischer angetriebenen Achse	Short-term maximum torque limit, drive strategy, electric motor, combustion engine axle
+kurzzeitige minimale Momentengrenze Antriebsstrategie Elektromaschine verbrennungsmotorischer angetriebenen Achse	Short-term minimum torque limit, drive strategy, electric motor, combustion engine axle
+in FA-CAN	in FA-CAN
+Anforderung Klimaanlage	Air conditioning request
+Diagnose OBD Getriebe	OBD diagnosis, gearbox
+Soll Daten Getriebe E-Motor 1	Target data, gearbox, electric motor 1
+Status Getriebe Hybrid	Status, hybrid gearbox
+in A-CAN	in A-CAN
+Drehzahl Getriebestrang Abtrieb	Speed, drive train output
+in A- / FA-CAN	in A- / FA-CAN
+Status Getriebesteuerung	Status, gearbox control
+Daten Antrieb Elektrisch	Electric drive data
+Status Hochvoltspeicher 1	Status, high-voltage battery 1
+Steuerung Teilnetze	Partial network control
+Möglichkeit Motorstart Motorstop	Engine start/stop possibility
+VSM-Energy-Mode	VSM energy mode
+oder auch Operation-Mode	or operation mode
+ungleich NORMAL	not NORMAL
+Für Testzwecke der DM Testfunktion	For testing the DM test function
+ApplDcmRoutineControlDmTest	ApplDcmRoutineControlDmTest
+Wird gesetzt wenn	Set when
+DIAG RID 0304 DM TEST mit reqData = 0	DIAG RID 0304 DM TEST with reqData = 0
+Feedback Signal ist nicht plausibel	Feedback signal not plausible
+MV Pos	SV Pos
+MV Parksperrenhaltemagnet	SV parking lock magnet
+Schaltung 1 -> x unplausibel	Shift 1 -> x implausible
+Schaltung 2 -> x unplausibel	Shift 2 -> x implausible
+Schaltung 3 -> x unplausibel	Shift 3 -> x implausible
+Schaltung 4 -> x unplausibel	Shift 4 -> x implausible
+Schaltung 5 -> x unplausibel	Shift 5 -> x implausible
+Schaltung 6 -> x unplausibel	Shift 6 -> x implausible
+Schaltung 7 -> x unplausibel	Shift 7 -> x implausible
+Schaltung 8 -> x unplausibel	Shift 8 -> x implausible
+Spannung zu groß	Voltage too high
+FET läßt sich aufgrund defekter HW nicht einschalten oder SW-Fehler im Modul UDRMV	FET cannot be switched on due to faulty hardware, or software fault in module UDRMV
+SW-Fehler im Modul USENS	Software fault in module USENS
+Ist Drehzahl Rad HL/VL/HR/VR	Actual wheel speed RL/FL/RR/FR
+nach Ablauf Timer fehlerhaft ausgelegt	Judged faulty after timer expired
+Schaltpaddel	Shift paddle
+Analog Eingang	Analog input
+Plausibilität zwischen Temperatursensoren	Plausibility between temperature sensors
+elektrischer Zustand unplausibel	Electrical state implausible
+FAS-Mode fehlerhaft aktiviert	FAS mode activated by mistake
+Raddrehzahlen und Abbtriebsdrehzahl nicht mehr verfügbar	Wheel speeds and output speed no longer available
+Fahrerwunsch P verlassen wurde durch EWS verhindert	Driver's request to leave P was prevented by EWS
+Fehler in ECC-Logik oder Fehler in Register Check	Fault in ECC logic or in register check
+Soll Drehzahl Leerlauf Antrieb / Soll Drehzahl Leerlauf Antrieb Erweitert	Target idle speed, drive / extended target idle speed, drive
+Fehlerhafte Konsistenzprüfung der für MSA notwendigen CAN Signale im HIS-Manager	Consistency check of CAN signals needed for MSA failed in HIS manager
+Motordrehzahlführung bei Segelausstieg	Engine speed control when leaving coasting
+Motor folgt Anforderung nicht	Engine does not follow the request
+HIS-Plausi	HIS plausibility
+Ausfall von mindestens zwei Drehzahlen Abtriebsdrehzahlsensor	Failure of at least two speeds, output speed sensor
+Zwangshochschaltung angefordert durch Übertemperatur Motor oder Signal ungültig	Forced upshift requested due to engine overheating, or signal invalid
+Baustein ausser Betrieb oder elektrischer Fehler	Component out of operation or electrical fault
+DIAG RID 0304 DM TEST mit reqData = 1	DIAG RID 0304 DM TEST with reqData = 1
+Diagnose OBD Motor	OBD diagnosis, engine
+A-CAN und FA-CAN	A-CAN and FA-CAN
+Sender CAS/FEM/JBBF/FRMFA	transmitter CAS/FEM/JBBF/FRMFA
+Sender FEM/SZL LWS/SCR	transmitter FEM/SZL LWS/SCR
+Ist Drehzahl Motor Kurbelwelle	Actual engine speed, crankshaft
+Qualifier Ist Drehzahl Motor Kurbelwelle	Qualifier, actual engine speed, crankshaft
+Schnittstelle CAS/FEM	Interface CAS/FEM
+Status Klemme / Status Klemme Diversitär	Status, terminal / status, terminal, diverse
+Qualifier Ist Längsneigung Fahrbahn	Qualifier, actual road gradient
+Schnittstelle ACSM	Interface ACSM
+Status Gurtschloß Schalter Fahrer	Status, driver's seat belt buckle switch
+Motorüberdrehzahl anhand den Signalen	Engine overspeed from the signals
+und	and
+bzw	or
+Drehzahl Motor Maximal zulässig	Maximum permitted engine speed
+festgestellt	detected
+Signal ungültig ODER Schnittstelle DME/DDE	Signal invalid OR interface DME/DDE
+Soll Betriebsart Antriebstrang Getriebe	Target operating mode, drive train, gearbox
+Signal ungültig ODER Schnittstelle DSC	Signal invalid OR interface DSC
+Status Antrieb Fahrzeug	Status, vehicle drive
+Status Umsetzung MSA Motorstop	Status, MSA engine stop execution
+Sollposition D / R jedoch konnte Kraftschluss nicht hergestellt werden	Target position D / R, but power transmission could not be established
+Fehler noch nicht abschließend erkannt	Fault not yet finally detected
+Symptom Gangüberwachung unplausibel	Symptom: gear monitoring implausible
+Symptom Schaltungsüberwachung unplausibel	Symptom: shift monitoring implausible
+Drehrichtung fehlerhaft	Direction of rotation incorrect
+Infozähler für Auto-N bei Gegenbremsbetrieb	Info counter, Auto-N in reverse braking mode
+Infozähler für Auto-P bei Fahrzeugverlassen	Info counter, Auto-P when leaving the vehicle
+Infozähler für Hilferuf von DSC oder EMF in Getriebeposition N	Info counter, help request from DSC or EMF in position N
+Infozähler für Hilferuf von DSC oder EMF in Getriebeposition R/D	Info counter, help request from DSC or EMF in position R/D
+Infozähler für Gurtdummy	Info counter, seat belt dummy
+Hardware-Supplier	Hardware supplier
+interne Exception	Internal exception
+Division durch Null	Division by zero
+Frage-/ Antwort Kommunikation	Question/answer communication
+Programmablaufkontrolle	Program sequence check
+Komplementüberwachung im Level2	Complement monitoring in level 2
+vermutete Unterspannung im Init	Suspected undervoltage during init
+vermutete Unterspannung im Betrieb oder Notlauf	Suspected undervoltage in operation or limp-home mode
+vermutete Unterspannung im Standby	Suspected undervoltage in standby
+System-Supplier	System supplier
+Signalaufbereitung oder ZF ErrorReactionManager	Signal processing or ZF ErrorReactionManager
+Schaltablaufsteuerung Inkonsistenz von Istgang oder Zielgang	Shift sequence control, actual or target gear inconsistent
+Schaltablaufsteuerung Inkonsistenz vom Kraftfluss	Shift sequence control, power flow inconsistent
+Schaltablaufsteuerung Inkonsistenz vom Kraftfluss zum Gang	Shift sequence control, power flow does not match gear
+Schaltablaufsteuerung Inkonsistenzen von Zustandsgraphen	Shift sequence control, state graphs inconsistent
+Ventilen/Kupplung	Valves/clutch
+oder Pointerfehler	or pointer fault
+Komplement oder EDS/MV Ströme unplausibel	Complement or EDS/solenoid valve currents implausible
+ZF ErrorReactionManager	ZF ErrorReactionManager
+unplausible Reaktion des Errorhandlers	Implausible reaction of the error handler
+fehlende Reaktion des Errorhandlers	No reaction of the error handler
+Pumpenaufnahmemoment	Pump input torque
+Fehler in Schaltablaufsteuerung	Fault in shift sequence control
+Fehler in Signalaufbereitung	Fault in signal processing
+keine gültige Zeitbotschaft RELATIVZEIT	No valid time message RELATIVZEIT
+vom Systime-Master auf dem FA-CAN empfangen	received from system time master on FA-CAN
+Signalisierung Signal Ersatzwert durch den Qualifier	Substitute value signalled by the qualifier
+über UDS ControlDTCSetting beim SW-Update der EGS	via UDS ControlDTCSetting during EGS software update
+Intensität Motoreingriff	Intensity of engine intervention
+Reduzierender Eingriff zu schwach umgesetzt	Torque reduction carried out too weakly
+Reduzierender Eingriff zu stark umgesetzt	Torque reduction carried out too strongly
+Erhöhender Eingriff zu schwach umgesetzt	Torque increase carried out too weakly
+Erhöhender Eingriff zu stark umgesetzt	Torque increase carried out too strongly
+Reduzierender Eingriff viel zu schwach umgesetzt	Torque reduction carried out far too weakly
+Reduzierender Eingriff viel zu stark umgesetzt	Torque reduction carried out far too strongly
+Erhöhender Eingriff viel zu schwach umgesetzt	Torque increase carried out far too weakly
+Erhöhender Eingriff viel zu stark umgesetzt	Torque increase carried out far too strongly
+Infozähler für Hold-N	Info counter, Hold-N
+Übertemperatur Kupplungen	Clutches overheated
+Beeinflussung Spontaneitätsindex	Spontaneity index influenced
+Reduzierung max	Reduction, max
+Verbot manuelle Schaltungen	Manual shifting prohibited
+Schaltungsverhinderung	Shift prevented
+Schaltungsbeeinflussung	Shift influenced
+Drehmoment Kurbelwelle 1	Crankshaft torque 1
+Daten Antriebsstrang 1	Drive train data 1
+Daten Antriebsstrang 2	Drive train data 2
+Anforderung Drehmoment Antrieb Hybrid	Torque request, hybrid drive
+Radmoment Antrieb 1	Wheel torque, drive 1
+Status Hybrid 1	Status, hybrid 1
+Sender JBBF	transmitter JBBF
+Status Betriebsart Hybrid	Status, hybrid operating mode
+Begrenzung Drehmoment Kurbelwelle E-Speicher	Crankshaft torque limit, energy storage
+Fehler Lastkreis	Load circuit fault
+Dummy DTC wird nicht eingetragen	Dummy DTC, not stored
+unerlaubter Kreuztausch	not permitted swap between vehicles
+Anschlagsuche	End stop search
+Klassierung	Classification
+Klassierungsplausibilisierung fehlgeschlagen oder nicht durchführbar	Classification plausibility check failed or not possible
+Allradverteilergetriebe temporär stillgelegt	Transfer box temporarily shut down
+Schutzfunktion Antriebsstrang deaktiviert	Drive train protection function deactivated
+Logischer Busfehler	Logical bus fault
+A-FlexRay	A-FlexRay
+Body-CAN	Body-CAN
+Geschwindigkeit Fahrgzeug	Vehicle speed
+Sender ICM QL	transmitter ICM QL
+Sollwertvorgabe Drehmoment	Torque setpoint
+Schnittstelle DME1	Interface DME1
+Schnittstelle Kombi	Interface instrument cluster
+Schnittstelle ICM QL	Interface ICM QL
+HW-Register	Hardware register
+Notlaufregler	Emergency controller
+VTG Software	Transfer box software
+Systemüberlastung	System overload
+Daten Antriebsstrang 3	Drive train data 3
+Kurbelwelle Fahrpedal	Crankshaft, accelerator pedal
+Radmoment Antrieb 4	Wheel torque, drive 4
+SenderDME1	transmitter DME1
+Übersetzung Hinterachse	Rear axle ratio
+Radmoment koordiniert	Wheel torque, coordinated
+Installation oder Update nötig	Installation or update needed
+Verbindung Head-Unit zum Aux-In Box	Connection, head unit to AUX-IN box
+Lautsprecherausgangsleitungen vorne links	Speaker output lines, front left
+Lautsprecherausgangsleitungen vorne rechts	Speaker output lines, front right
+Verbindung Head-Unit zum Mikrophon 2	Connection, head unit to microphone 2
+Medium Fehler im DVD Laufwerk	Medium fault in DVD drive
+KISU Anwendungsfehler	KISU application fault
+KISU Kunden Anwendungsfehler	KISU customer application fault
+Keine Reaktion des ETC Moduls auf Anfrage-Nachrichten	No reaction of the ETC module to request messages
+DVD Laufwerk defekt	DVD drive faulty
+Das Einschlafen von der Head-Unit wird verhindert	Head unit is prevented from going to sleep
+PIA Software Fehler	PIA software fault
+Die von einer PIA-Funktion gelieferte aktuelle Profilnummer unterscheidet sich von der in der Head Unit vermerkten	Current profile number from a PIA function differs from the one stored in the head unit
+Codierunsfehler Master Bereich	Coding fault, master area
+Hauptplatine Hardware Fehler	Main board hardware fault
+KISU Unspezifizierter Systemdefekt oder inkonsistenter Systemzustand	KISU unspecified system defect or inconsistent system state
+KISU Systemmonitor	KISU system monitor
+Deinstallation nach Dauerreset	Uninstalled after repeated resets
+KISU Speicher oder Dateisystem defekt	KISU memory or file system faulty
+USB-VBUS Verbindung Head-Unit zur USB Benutzer Schnittstelle	USB VBUS connection, head unit to USB user interface
+Video Verbindung	Video connection
+keine oder ungültige Codierdaten-Informationen für die angeforderte Verbindung Quelle %s zu Senke %s	No or invalid coding data for the requested connection
+Verbindung nicht hergestellt	Connection not established
+Fehler vom Video Switch %i beim Verbindungsversuch Quelle %s zu Senke %s	Video switch fault while connecting
+Bluetooth nicht gestartet	Bluetooth not started
+Temperatursensor Hintergrundbeleuchtung	Temperature sensor, backlight
+Umgebungshelligkeitssensor	Ambient light sensor
+Ausfall Umgebungshelligkeits-Sensor	Ambient light sensor failure
+Messgeber der Versorgungsspannung fehlerhaft	Supply voltage sensor faulty
+Fehler Betriebsspannungsmesspfad	Operating voltage measuring path fault
+CID meldet sich nicht	Central information display does not respond
+Ausfall CID-Kommunikation	CID communication failure
+Ausfall Backlight-LEDs	Backlight LED failure
+Flashdaten CID fehlerhaft	CID flash data faulty
+Checksummenfehler Flashdaten CID	CID flash data checksum fault
+Helligkeitsreduzierung Backlight	Backlight brightness reduced
+Abschaltung Display wegen Übertemperatur	Display switched off due to overheating
+Abschaltung Backlight	Backlight switched off
+Überspannung Vcc	Vcc overvoltage
+Unterspannung Vcc	Vcc undervoltage
+CID-Variante nicht kompatibel	CID variant not compatible
+Konfigurations-Fehler	Configuration fault
+HDD safe mode aktiv	HDD safe mode active
+DRM-Chip defekt	DRM chip faulty
+ZIN Kommunikationsfehler	ZIN communication fault
+ZIN Interner Fehler	ZIN internal fault
+CRC Fehler ZIN	ZIN CRC fault
+Hardware-Error	Hardware error
+CID HW no LIN interface	CID HW no LIN interface
+ZIN Dummy 2	ZIN Dummy 2
+HDD kann mit dem hinterlegten Passwort nicht entsperrt werden	HDD cannot be unlocked with the stored password
+Internes Tracing aktiviert	Internal tracing activated
+Connection head-unit to ITS	Connection, head unit to ITS
+No communication with the ITS module	No communication with the ITS module
+UWB Dummy HU	UWB Dummy HU
+IuK-CAN Control Module Bus OFF	IuK-CAN control module bus off
+Die gleiche Kombination von FBlockID und InstID wird von zwei unterschiedlichen MOST SG doppelt beim NWM angemeldet	Same FBlockID and InstID registered twice at the network master by two different MOST units
+BODY-CAN Control Module Bus OFF	BODY-CAN control module bus off
+Signal Drehgeschwindigkeit des Rades	Signal, wheel speed
+nicht vorhanden	not present
+Signal Rückwaertsgang	Signal, reverse gear
+Signal Rückwärtsgang	Signal, reverse gear
+Externes Signal GierGeschwindigkeit	External signal, yaw rate
+Signal Kilometerstand	Signal, odometer reading
+Fehlerort	Fault location
+Fehlerart	Fault type
+Ursache Festplattenfehler	Cause: hard disk fault
+Ursache Initialisierungsfehler der Festplatte	Cause: hard disk initialisation fault
+SMART Status nah vom kritischen Zustand	SMART status close to critical
+Outside Contamination Detection	Outside contamination detection
+HeadCrash Detection	Head crash detection
+Bit-Flip Detection	Bit flip detection
+Ursache DVD Laufwerk Fehler	Cause: DVD drive fault
+Ursache DVD Laufwerk Initianilisierungsfehler	Cause: DVD drive initialisation fault
+Ursache Lad- Auswurffehler	Cause: load/eject fault
+Ursache Videodecoder Fehler	Cause: video decoder fault
+Ursache keine Kommunikation mit der Tuner Hardware	Cause: no communication with the tuner hardware
+Ursache keine Kommunikation mit der DAB Tuner Hardware	Cause: no communication with the DAB tuner hardware
+Persistenzbereich Flash konnte nicht gemountet werden	Persistence area in flash could not be mounted
+Persistente SWT Daten gingen verloren	Persistent SWT data lost
+Ursache ONOFF ERROR	Cause: ONOFF ERROR
+Ursache ONOFF EMERGENCY ERROR	Cause: ONOFF EMERGENCY ERROR
+Ursache HMI DIED	Cause: HMI DIED
+Ursache ASN NAVI DIED	Cause: ASN NAVI DIED
+Ursache CHILD DIED	Cause: CHILD DIED
+Ursache THREAD WATCHDOG	Cause: THREAD WATCHDOG
+Ursache DSP WATCHDOG	Cause: DSP WATCHDOG
+Ursache DSP INIT ERROR	Cause: DSP INIT ERROR
+Ursache LAYERMANAGER DIED	Cause: LAYERMANAGER DIED
+Software Fehler für den Fehler Tracking Mechanismus	Software fault of the error tracking mechanism
+Ursache Medium Detektierungsfehler	Cause: medium detection fault
+interner Reset	Internal reset
+Eine verbaute PIA-Funktion hat die Anfrage nach ihrem Einstellwert nicht beantwortet	An installed PIA function did not answer the request for its setting
+Eine PIA-Funktion	A PIA function
+die bei der Konfigurationsanfrage nicht gefunden wurde	not found during the configuration request
+hat einen Einstellwert geschickt	sent a setting
+Eine verbaute PIA-Funktion hat das Setzen ihres Einstellwerts nicht bestätigt	An installed PIA function did not confirm its new setting
+Eine PIA-Funktion meldet ihre Konfigurationsinformationen obwohl sie nicht dazu aufgefordert wurde	A PIA function reported its configuration without being asked
+Eine PIA-Funktion liefert korrupte Konfigurationsinformationen	A PIA function delivers corrupt configuration information
+Für eine PIA-ID wurden mehrere Telegramme mit unterschiedlichen Konfigurationsinformationen geliefert	Several messages with different configuration information for one PIA ID
+Positionierung über 10 Minuten nicht möglich	Positioning not possible for more than 10 minutes
+Video Watch Dog wurde ausgelöst	Video watchdog triggered
+CSM Error	CSM error
+Abbruch des laufenden PIA-Ablaufs wegen Fahrzeugzustandsänderung	Running PIA sequence aborted due to a change of vehicle state
+USB-Verbindung zwischen Headunit zum TCB	USB connection, head unit to TCB
+Keine Antwort auf Ping	No answer to ping
+W-LAN Modul ist nicht zugänglich	WLAN module not accessible
+Status Funkschlüssel vom CAS-Steuergerät nicht erhalten	Radio key status not received from CAS control unit
+SW Package Could not be started	SW package could not be started
+Eine Recovery funktion wurde aktiviert	A recovery function was activated
+INIC Sync	INIC Sync
+kurzzeitige Kommunikationsstörung	Brief communication fault
+INIC Reattach	INIC Reattach
+INIC Communication Failed	INIC communication failed
+NoCom	NoCom
+INIC Bist PCode	INIC Bist PCode
+INIC Bist Mem Content	INIC Bist Mem Content
+Software Signatur Fehler	Software signature fault
+3D Sensor	3D Sensor
+Starke Beschleunigung der HU	Strong acceleration of the head unit
+Wrong NGTP Keytable used	Wrong NGTP key table used
+KISU secondary	KISU secondary
+unspecified system defect or inconsistent system status	Unspecified system defect or inconsistent system status
+memory or file system defect	Memory or file system defect
+Calculation error of the navigation computer	Calculation error of the navigation computer
+UWB Dummy	UWB Dummy
+Timing-Master	Timing master
+kann Kanal nicht reservieren	cannot reserve channel
+Resource Allocation Table	Resource Allocation Table
+ist voll	is full
+Mindestwert unterschritten	Below minimum value
+Sender-Empfängerbaustein	Transceiver
+Temperatur übersteigt Schwelle 1	Temperature exceeds threshold 1
+Temperatur übersteigt Schwelle 2	Temperature exceeds threshold 2
+Diagnosemaster-Client	Diagnosis master client
+Telegramm Systemzeit nicht fristgerecht erkannt	System time message not received in time
+Licht geht unerwartet aus	Light goes out unexpectedly
+Phase Locked Loop	Phase Locked Loop
+arbeitet nicht korrekt	does not work correctly
+Audiosenke	Audio sink
+kann nicht auf Kanal verbinden	cannot connect to channel
+Audioquelle	Audio source
+kann Kanal nicht fristgerecht reservieren	cannot reserve channel in time
+allokieren	allocate
+kann Kanal nicht fristgerecht freigeben	cannot release channel in time
+deallokieren	deallocate
+mindestens ein Funktionsblock abgemeldet	At least one function block logged off
+die DefaultRegistry ist nicht aktuell	DefaultRegistry is not up to date
+Energiesparmode	Energy saving mode
+Dummy Application DTC	Dummy application DTC
+Ecu	ECU
+Robert Bosch Fehlerspeicher	Robert Bosch fault memory
+Transfer nicht gestartet in AS	Transfer not started in AS
+Weckleitung aktiv	Wake-up line active
+Bus Sleep registriert bei aktiver Weckleitung	Bus sleep detected with active wake-up line
+Montagemodus aktiv und hydraulisch gehalten	Installation mode active and held hydraulically
+Notlaufregler aktiv oder LMV inaktiv	Emergency controller active or transfer box control inactive
+anziehen und lösen nicht möglich	Applying and releasing not possible
+Leitung Masse	Ground line
+Kurzschluss Signal auf Masse	Signal short circuit to ground
+Initialisierung ICM SG dauert zu lange	Initialisation of ICM takes too long
+Fehleramplitude zu groß	Fault amplitude too high
+Kupplung voruebergehend stillgelegt	Clutch temporarily shut down
+evtl	possibly
+EEPROM Eintrag ungueltig	EEPROM entry invalid
+Entbremste Vorderachse	Unbraked front axle
+Ungültige Daten vom Kombi	Invalid data from instrument cluster
+DSC Pumpe	DSC pump
+System IC erkennt kein defektes Motorrelais während FSA-Test	System IC detects no faulty motor relay during FSA test
+Bremsbelagsensor	Brake pad sensor
+Messung Signal nicht möglich	Signal measurement not possible
+Anfahrerkennung fehlerhaft in Fahrt	Drive-off detection faulty while driving
+Anfahrerkennung fehlerhaft im Stillstand	Drive-off detection faulty at standstill
+Anfahrerkennung fehlerhaft langsam	Drive-off detection faulty at low speed
+Vafs	VAFS
+VAFS Kommunikation zwischen Algorithm Server fehlerhaft	VAFS communication between algorithm servers faulty
+Bosch keine Unterstützung HW Variante durch SW	Bosch, hardware variant not supported by software
+Fehleramplitude des Linkwinkel-Signals übersteigt zulaessigen Schwellwert	Fault amplitude of steering angle signal exceeds permitted threshold
+Hauptzylinder	Master cylinder
+Boot-Rom Checksummenfehler	Boot ROM checksum fault
+Ventile im DSC-SG überhitzt während LDM-Regelung Schwelle 1	Valves in DSC unit overheated during LDM control, threshold 1
+Sensor Test fehlgeschlagen Vergleich zu hoch	Sensor test failed, comparison too high
+Vacuumsensor	Vacuum sensor
+mit Hauptzylinderbremsdruck	with master cylinder brake pressure
+Signal außerhalb des zulässigen Wertebereichs	Signal outside permitted range
+Analog/DigitalConverter	Analog/digital converter
+fehlerhafter Selbsttest	Self-test failed
+Unterhalb 6,6 Volt für Vacuumsensor	Below 6.6 V for vacuum sensor
+Ausgangsspannung für Vacuumsensor	Output voltage for vacuum sensor
+Drucksensor fehlerhaft	Pressure sensor faulty
+Hydraulische Leakage festgestellt	Hydraulic leak detected
+Hydraulischer Bremskraftverstaerker Fehlerkompensation- Hbc -	Hydraulic brake booster fault compensation (HBC)
+Autohold-Funktion	Auto Hold function
+Avh -	AVH
+Signalleitung 1 Kurzschluss nach Plus	Signal line 1, short circuit to B+
+Signalleitung 2 Kurzschluss nach Plus	Signal line 2, short circuit to B+
+Versorgungsleitung Kurzschluss nach Masse	Supply line, short circuit to ground
+Versorgungsleitung Kurzschluss nach Plus	Supply line, short circuit to B+
+Null	Zero
+Punkt Offset zu groß	Point offset too high
+Wegsignal Gradient zu groß	Travel signal gradient too high
+Hydraulischer Bremskraftverstaerker	Hydraulic brake booster
+Hbb -	HBB
+Soll	Target
+Fehleramplitude des Ackermann-Sollgierraten-Signals übersteigt zulässigen Schwellwert	Fault amplitude of Ackermann target yaw rate signal exceeds permitted threshold
+Schnittstelle inaktiv	Interface inactive
+Stellvorgang nicht umsetzbar	Actuation cannot be carried out
+Sensor Test fehlgeschlagen Vergleich zu niedrig	Sensor test failed, comparison too low
+Adaptive Brake Assist oder Adaptive Brake Prefill	Adaptive Brake Assist or adaptive brake prefill
+AbaAbp -	ABA/ABP
+Asw	ASW
+Timeout Software Startup Phase AX	Timeout, software startup phase AX
+Reifenpannenanzeige	Flat tyre monitor
+FASTA-Daten unplausibel	FASTA data implausible
+Standartisierungsdaten unplausibel	Standardisation data implausible
+Inaktiv wegen zu grosser Luftfeder-Hoehendifferenz an Vorderachse	Inactive because air spring height difference at front axle is too large
+Inaktiv wegen zu grosser Luftfeder-Hoehendifferenz an Hinterachse	Inactive because air spring height difference at rear axle is too large
+Bremsscheibenwischer	Brake disc wiping
+Bsw -	BSW
+Elektron	Electron
+Brems-Vorbefüllung	Brake prefill
+Evb -	EVB
+ACB HPS Fading Control	ACB HPS fading control
+Fading Control	Fading control
+laenger als 500ms aktiv und Bremsscheibentemp	Active longer than 500 ms and brake disc temp
+oberhalb Grenzwert 600 Grad	above limit of 600 degrees
+Infoeintrag -	info entry
+aktiv und Bremsscheibentemperatur oberhalb Grenzwert 700 Grad	Active and brake disc temperature above limit of 700 degrees
+ACC Stop&Go oder DCC deaktiviert wegen Bremsenüberhitzung	ACC Stop&Go or DCC deactivated due to brake overheating
+Überhitzung während ECBA-Bremsung	Overheating during ECBA braking
+Ventile im DSC-SG überhitzt während LDM-Regelung Schwelle 2	Valves in DSC unit overheated during LDM control, threshold 2
+Freilauf Interrupt Fehler	Freewheel interrupt fault
+Automatikhold	Auto Hold
+Temporäre Deaktivierung zur Überhitzungsvermeidung	Temporarily deactivated to avoid overheating
+Anhängerschlingerlogik	Trailer sway control
+Einstellungen ungültig	Settings invalid
+Spannung zu niedrig Kein Drucksensorsignal	Voltage too low, no pressure sensor signal
+Spannung zu hoch Kein Drucksensorsignal	Voltage too high, no pressure sensor signal
+Ist	Actual
+Fehleramplitude des Gierraten-Signals übersteigt zulässigen Schwellwert	Fault amplitude of yaw rate signal exceeds permitted threshold
+Nullstellung	Zero position
+Radschlupfüberwachung	Wheel slip monitoring
+Fehlender Zahn	Missing tooth
+ECU internal fault / Valve Driver ASIC fault	ECU internal fault / valve driver ASIC fault
+Analog Digital Controler	Analog digital controller
+Selftest failure on VAFS controller	Self-test failure on VAFS controller
+DSC Versorgungsspannung Klemme 15 Fehler	DSC supply voltage, terminal 15 fault
+Spannung zu niedrig für Ventilrelais Test	Voltage too low for valve relay test
+Bremsflüssigkeitssensor	Brake fluid sensor
+Unterdruck des Booster zu niedrig	Brake booster vacuum too low
+Vakuum zu niedrig	Vacuum too low
+Hbc-Funktion degradiert	HBC function degraded
+Signalleitung 1 unterbrochen	Signal line 1 interrupted
+Signalleitung 2 unterbrochen	Signal line 2 interrupted
+Vakuumsensor	Vacuum sensor
+Rücksprung auf Init erkannt oder Init zu lang	Return to init detected or init too long
+RFP laeuft staendig	Return pump runs continuously
+obwohl nicht angesteuert -	although not activated
+Ventile allgemein	Valves in general
+zu viele erkannte Einzelfehler	Too many single faults detected
+Startuptest	Startup test
+VR schließt nicht während Startuptest	Valve relay does not close during startup test
+Ansteuerungsinformation via SP-Interface zeigt keinen Effekt	Activation via SP interface has no effect
+Mittel- oder hochohmiger Kurzschluss von Spannungsversorgung VR oder Ventil nach Masse	Medium or high-resistance short circuit from valve relay supply or valve to ground
+Spannungsversorgung VR zu niedrig	Valve relay supply voltage too low
+zyklischen Test	Cyclic test
+Kurzschluss zu Uz	Short circuit to Uz
+Mittel- oder hochohmiger Kurzschluss der Spannungsversorgung VR oder des Ventils auf Masse	Medium or high-resistance short circuit of valve relay supply or valve to ground
+Einlassventil	Inlet valve
+Fehler bei zyklischem Ventil- und Relaistest	Fault in cyclic valve and relay test
+Driftfehler	Drift fault
+Ventilspannung defekt	Valve voltage faulty
+Auslassventil	Outlet valve
+Vorladeventil	Precharge valve
+leichte Unterspannung	Slight undervoltage
+schwere Unterspannung	Severe undervoltage
+Kurzschluss einer Raddrehzahlfuehler-Spannungsleitung auf UBatt	Short circuit of a wheel speed sensor supply line to B+
+Spannungsspitze auf Uz	Voltage peak on Uz
+Gemessene Uz Versorgungsspannung Klemme 15 zu niedrig	Measured Uz supply voltage, terminal 15, too low
+Spannungsteiler-Fehler	Voltage divider fault
+Enable nicht einschaltbar	Enable cannot be switched on
+Enable nicht ausschaltbar	Enable cannot be switched off
+System Startup	System startup
+Synchronisations-Timeout	Synchronisation timeout
+SP-Interface	SP interface
+Hardwarfehler erkannt	Hardware fault detected
+Momentenanforderung zu hoch	Torque request too high
+Notentriegelt Hydraulische Stillstandsfunktionen nicht aktivierbar	Emergency released, hydraulic standstill functions not available
+Watchdog-Ueberwachung meldet	Watchdog monitoring reports
+Datenfehler aufgetreten	Data fault occurred
+Status nicht korrekt	Status not correct
+Plausibilität des VASP-U Bit in Bezug zu Uz Versorgungsspannung Klemme 15DS	Plausibility of VASP-U bit to Uz supply voltage, terminal 15DS
+DePwm Status	DePwm status
+Software-/ Hardwarekonfigurationen passen nicht zusammen	Software/hardware configurations do not match
+Status Raddrehzahlfuehlerausgang des SP-Interface passt nicht zur Konfiguration	Status of SP interface wheel speed sensor output does not match configuration
+Serial Processing Interface Botschaft im Algorithmus Server fehlerhaft	Serial processing interface message in algorithm server faulty
+ROM Checksummentest fehlgeschlagen	ROM checksum test failed
+RAM Adressierungstest fehlgeschlagen	RAM addressing test failed
+RAM Checkpatterntest fehlgeschlagen	RAM check pattern test failed
+HET-Module	HET modules
+Kupplungsposition offen	Clutch position open
+nur Heckantrieb	rear-wheel drive only
+CAN RAM Checkpatterntest fehlgeschlagen	CAN RAM check pattern test failed
+Betriebssystem Rechenzykluszeit zu hoch	Operating system cycle time too high
+Leitungsverbindung oder Endstufe defekt ?	Line connection or output stage faulty
+Geringe Background-Rechenzyklus	Low background computing cycle
+Task	Task
+- Aktivitaet	activity
+System ueberlastet !	System overloaded
+Betriebssystem Ausnahmefehler	Operating system exception
+Rechenzyklus	Computing cycle
+fehlt bzw	missing or
+nicht aktiviert	not activated
+Programm Abbruch -> Mikrocontroller-Mode	Program abort -> microcontroller mode
+Paboard	Paboard
+Enable dauerhaft aus	Enable permanently off
+interne Datenübertragung	Internal data transfer
+Auftrag nicht angenommen	Job not accepted
+Auftrag nicht bearbeitet	Job not processed
+Fehlerhafte Antwort	Faulty response
+Selbsttest Kontinuität	Self-test continuity
+Signature verschieden in AS oder SS	Signature differs in AS or SS
+FPS Fehler und Status Transfer	FPS fault and status transfer
+First-in-first-out-Overflow im System-Server aufgetreten	FIFO overflow in system server
+Timeout in AS	Timeout in AS
+falsches Rechenzyklus	Wrong computing cycle
+-Timing	timing
+Betriebssystem Rechenzyklus	Operating system computing cycle
+geringe Background Rechenzyklus	Low background computing cycle
+-Aktivität	activity
+Undefiniertes Fast-Interrupt-Request	Undefined fast interrupt request
+aufgetreten	occurred
+Illegaler Opcode gefunden -> Mikrocontroller Mode	Illegal opcode found -> microcontroller mode
+Programm Abbruch -> Mikrocontroller Mode	Program abort -> microcontroller mode
+Daten Abbruch -> Mikrocontroller Mode	Data abort -> microcontroller mode
+Daboard	Daboard
+FPS Status Transfer	FPS status transfer
+SP-Interface timeout im System-Server	SP interface timeout in system server
+FPS Fehlertransfer	FPS fault transfer
+SP-Interface Fehler im System-Server	SP interface fault in system server
+Anzahl Drucksensoren	Number of pressure sensors
+Serial-Peripheral-Interface	Serial peripheral interface
+ID Anfrage nicht akzeptiert	ID request not accepted
+Uebersetzungsfehler multi IC	Translation fault, multi IC
+Uebersetzungsfehler im EEPROM	Translation fault in EEPROM
+Bandluecke ausserhalb Bereich	Band gap out of range
+Start-Fehler	Start fault
+Fehler-Modus wegen dauerhaftem Fehlerverdacht	Fault mode due to permanent suspected fault
+Signalflanke fehlt	Signal edge missing
+Falsche Signalweite	Wrong signal width
+Luftspalt zu groß	Air gap too large
+Dynamischer Signalverlust	Dynamic signal loss
+Signaleinstreuung	Signal interference
+Uebernahme nicht möglich	Transfer not possible
+Falsche Software	Wrong software
+Allrad/Heckantieb	All-wheel/rear-wheel drive
+Mehrere Sekunden vorhandener Fehlerverdacht von 3-4 RDF führte zu Fehler-Modus	Suspected fault of 3-4 wheel speed sensors for several seconds led to fault mode
+Unplausibilitaet bei ABS-Regelung	Implausible during ABS control
+Allg	General
+Fehler bei Schlupfueberwachung	Fault in slip monitoring
+Lambda	Lambda
+Wenige Sekunden vorhandener Fehlerverdacht von 2-3 RDF	Suspected fault of 2-3 wheel speed sensors for a few seconds
+Temporaer heilbarer Fehler	Temporary fault that can clear itself
+permanent getretenes Bremspedal	Brake pedal pressed permanently
+Verdacht	Suspected
+DSC Pumpe Generatorspannung zu hoch	DSC pump generator voltage too high
+Fahrzeugregler	Vehicle controller
+Unplausibilitaet bei Gierratenregelung	Implausible during yaw rate control
+FZR-Controlling -	Vehicle dynamics control
+Notbremse	Emergency brake
+Wegen unplausibler Regelung	Because of implausible control
+Blockieren der Raeder wird moeglich gemacht	wheels are allowed to lock
+Notbremse ausgelöst	Emergency brake triggered
+Geschwindigkeit zu hoch im Rückwärtsgang	Speed too high in reverse gear
+Gangwahlschalter passt nicht zu Fahrtrichtung	Gear selector does not match driving direction
+Timeout Software Startup Phase	Timeout, software startup phase
+Asynchroner Rechenzyklus Task-Counter in Software	Asynchronous computing cycle, task counter in software
+Hill Decent Control	Hill Descent Control
+Fehlerhafter Zugriff auf Ventilansteuerungs-Ausgang	Faulty access to valve control output
+Radgeschwindigkeit von Hauptprozessor und Coprozessor stimmen nicht ueberein	Wheel speeds of main processor and coprocessor do not match
+HET-Modul	HET module
+Exception	Exception
+Fahrleistungsreduzierung durch DSC-Befehl aktiv	Power reduction by DSC command active
+AVH Taster Aktivierung	Auto Hold button activation
+VarCode	Variant code
+Abgespeicherte ungültige Konfiguration oder EEPROM defekt	Stored configuration invalid or EEPROM faulty
+Hydraulischer Bremsassistent	Hydraulic brake assistant
+Hba -	HBA
+Hydraulische Vollverzoegerung	Hydraulic full deceleration
+Hvv -	HVV
+Berg-Anfahrassistent	Hill start assistant
+Hhc -	HHC
+VAFS-Prozessor	VAFS processor
+VAFS-SP-Interface Übertragungsfehler des VAFS-Controllers	VAFS SP interface transfer fault of VAFS controller
+Falscher Speicherzugriff auf den VAFS-Controller	Wrong memory access to VAFS controller
+Falsches Steuergerät MSA nicht möglich	Wrong control unit, MSA not possible
+ADC Konvertierungsstartfehler des VAFS-Controllers	ADC conversion start fault of VAFS controller
+ADC Übertragungsfehler des VAFS-Controllers	ADC transfer fault of VAFS controller
+Softwareuebertragungsfehler	Software transfer fault
+HSW-Fehler des VAFS-Controllers	HSW fault of VAFS controller
+CAN-Hardwarefehler des VAFS-Controllers	CAN hardware fault of VAFS controller
+CAN Botschafts-Timeout des VAFS-Controllers	CAN message timeout of VAFS controller
+CAN Signalfehler des VAFS-Controllers	CAN signal fault of VAFS controller
+VAFS-Fehler des VAFS-Controllers	VAFS fault of VAFS controller
+Motorrelais Kurzschluss nach KL 31	Motor relay, short circuit to terminal 31
+Motorrelais Ueberlast erkannt	Motor relay, overload detected
+Hydraulik	Hydraulics
+Flip Flop Reset fehlgeschlagen	Flip-flop reset failed
+System IC Ladungspumpe fehlerhaft	System IC charge pump faulty
+IC Taktung fehlerhaft	IC clock faulty
+Kurzschluß nach KL30	Short circuit to terminal 30
+Execution Speed falsch	Execution speed wrong
+Duty Cycle falsch	Duty cycle wrong
+Anziehen nicht möglich	Applying not possible
+Schnittstelle degradiert	Interface degraded
+Notentriegelt	Emergency released
+Value Added Function Server	Value Added Function Server
+Versionen inkompatibel	Versions incompatible
+Transfer Timeout	Transfer timeout
+Data Checksum Fehler	Data checksum fault
+allgemeiner Spi Fehler	General SPI fault
+Freilauf Kurzschluss Fehler erkannt	Freewheel short circuit detected
+gemessene Drehzahl trotz Ansteuerung zu gering	Measured speed too low despite activation
+RFP laeuft nicht	Return pump does not run
+gemessene Drehzahl bei Ansteuerung zu hoch	Measured speed too high during activation
+MRD Versorungsspannung falsch	MRD supply voltage wrong
+System IC configuration for C3 motor actuation not possible	System IC configuration for C3 motor actuation not possible
+too much swapped blocks were inconsistent	Too many swapped blocks were inconsistent
+Montagemodus aktiv und elektrisch gehalten	Installation mode active and held electrically
+Schnittstelle ungültig	Interface invalid
+Lösen nicht möglich	Releasing not possible
+Temperatursignal außerhalb Wertebereich	Temperature signal outside range
+Temperature Plausibilitätfehler gegen NTC	Temperature implausible to NTC
+Taster Unterbrechung oder Kurzschluss nach Masse	Button line interrupted or short circuit to ground
+Drucksensor gegenüber Bremslichtschalter unplausibel	Pressure sensor implausible to brake light switch
+alle Drucksensoren gegenüber Bremslichtschalter unplausibel	All pressure sensors implausible to brake light switch
+Ventil Relais VR nicht aus	Valve relay does not switch off
+waehrend Watchdog unterdrueckt	suppressed during watchdog
+Kurzschluss im Umschaltventil	Short circuit in changeover valve
+System IC Watchdog Oszillator Fehler	System IC watchdog oscillator fault
+falsches MRAuC Signal erkannt	Wrong MRAuC signal detected
+Freilauf Schalter Fehler	Freewheel switch fault
+MRG Test fehlgeschlagen	MRG test failed
+Freilauf Ueberlast Fehler	Freewheel overload fault
+Richtung anziehen	Applying direction
+Richtung lösen	Releasing direction
+EMF-Zaehler und Daten	EMF counter and data
+EMF Lerndaten im EEPROM unplausibel	EMF learned data in EEPROM implausible
+Stellvorgang nicht rechtzeitig abgeschlossen	Actuation not finished in time
+Einbremsen aktiv	Braking active
+Infoeintrag	Info entry
+Zeitverzug EGS	EGS time delay
+während Anforderung Getriebe-P	during gearbox P request
+während nachziehen	during retightening
+während Elektrohydraulischen Modus	during electrohydraulic mode
+ABS Rückfallebene mit EMF Funktion aktiv	ABS fallback level with EMF function active
+ABS Rückfallebene ohne EMF Funktion aktiv	ABS fallback level without EMF function active
+FlxSys	FlxSys
+Unberechtigte ISR-Aktivierung	Unauthorised ISR activation
+Transaktion gescheitert	Transaction failed
+Falsche Antriebsvariante Allrad	Wrong drive variant, all-wheel drive
+Falsche Antriebsvariante Hybrid	Wrong drive variant, hybrid
+Elektrohydraulischer Bremsaktuator Generatorspannung zu niedrig	Electrohydraulic brake actuator, generator voltage too low
+- Physikalischer Bus Fehler	Physical bus fault
+- Controller Fehler	Controller fault
+Alive	Alive
+Kombi Basis	Instrument cluster, base
+Qualifier	Qualifier
+Daten Bremssystem Motorsteuerung	Brake system data, engine control
+Ist Lenkwinkel Vorderachse Reduziert	Actual front axle steering angle, reduced
+- Timeout	Timeout
+- Ungültig	Invalid
+- Qualifier	Qualifier
+Fehlerspeicher Bordnetz Spannung	Fault memory, vehicle electrical system voltage
+Radmoment Antrieb 2	Wheel torque, drive 2
+Vorgabe Dämpfer Anteil passiv	Damper setpoint, passive share
+Hoehenstand EHC	Ride height, EHC
+Anhängerschlingerlogik deaktiviert	Trailer sway control deactivated
+Warteschlange voll	Queue full
+Zusatzfunktionen deaktiviert	Additional functions deactivated
+Fahrleistungsreduzierung durch DSC-Befehl abgeschaltet	Power reduction by DSC command switched off
+Entwicklung Diagnoseschnittstelle HW-Error	Development, diagnosis interface hardware error
+Entwicklung SW-Konfigurationsfehler	Development, software configuration fault
+Raddrehzahlsensor Allgemein Verdacht Luftspalt	Wheel speed sensor, general, suspected air gap
+- Initialisierung fehlgeschlagen	Initialisation failed
+- Synchronisierung verloren	Synchronisation lost
+- POC Status Halt	POC status halt

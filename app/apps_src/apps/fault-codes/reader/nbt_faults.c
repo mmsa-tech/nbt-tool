@@ -31,7 +31,7 @@
 #include <unistd.h>
 #endif
 
-enum { MAX_FAULTS = 40, MAX_UNITS = 40, TEXT_BYTES = 120, NAME_BYTES = 47, GAP_MS = 250, REPLY_MS = 2000 };
+enum { MAX_FAULTS = 40, MAX_UNITS = 40, TEXT_BYTES = 160, NAME_BYTES = 47, GAP_MS = 250, REPLY_MS = 2000 };
 /* a search waits this long for a unit that may not be in the car */
 enum { SEARCH_ID_MS = 900 };
 enum { HEAD_UNIT = 0x63, ENGINE = 0x12, TESTER = 0xF4 };
@@ -179,7 +179,8 @@ static int has_unit(const char *list, unsigned unit)
     return 0;
 }
 
-static void lookup(unsigned unit, unsigned code, char *out)
+/* 1 when dtc-texts.txt has our own text for the code */
+static int own_text(unsigned unit, unsigned code, char *out)
 {
     char want[8];
     const char *p = texts;
@@ -196,12 +197,96 @@ static void lookup(unsigned unit, unsigned code, char *out)
                     t++;
                 }
                 out[k] = 0;
-                return;
+                return 1;
             }
         }
         p = strchr(p, '\n');
         if (p) p++;
     }
+    return 0;
+}
+
+/* ---- faults.db (texts/make_db.py, README.md there): texts by variant and code, read in place ---- */
+enum { DB_HEAD = 32, DB_KEY = 12, DB_ROW = 8, DB_ANY = 0xFFFFFF };
+static int db = -1;
+static unsigned db_keys, db_lists, db_texts, db_text_bytes;
+
+static int db_read(unsigned offset, void *data, unsigned n)
+{
+    return lseek(db, (off_t)offset, SEEK_SET) == (off_t)offset && read(db, data, n) == (int)n;
+}
+
+static void open_db(const char *dir)
+{
+    char path[256];
+    unsigned char magic[8];
+    unsigned head[6];
+    off_t size;
+    snprintf(path, sizeof path, "%s/faults.db", dir);
+    db = open(path, O_RDONLY);
+    if (db < 0) return;
+    size = lseek(db, 0, SEEK_END);
+    if (db_read(0, magic, 8) && !memcmp(magic, "NBTFDB1\n", 8) && db_read(8, head, sizeof head) &&
+        head[0] < 65536 && head[1] < 65536 && head[2] <= 0x4000000 && head[3] <= 0x4000000 &&
+        size == (off_t)(head[2] + head[3])) {
+        db_keys = head[0]; db_lists = head[1]; db_texts = head[2]; db_text_bytes = head[3];
+        return;
+    }
+    close(db);
+    db = -1;
+}
+
+/* the row of a sorted table whose first word is key; the top bit is no part of a code */
+static int db_find(unsigned table, unsigned n, unsigned width, unsigned key, unsigned mask, unsigned *row)
+{
+    unsigned low = 0, high = n;
+    while (low < high) {
+        const unsigned middle = (low + high) / 2;
+        if (!db_read(table + middle * width, row, width)) return 0;
+        if ((row[0] & mask) == key) return 1;
+        if ((row[0] & mask) < key) low = middle + 1;
+        else high = middle;
+    }
+    return 0;
+}
+
+static void db_text(unsigned offset, char *out, unsigned cap)
+{
+    unsigned n, k;
+    out[0] = 0;
+    if (!offset || offset >= db_text_bytes) return;
+    n = db_text_bytes - offset < cap - 1 ? db_text_bytes - offset : cap - 1;
+    if (!db_read(db_texts + offset, out, n)) { out[0] = 0; return; }
+    out[n] = 0;
+    for (k = 0; out[k]; k++) if (out[k] < 0x20 || out[k] > 0x7E) out[k] = ' ';
+}
+
+/* the list of a unit's variant, DB_ANY for the address alone; its name goes to type */
+static int db_list(unsigned unit, unsigned variant, unsigned *list, char *type, unsigned cap)
+{
+    unsigned key[3];
+    if (db < 0 || !db_find(DB_HEAD, db_keys, DB_KEY, unit << 24 | variant, 0xFFFFFFFF, key) || key[1] >= db_lists)
+        return 0;
+    if (type) db_text(key[2], type, cap);
+    return db_read(DB_HEAD + db_keys * DB_KEY + key[1] * DB_ROW, list, 2 * sizeof *list);
+}
+
+/* the text and how sure it is: "exact" for this variant, "near" when it may belong to another one, "none" */
+static const char *lookup(unsigned unit, int variant, unsigned code, char *out)
+{
+    unsigned list[2], row[2];
+    if (variant >= 0 && db_list(unit, (unsigned)variant, list, NULL, 0) &&
+        db_find(list[0], list[1], DB_ROW, code, 0x7FFFFFFF, row)) {
+        db_text(row[1], out, TEXT_BYTES + 1);
+        if (out[0]) return row[0] >> 31 ? "near" : "exact";
+    }
+    if (own_text(unit, code, out)) return "near";
+    if (db_list(unit, DB_ANY, list, NULL, 0) && db_find(list[0], list[1], DB_ROW, code, 0x7FFFFFFF, row)) {
+        db_text(row[1], out, TEXT_BYTES + 1);
+        if (out[0]) return "near";
+    }
+    out[0] = 0;
+    return "none";
 }
 
 #ifndef FAULTS_HOST
@@ -316,17 +401,27 @@ static int read_unit(unsigned unit, int id_ms, int quiet)
 {
     static const unsigned char identify[] = { 0x22, 0xF1, 0x50 }, faults[] = { 0x19, 0x02, 0x0C };
     unsigned char a[4096];
-    char variant[8] = "-", state[16] = "ok", text[TEXT_BYTES + 1], name[NAME_BYTES + 1];
+    char variant[8] = "-", state[16] = "ok", text[TEXT_BYTES + 1], name[NAME_BYTES + 1], type[24] = "";
+    const char *sure;
+    int index = -1;
     unsigned codes[MAX_FAULTS], status[MAX_FAULTS], count = 0, more = 0, i;
     int n;
     unit_name(unit, name);
     progress(unit, "identifying");
     n = request(unit, identify, 3, a, sizeof a, id_ms);
     if (n < 0) {
-        if (!quiet) put("unit %02X no-reply 0 - %s\n", unit, name);
+        if (!quiet) put("unit %02X no-reply 0 - - %s\n", unit, name);
         return 0;
     }
-    if (n >= 6 && a[0] == 0x62 && a[1] == 0xF1 && a[2] == 0x50) snprintf(variant, sizeof variant, "%02X%02X%02X", a[3], a[4], a[5]);
+    if (n >= 6 && a[0] == 0x62 && a[1] == 0xF1 && a[2] == 0x50) {
+        unsigned list[2];
+        char *space;
+        index = a[3] << 16 | a[4] << 8 | a[5];
+        snprintf(variant, sizeof variant, "%06X", (unsigned)index);
+        db_list(unit, (unsigned)index, list, type, sizeof type);
+        /* one word in the record */
+        while ((space = strchr(type, ' '))) *space = '_';
+    }
     else if (!(n >= 3 && a[0] == 0x7F)) snprintf(state, sizeof state, "incomplete");
     progress(unit, "reading");
     n = request(unit, faults, 3, a, sizeof a, REPLY_MS);
@@ -345,10 +440,10 @@ static int read_unit(unsigned unit, int id_ms, int quiet)
     }
     /* a unit that did not answer has no faults to list */
     if (strcmp(state, "ok") && strcmp(state, "incomplete")) count = more = 0;
-    put("unit %02X %s %u %s %s\n", unit, state, count, variant, name);
+    put("unit %02X %s %u %s %s %s\n", unit, state, count, variant, type[0] ? type : "-", name);
     for (i = 0; i < count; i++) {
-        lookup(unit, codes[i], text);
-        put("fault %02X %06X %02X %s\n", unit, codes[i], status[i], text);
+        sure = lookup(unit, index, codes[i], text);
+        put("fault %02X %06X %02X %s %s\n", unit, codes[i], status[i], sure, text);
     }
     /* the page lists a "more" only after a full list */
     if (more && count == MAX_FAULTS) put("more %02X %u\n", unit, more);
@@ -431,7 +526,7 @@ static void page_read(int search)
             char name[NAME_BYTES + 1];
             if (ask[i] == HEAD_UNIT) continue;
             unit_name(ask[i], name);
-            put("unit %02X busy 0 - %s\n", ask[i], name);
+            put("unit %02X busy 0 - - %s\n", ask[i], name);
         }
         finish("done");
     }
@@ -456,7 +551,7 @@ static void page_clear(unsigned unit, unsigned long long until)
     else {
         char name[NAME_BYTES + 1];
         unit_name(unit, name);
-        put("unit %02X busy 0 - %s\n", unit, name);
+        put("unit %02X busy 0 - - %s\n", unit, name);
     }
     finish("done");
 }
@@ -471,9 +566,10 @@ int main(int argc, char **argv)
 {
     signal(SIGPIPE, SIG_IGN);
     signal(SIGALRM, on_alarm);
-    put("fault-codes 2\n");
+    put("fault-codes 3\n");
     if (argc < 3) finish("failed usage");
     load_texts(argv[1]);
+    open_db(argv[1]);
     snprintf(units_path, sizeof units_path, "%s/units", argv[1]);
     if ((!strcmp(argv[2], "read") || !strcmp(argv[2], "search")) && argc == 4) {
         op_id = parse_number(argv[3]);

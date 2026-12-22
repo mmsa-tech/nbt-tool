@@ -26,6 +26,9 @@ int main(int argc, char** argv) {
         if (!u.present) continue;
         printf("slot %u unit %02X state %d count %u omitted %u name %s\n", i, u.address, u.state, u.count, u.omitted,
                u.name);
+        printf("type %02X [%s]\n", u.address, u.type);
+        for (unsigned f = 0; f < u.count; ++f)
+            printf("fault %02X %s %u %s\n", u.address, u.faults[f].code, u.faults[f].match, u.faults[f].text);
     }
     return valid ? 0 : 1;
 }

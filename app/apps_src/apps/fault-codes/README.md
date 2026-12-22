@@ -11,8 +11,10 @@ MMSA TECH (NBT Tool 1.5.1) changed the page from two fixed units to every unit o
 screens (`page/page_layout.py`): an overview of the units, one unit screen and a fault detail, each with up, down and
 open buttons in the toolbar on the left, as the Sport pages have them. iDrive's own labels carry the texts; the page
 draws only row frames, marks and icons. Choose a unit to see its faults, and a fault to see the description
-and status bits. Confirmation and result of a clear stay native screens. Up to 40 units and 40 faults per unit. The detail screen shows the unit after the
-fault code. Press **Back** to return to the unit screen. The app reports an incomplete reply and any
+and whether it is active. Confirmation and result of a clear stay native screens. Up to 40 units and 40 faults per unit. 1.5.5 redrew the
+screens: units with faults now come first, those without any share one row, and each fault carries ACTIVE or STORED.
+Descriptions come from [`texts/faults.db`](texts/README.md) by the unit's variant and the code; the detail says whether
+the text belongs to this version of the unit. Press **Back** to return to the unit screen. The app reports an incomplete reply and any
 faults omitted by the reader. Only an OK reply with zero faults is reported as **no pending or confirmed
 faults**: the list asks for those statuses, while a clear removes every stored record, as the confirmation says.
 
@@ -44,7 +46,8 @@ python apps/fault-codes/page/build.py --fw local/hmi-libs --out build/fault-code
 node manager/tools/stage_payload.js fault-codes build/fault-codes/page
 ```
 
-Staging expects `build/fault-codes/reader/nbt_faults` and `apps/fault-codes/texts/dtc-texts.txt`.
+Staging expects `build/fault-codes/reader/nbt_faults`, `apps/fault-codes/texts/dtc-texts.txt` and `faults.db`.
+Tests on a Windows PC: `page/test_page_pc.py`, `page/test_page_layout.py`, `reader/test_reader_host.py`.
 The Apps Manager verifies the framework symbols and installs into the `FaultCodes` plugin directory.
 The page shares the startup guard used by the existing iDrive apps.
 

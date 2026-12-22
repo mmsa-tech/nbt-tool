@@ -70,13 +70,16 @@ is hidden.
 1. iDrive → Vehicle information → Fault memory → **Search for control units**.
    The NBT asks all 108 addresses of the list in turn. Units the car does not have stay silent. Up to ~2.5 min.
    The icons on the left work as on xDrive: ▲ ▼ choose, → open, ⟳ read, magnifier search.
-2. The units found show on the overview: name, address, number of faults and a coloured mark (red: an active
-   fault, amber: stored faults only, blue: none, grey: no reply or refused), with totals on the right.
-   The list of units is kept, so **⟳** then asks only those units (a few seconds each).
-3. ▲ ▼ choose a unit (blue frame), → shows its faults. ▲ ▼ choose a fault, its description shows on the right;
-   → opens the full description, the status byte and the status bits.
+2. The overview shows how many faults there are, how many are active now (red dot) and stored (amber).
+   Units with active faults come first, then those with stored ones, then those that did not answer (grey).
+   All units without faults share the last row; → lists them. The list of units is kept, so **⟳** then asks only those units (a few seconds each).
+3. ▲ ▼ choose a unit (blue frame), → shows its faults marked ACTIVE or STORED, with the whole text of the chosen
+   one below. → again opens the fault: its code, ACTIVE or STORED, and the full text.
+   A green dot at the bottom: the text is for this version of the unit; amber: for a similar unit, it may differ.
 4. The bin on the unit screen clears that unit only: confirmation, engine off, car still. The unit is read again.
-5. In split screen the right column is hidden.
+5. In split screen the rows get narrower and the texts on the right are hidden.
+
+Texts are English, from `faults.db` (7.2 MB): 413 unit versions, looked up by unit version and code.
 
 Search again after control units were changed in the car.
 

@@ -35,7 +35,11 @@ static bool unitLine(char* rest, UnitResult& unit) {
     if (!same(variant, "-") && !hex(variant, strlen(variant))) return false;
     unit.identified = !same(variant, "-");
     unit.count = unsigned(count);
-    // version 2: the unit's name is the rest of the line
+    const char* type = field(rest);
+    if (!singleWord(type, sizeof unit.type)) return false;
+    if (!same(type, "-")) strcpy(unit.type, type);
+    for (char* c = unit.type; *c; ++c) if (*c == '_') *c = ' ';
+    // the unit's name is the rest of the line
     if (!*rest || strlen(rest) > name_limit) return false;
     strcpy(unit.name, rest);
     return true;
@@ -44,6 +48,11 @@ static bool unitLine(char* rest, UnitResult& unit) {
 static bool faultLine(char* rest, Fault& fault) {
     const char* code = field(rest);
     const char* status = field(rest);
+    const char* match = field(rest);
+    if (same(match, "exact")) fault.match = exact_text;
+    else if (same(match, "near")) fault.match = near_text;
+    else if (same(match, "none")) fault.match = no_text;
+    else return false;
     if (!hex(code, 6) || !hex(status, 2) || strlen(rest) > text_limit) return false;
     strcpy(fault.code, code);
     fault.status = unsigned(16 * hexDigit(status[0]) + hexDigit(status[1]));
@@ -72,7 +81,7 @@ static bool endLine(const char* rest, Result& result) {
 static bool body(FILE* file, const Operation& op, Result& out) {
     Unit current = all, slots = 0;
     unsigned seen = 0;
-    char buffer[192];
+    char buffer[256];
     while (line(file, buffer)) {
         char* rest = buffer;
         const char* key = field(rest);
@@ -117,9 +126,9 @@ static bool body(FILE* file, const Operation& op, Result& out) {
 
 bool parseResult(FILE* file, const Operation& op, Result& out) {
     memset(&out, 0, sizeof out);
-    char buffer[192];
+    char buffer[256];
     char code[4];
-    if (!line(file, buffer) || !same(buffer, "fault-codes 2") || !line(file, buffer)) return false;
+    if (!line(file, buffer) || !same(buffer, "fault-codes 3") || !line(file, buffer)) return false;
     char* rest = buffer;
     if (!opField(rest, op.id) || !same(field(rest), kindName(op.kind)) || !same(rest, operationCode(op, code)))
         return false;
@@ -128,7 +137,7 @@ bool parseResult(FILE* file, const Operation& op, Result& out) {
 
 bool parseProgress(FILE* file, uint64_t id, Progress& out) {
     static const char* const steps[] = {"waiting-lock", "identifying", "reading", "clearing", "rereading"};
-    char buffer[192];
+    char buffer[256];
     if (!line(file, buffer) || getc(file) != EOF || ferror(file)) return false;
     char* rest = buffer;
     if (!opField(rest, id)) return false;

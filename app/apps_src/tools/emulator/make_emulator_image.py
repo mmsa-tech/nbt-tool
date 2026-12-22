@@ -212,6 +212,30 @@ def needed(data):
     return names
 
 
+def demo_texts(data):
+    """faults.db with the demo car's units only: the whole file would make the image too big to start"""
+    wanted = {0x120F1810, 0x180F14B0, 0x190F1480, 0x290F1060, 0x630F1A30, 0x40FFFFFF}
+    key_count, _, text_base, _ = struct.unpack_from("<4I", data, 8)
+    keys = [key for key in struct.iter_unpack("<3I", data[32:32 + 12 * key_count]) if key[0] in wanted]
+    texts, moved = bytearray(1), {0: 0}
+
+    def move(offset):
+        if offset not in moved:
+            moved[offset] = len(texts)
+            texts.extend(data[text_base + offset:data.index(0, text_base + offset) + 1])
+        return moved[offset]
+
+    heads, lists, rows, at = b"", b"", b"", 32 + 20 * len(keys)
+    for index, (key, number, name) in enumerate(keys):
+        start, count = struct.unpack_from("<2I", data, 32 + 12 * key_count + 8 * number)
+        heads += struct.pack("<3I", key, index, move(name))
+        lists += struct.pack("<2I", at + len(rows), count)
+        rows += b"".join(struct.pack("<2I", code, move(text))
+                         for code, text in struct.iter_unpack("<2I", data[start:start + 8 * count]))
+    head = struct.pack("<6I", len(keys), len(keys), at + len(rows), len(texts), 0, 0)
+    return data[:8] + head + heads + lists + rows + bytes(texts)
+
+
 def demo_reader(work):
     import qnx_toolchain as qnx
     qnx.use_toolchain()
@@ -242,6 +266,8 @@ def stage(work, engine, demo, chosen, libraries, overrides=None):
                 raise SystemExit("%s/%s does not match apps.json: run build_all.py" % (plugin, item["name"]))
             if demo is not None and plugin == "FaultCodes" and item["name"] == "nbt_faults":
                 data = demo.read_bytes()
+            if demo is not None and plugin == "FaultCodes" and item["name"] == "faults.db":
+                data = demo_texts(data)
             if overrides and "%s/%s" % (plugin, item["name"]) in overrides:
                 data = overrides["%s/%s" % (plugin, item["name"])].read_bytes()
             missing = [name for name in needed(data) or () if name not in libraries]

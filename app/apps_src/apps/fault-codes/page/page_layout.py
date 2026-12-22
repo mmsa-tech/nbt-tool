@@ -6,7 +6,7 @@ import io
 import sys
 import xml.etree.ElementTree as ET
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools" / "build"))
@@ -29,31 +29,47 @@ BOOL_PROPERTIES = {"enabled": "1", "selectable": "2", "visible": "3"}
 # what a toolbar state of a drawn page carries, as the Sport pages have it
 TOOLBAR_STATE = 13
 
-# the drawn screens: a status line and six rows of 670 pixels, which fit split screen too;
-# the full layout adds a column on the right
-ROWS, ROW_TOP, ROW_STEP, ROW_WIDTH, ROW_HEIGHT = 6, 46, 54, 670, 50
-PANEL_X, PANEL_WIDTH, PANEL_LINES = 702, 310, 6
+# the drawn screens are 1016 pixels wide; with iDrive's split screen 680 are left, and what does not fit there has a
+# narrow twin (SPLIT) or is left out (FULL)
+WIDTH, SPLIT_WIDTH = 1016, 680
+BOTH, FULL, SPLIT = 0, 1, 2
+ROWS = 4
+HOME_TOP, HOME_STEP, HOME_HEIGHT = 92, 70, 64
+UNIT_TOP, UNIT_STEP, UNIT_HEIGHT = 46, 56, 50
 DOT = 16
-# slots of a drawn screen
-STATUS = 0
-BAR, MARK, NAME, VALUE = 1, 2, 3, 4          # + 4 * row
-PANEL = 30                                     # 30..35: the right column
-DIVIDER = 36
+STRIPE_WIDTH = 6
+BADGE_WIDTH, BADGE_HEIGHT = 112, 32
+DIGIT_WIDTH, DIGIT_HEIGHT = 38, 66
 TOOLBAR = 40
-# detail slots
-DETAIL_LINES, DETAIL_LINE_COUNT = 1, 3          # 1..3: the description
-DETAIL_STATUS = 5
-BITS = 10                                      # mark 10 + 2 * bit, its name 11 + 2 * bit
-BIT_COUNT = 5
+# slots every drawn screen has
+MESSAGE = 0                                     # a line of its own when there is nothing else to show
+# home: how many faults, then rows
+COUNT, HEADLINE, SUBLINE = 1, 3, 4              # 1..2: the digits
+ACTIVE_DOT, ACTIVE, STORED_DOT, STORED = 5, 6, 7, 8
+# rows of home and unit: + 7 * row
+ROW_FIRST, ROW_SLOTS = 10, 7
+FRAME, FRAME_SPLIT, STRIPE, NAME, KIND, BADGE, VALUE = 0, 1, 2, 3, 4, 5, 6
+# unit: its state, the whole text of the chosen fault in two lines, and the same for the split screen
+STATE, TEXT, TEXT_SPLIT, RULE = 1, 2, 4, 6
+TEXT_LINES = 2
+# detail
+UNIT_NAME, UNIT_KIND, LINES, LINES_SPLIT, CODE, CODE_BADGE, SURE_DOT, SURE = 1, 2, 3, 6, 10, 16, 17, 18
+LINE_COUNT, CODE_DIGITS = 3, 6
 
 # installed images
-IMAGE_ROW, IMAGE_ROW_CHOSEN, IMAGE_NONE, IMAGE_RED, IMAGE_AMBER, IMAGE_BLUE, IMAGE_GRAY = 1, 2, 3, 4, 5, 6, 7
-IMAGE_DIVIDER, IMAGE_ROW_EMPTY = 8, 9
+IMAGE_NONE, IMAGE_RED, IMAGE_AMBER, IMAGE_GREEN, IMAGE_GRAY = 1, 2, 3, 4, 5
+STRIPE_RED, STRIPE_AMBER, STRIPE_GREEN, STRIPE_GRAY = 6, 7, 8, 9
+BADGE_ACTIVE, BADGE_STORED = 20, 21
+HOME_ROW, HOME_CHOSEN, UNIT_ROW, UNIT_CHOSEN = 22, 23, 24, 25      # + 4: the same for the split screen
+IMAGE_RULE = 30
+IMAGE_DIGIT = 40                                # 40..55: 0..F
 ICON_UP, ICON_DOWN, ICON_OPEN, ICON_READ, ICON_SEARCH, ICON_CLEAR = 10, 11, 12, 13, 14, 15
 ICON_MODEL = 60                                 # + icon - ICON_UP
 
-WHITE, GRAY, LIGHT, RED, AMBER, LINE, FILL, MUTED = ("#f2f4f7", "#8f99a6", "#81c4ff", "#e7222e", "#ffb65b",
-                                                     "#30404e", "#0e1a26", "#536675")
+WHITE, LIGHT, RED, AMBER, GREEN, MUTED = "#f2f4f7", "#81c4ff", "#ee3b42", "#ffb03b", "#53c98a", "#536675"
+LINE, FILL, CHOSEN = "#30404e", "#0b151e", "#12283a"
+FONT = ROOT / "platform/sport-page/panel/fonts/SairaCondensed-Bold.ttf"
+SMOOTH = 4
 
 
 def component(state, slot):
@@ -103,20 +119,40 @@ def icon(kind):
     return image
 
 
+def frame(width, height, fill, edge=None):
+    image = Image.new("RGBA", (width * SMOOTH, height * SMOOTH))
+    ImageDraw.Draw(image).rounded_rectangle((0, 0, width * SMOOTH - 1, height * SMOOTH - 1), 8 * SMOOTH, fill, edge,
+                                            2 * SMOOTH if edge else 0)
+    return image.resize((width, height), Image.LANCZOS)
+
+
+def lettering(text, size, color, width, height, edge=None):
+    image = Image.new("RGBA", (width * SMOOTH, height * SMOOTH))
+    draw = ImageDraw.Draw(image)
+    if edge:
+        draw.rounded_rectangle((SMOOTH, SMOOTH, (width - 1) * SMOOTH, (height - 1) * SMOOTH), 6 * SMOOTH, None, edge,
+                               2 * SMOOTH)
+    draw.text((width * SMOOTH / 2, height * SMOOTH / 2), text, color, ImageFont.truetype(str(FONT), size * SMOOTH),
+              anchor="mm")
+    return image.resize((width, height), Image.LANCZOS)
+
+
 def images():
-    rows = Image.new("RGBA", (ROW_WIDTH, ROW_HEIGHT))
-    ImageDraw.Draw(rows).line((0, ROW_HEIGHT - 1, ROW_WIDTH, ROW_HEIGHT - 1), LINE)
-    chosen = Image.new("RGBA", (ROW_WIDTH, ROW_HEIGHT))
-    ImageDraw.Draw(chosen).rounded_rectangle((0, 0, ROW_WIDTH - 1, ROW_HEIGHT - 1), 4, FILL, LIGHT, 2)
-    drawn = {IMAGE_ROW: rows, IMAGE_ROW_CHOSEN: chosen, IMAGE_NONE: Image.new("RGBA", (DOT, DOT))}
-    for index, color in ((IMAGE_RED, RED), (IMAGE_AMBER, AMBER), (IMAGE_BLUE, LIGHT), (IMAGE_GRAY, MUTED)):
-        dot = Image.new("RGBA", (DOT, DOT))
-        ImageDraw.Draw(dot).ellipse((1, 1, DOT - 2, DOT - 2), color)
-        drawn[index] = dot
-    divider = Image.new("RGBA", (2, 360))
-    ImageDraw.Draw(divider).line((0, 0, 0, 360), LINE, 2)
-    drawn[IMAGE_DIVIDER] = divider
-    drawn[IMAGE_ROW_EMPTY] = Image.new("RGBA", (ROW_WIDTH, ROW_HEIGHT))
+    drawn = {IMAGE_NONE: Image.new("RGBA", (DOT, DOT))}
+    for index, color in enumerate((RED, AMBER, GREEN, MUTED)):
+        dot = Image.new("RGBA", (DOT * SMOOTH, DOT * SMOOTH))
+        ImageDraw.Draw(dot).ellipse((SMOOTH, SMOOTH, (DOT - 1) * SMOOTH, (DOT - 1) * SMOOTH), color)
+        drawn[IMAGE_RED + index] = dot.resize((DOT, DOT), Image.LANCZOS)
+        drawn[STRIPE_RED + index] = Image.new("RGBA", (STRIPE_WIDTH, 40), color)
+    for index, text, color in ((BADGE_ACTIVE, "ACTIVE", RED), (BADGE_STORED, "STORED", AMBER)):
+        drawn[index] = lettering(text, 24, color, BADGE_WIDTH, BADGE_HEIGHT, color)
+    for split, width in ((0, WIDTH), (4, SPLIT_WIDTH)):
+        for index, height in ((HOME_ROW, HOME_HEIGHT), (UNIT_ROW, UNIT_HEIGHT)):
+            drawn[index + split] = frame(width, height, FILL)
+            drawn[index + 1 + split] = frame(width, height, CHOSEN, LIGHT)
+    drawn[IMAGE_RULE] = Image.new("RGBA", (WIDTH, 2), LINE)
+    for digit in range(16):
+        drawn[IMAGE_DIGIT + digit] = lettering("%X" % digit, 78, WHITE, DIGIT_WIDTH, DIGIT_HEIGHT)
     for kind in range(ICON_UP, ICON_CLEAR + 1):
         drawn[kind] = icon(kind)
     for index, image in sorted(drawn.items()):
@@ -159,8 +195,8 @@ class Layout:
             element(element(node, "properties"), "property", id=24, value=TOOLBAR_STATE)
         return state, element(node, "components")
 
-    # a drawn element: the same place in both layouts, or only in the full one
-    def placed(self, screen, slot, tag, x, y, w, h, full_only=False, image=None):
+    # a drawn element: in both layouts, at its own place in the split one when it has one, or in only one of them
+    def placed(self, screen, slot, tag, x, y, w, h, where=BOTH, split_x=None, image=IMAGE_NONE):
         state, items = screen
         widget = element(items, tag, id=component(state, slot), model=model(state, slot))
         if tag == "image":
@@ -172,7 +208,8 @@ class Layout:
             element(props, "property", id=key, value=value)
         if tag == "image":
             element(props, "property", id=39, value=0)
-        split_screen.position(props, 20, x, split_screen.HIDDEN if full_only else x)
+        split_screen.position(props, 20, split_screen.HIDDEN if where == SPLIT else x,
+                              split_screen.HIDDEN if where == FULL else x if split_x is None else split_x)
         split_screen.position(props, 21, y, y)
 
     def toolbar(self, screen, buttons):
@@ -183,43 +220,64 @@ class Layout:
             element(bar, "button", id=component(state, TOOLBAR + index), action=action,
                     imageModel=ICON_MODEL + kind - ICON_UP)
 
-    # a status line, six rows of a mark and two texts, and the right column of the full layout
-    def rows(self, screen, name_x, name_width, value_x, value_width):
-        self.placed(screen, STATUS, "label", 8, 0, ROW_WIDTH - 8, 40)
-        for row in range(ROWS):
-            y = ROW_TOP + row * ROW_STEP
-            self.placed(screen, BAR + 4 * row, "image", 0, y, ROW_WIDTH, ROW_HEIGHT, image=IMAGE_ROW)
-            self.placed(screen, MARK + 4 * row, "image", 14, y + (ROW_HEIGHT - DOT) // 2, DOT, DOT, image=IMAGE_NONE)
-            self.placed(screen, NAME + 4 * row, "label", name_x, y + 5, name_width, 40)
-            self.placed(screen, VALUE + 4 * row, "label", value_x, y + 5, value_width, 40)
-        self.placed(screen, DIVIDER, "image", PANEL_X - 14, 6, 2, 360, full_only=True, image=IMAGE_DIVIDER)
-        for line in range(PANEL_LINES):
-            self.placed(screen, PANEL + line, "label", PANEL_X, 4 + line * 56, PANEL_WIDTH, 40, full_only=True)
+    # the frame, the colored stripe and the badge of a row; returns the slot its other parts count from and its top
+    def drawn_row(self, screen, row, top, step, height, badge_x):
+        slot, y = ROW_FIRST + ROW_SLOTS * row, top + step * row
+        self.placed(screen, slot + FRAME, "image", 0, y, WIDTH, height, FULL)
+        self.placed(screen, slot + FRAME_SPLIT, "image", 0, y, SPLIT_WIDTH, height, SPLIT)
+        self.placed(screen, slot + STRIPE, "image", 8, y + (height - 40) // 2, STRIPE_WIDTH, 40)
+        self.placed(screen, slot + BADGE, "image", badge_x, y + (height - BADGE_HEIGHT) // 2, BADGE_WIDTH,
+                    BADGE_HEIGHT, FULL)
+        return slot, y + (height - 40) // 2
 
     def home(self):
         screen = self.state(HOME, TITLE, toolbar=True)
-        self.rows(screen, 40, 472, 520, 145)
+        self.placed(screen, MESSAGE, "label", 8, 22, SPLIT_WIDTH - 16, 40)
+        for digit in range(2):
+            self.placed(screen, COUNT + digit, "image", 4 + digit * DIGIT_WIDTH, 8, DIGIT_WIDTH, DIGIT_HEIGHT)
+        self.placed(screen, HEADLINE, "label", 96, 2, 520, 40)
+        self.placed(screen, SUBLINE, "label", 96, 42, 560, 40)
+        for dot, x in ((ACTIVE_DOT, 660), (STORED_DOT, 836)):
+            self.placed(screen, dot, "image", x, 14, DOT, DOT, FULL)
+            self.placed(screen, dot + 1, "label", x + 16, 2, 160, 40, FULL)
+        for row in range(ROWS):
+            slot, y = self.drawn_row(screen, row, HOME_TOP, HOME_STEP, HOME_HEIGHT, 736)
+            self.placed(screen, slot + NAME, "label", 28, y, 402, 40)
+            self.placed(screen, slot + KIND, "label", 430, y, 304, 40, FULL)
+            self.placed(screen, slot + VALUE, "label", 848, y, 166, 40, split_x=508)
         self.toolbar(screen, ((ICON_UP, UP), (ICON_DOWN, DOWN), (ICON_OPEN, OPEN_UNIT_COMBINED), (ICON_READ, READ),
                               (ICON_SEARCH, SEARCH)))
 
     def unit(self):
         screen = self.state(UNIT, UNIT_TITLE, HOME, toolbar=True)
-        # a fault row: its code, then the start of its description
-        self.rows(screen, 40, 150, 196, ROW_WIDTH - 204)
+        self.placed(screen, MESSAGE, "label", 8, 0, SPLIT_WIDTH - 16, 40)
+        self.placed(screen, STATE, "label", 690, 0, 320, 40, FULL)
+        for row in range(ROWS):
+            slot, y = self.drawn_row(screen, row, UNIT_TOP, UNIT_STEP, UNIT_HEIGHT, 894)
+            self.placed(screen, slot + NAME, "label", 28, y, 152, 40)
+            self.placed(screen, slot + KIND, "label", 172, y, 716, 40, FULL)
+            self.placed(screen, slot + VALUE, "label", 172, y, 502, 40, SPLIT)
+        self.placed(screen, RULE, "image", 0, 278, WIDTH, 2, FULL, image=IMAGE_RULE)
+        for line in range(TEXT_LINES):
+            self.placed(screen, TEXT + line, "label", 8, 286 + 42 * line, WIDTH - 16, 40, FULL)
+            self.placed(screen, TEXT_SPLIT + line, "label", 8, 286 + 42 * line, SPLIT_WIDTH - 16, 40, SPLIT)
         self.toolbar(screen, ((ICON_UP, UP), (ICON_DOWN, DOWN), (ICON_OPEN, OPEN_DETAIL_COMBINED), (ICON_READ, READ),
                               (ICON_CLEAR, target(CONFIRM))))
 
     def detail(self):
         # no parent: Back follows iDrive history to the unit screen
         screen = self.state(DETAIL, "Fault", toolbar=True)
-        self.placed(screen, STATUS, "label", 8, 0, ROW_WIDTH, 40)
-        for line in range(DETAIL_LINE_COUNT):
-            self.placed(screen, DETAIL_LINES + line, "label", 8, 48 + line * 42, ROW_WIDTH, 40)
-        self.placed(screen, DETAIL_STATUS, "label", 8, 182, ROW_WIDTH, 40)
-        for bit in range(BIT_COUNT):
-            x, y = 8 + (bit % 2) * 335, 230 + (bit // 2) * 44
-            self.placed(screen, BITS + 2 * bit, "image", x, y + 12, DOT, DOT, image=IMAGE_NONE)
-            self.placed(screen, BITS + 2 * bit + 1, "label", x + 26, y, 300, 40)
+        self.placed(screen, MESSAGE, "label", 8, 22, SPLIT_WIDTH - 16, 40)
+        for digit in range(CODE_DIGITS):
+            self.placed(screen, CODE + digit, "image", 4 + digit * DIGIT_WIDTH, 6, DIGIT_WIDTH, DIGIT_HEIGHT)
+        self.placed(screen, CODE_BADGE, "image", 256, 23, BADGE_WIDTH, BADGE_HEIGHT)
+        self.placed(screen, UNIT_NAME, "label", 560, 0, 450, 40, FULL)
+        self.placed(screen, UNIT_KIND, "label", 560, 38, 450, 40, FULL)
+        for line in range(LINE_COUNT):
+            self.placed(screen, LINES + line, "label", 8, 84 + 40 * line, WIDTH - 16, 40, FULL)
+            self.placed(screen, LINES_SPLIT + line, "label", 8, 84 + 40 * line, SPLIT_WIDTH - 16, 40, SPLIT)
+        self.placed(screen, SURE_DOT, "image", 8, 236, DOT, DOT)
+        self.placed(screen, SURE, "label", 34, 224, SPLIT_WIDTH - 40, 40)
         self.toolbar(screen, ((ICON_UP, UP), (ICON_DOWN, DOWN)))
 
     def row(self, screen, slot, text="", action=None, hidden=False):

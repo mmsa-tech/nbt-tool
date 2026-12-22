@@ -6,6 +6,9 @@
 
 using namespace faults;
 
+// two slots of the last read
+static const Unit engine = 0, head = 1;
+
 static void stationary(Permission& permission, uint64_t stamp) {
     permission.samples[0] = decodeSample("{\"RPMSpeed\":0}", 0, stamp);
     permission.samples[1] = decodeSample("{\"speedActual\":0}", 1, stamp);

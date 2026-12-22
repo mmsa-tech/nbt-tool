@@ -66,6 +66,8 @@ private:
     void unitTitle(Unit unit, char* text, size_t capacity) const;
     bool row(unsigned state, unsigned index, const char* text, bool hide_empty = false);
     bool picture(unsigned state, unsigned slot, unsigned image);
+    bool rowPictures(unsigned state, unsigned row, unsigned frame, unsigned stripe, unsigned badge);
+    bool paragraph(unsigned state, unsigned slot, unsigned lines, unsigned pixels, const char* text);
     void listUnits();
     template<class Value> bool send(unsigned id, const Value& value, bool& ok);
     bool property(unsigned id, unsigned key, const bmw::Parcel& value);
@@ -89,16 +91,18 @@ private:
     unsigned visit_, lists_;
     bool drawing_, again_;
     UnitResult units_[all];
-    // the unit opened from home, the units home lists in order, and the row chosen with up and down there
-    // and on the unit screen
+    // the unit opened from home (group_: the row of the units without faults), the units home lists in order,
+    // and the row chosen with up and down there and on the unit screen
     Unit selected_;
-    Unit rows_[all];
-    unsigned row_count_, home_index_, fault_index_;
+    enum { fine_units = all + 1 };
+    bool group_;
+    Unit rows_[all + 1], fine_[all];
+    unsigned fine_count_, row_count_, home_index_, fault_index_;
     int chosen_address_;    // the unit open when a read started, -1 for none
     char read_line_[160], clear_line_[all][160];
     // a text or a picture goes to iDrive only when it changed or its screen came back
     bool drawn_[slot_count];
-    char shown_[slot_count][160];
+    char shown_[slot_count][192];
     unsigned pictured_[slot_count];
 };
 }

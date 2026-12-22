@@ -43,31 +43,55 @@ class Layout(unittest.TestCase):
 
     def test_drawn_rows(self):
         items = {int(c.get("id")): c for c in self.states[100].find("components")}
+        x = lambda slot: items[p.component(100, slot)].find("properties/property[@id='20']")
         for row in range(p.ROWS):
-            bar = items[p.component(100, p.BAR + 4 * row)]
-            self.assertEqual(bar.tag, "image")
-            self.assertEqual(self.models[bar.get("model")].tag, "imageIdModel")
-            self.assertEqual(items[p.component(100, p.NAME + 4 * row)].tag, "label")
-        # the right column leaves split screen, the rows stay
-        panel = items[p.component(100, p.PANEL)].find("properties/property[@id='20']")
-        values = [a.get("value") for a in panel.iter("assignment")]
-        self.assertEqual(values, [str(p.PANEL_X), str(p.split_screen.HIDDEN), str(p.PANEL_X)])
-        row = items[p.component(100, p.NAME)].find("properties/property[@id='20']")
-        self.assertIsNone(row.find("condition"))
+            slot = p.ROW_FIRST + p.ROW_SLOTS * row
+            for part, tag in ((p.FRAME, "image"), (p.STRIPE, "image"), (p.BADGE, "image"), (p.NAME, "label")):
+                item = items[p.component(100, slot + part)]
+                self.assertEqual(item.tag, tag)
+                self.assertEqual(self.models[item.get("model")].tag, "imageIdModel" if tag == "image" else "raDataModel")
+            # the wide frame leaves split screen, the narrow one comes, the name stays
+            values = [[a.get("value") for a in x(slot + part).iter("assignment")] for part in (p.FRAME, p.FRAME_SPLIT)]
+            self.assertEqual(values, [["0", "2000", "0"], ["2000", "0", "2000"]])
+            self.assertIsNone(x(slot + p.NAME).find("condition"))
+
+    def test_everything_fits(self):
+        """inside the page in the full layout, and left of the split screen in the other one"""
+        value = lambda c, key: c.find(f"properties/property[@id='{key}']")
+        for state in (100, 110, 200):
+            for c in self.states[state].find("components"):
+                left, width = value(c, 20), int(value(c, 9).get("value"))
+                split = [a.get("value") for a in left.iter("assignment")][1:2] or [left.get("value")]
+                bottom = int(value(c, 21).get("value")) + int(value(c, 10).get("value"))
+                self.assertLessEqual(bottom, 374, c.get("id"))
+                for edge, limit in ((left.get("value"), 1024), (split[0], 690)):
+                    if edge != "2000":
+                        self.assertLessEqual(int(edge) + width, limit, c.get("id"))
 
     def test_images(self):
-        for image in (p.IMAGE_ROW, p.IMAGE_ROW_CHOSEN, p.IMAGE_ROW_EMPTY, p.IMAGE_NONE, p.IMAGE_RED, p.IMAGE_AMBER,
-                      p.IMAGE_BLUE, p.IMAGE_GRAY, p.IMAGE_DIVIDER, *range(p.ICON_UP, p.ICON_CLEAR + 1)):
-            self.assertIn(image, self.images)
         used = {int(m.get("imageId")) for m in self.models.values() if m.tag == "imageIdModel"}
-        self.assertTrue(used <= set(self.images))
+        needed = {*range(p.IMAGE_NONE, p.STRIPE_GRAY + 1), *range(p.ICON_UP, p.ICON_CLEAR + 1),
+                  *range(p.BADGE_ACTIVE, p.IMAGE_RULE + 1), *range(p.IMAGE_DIGIT, p.IMAGE_DIGIT + 16)}
+        self.assertEqual(needed, set(self.images))
+        self.assertTrue(used <= needed)
 
     def test_ids_match_the_page(self):
         ids = (Path(__file__).parent / "layout_ids.hpp").read_text()
         for name, value in (("home", 100), ("unit_base", 110), ("detail", 200), ("up_action", 481),
                             ("down_action", 482), ("open_unit_action", 470), ("detail_action", 400),
-                            ("image_row_empty", 9), ("panel_slot", p.PANEL), ("bits_slot", p.BITS)):
-            self.assertIn(f"{name} = {value}", ids)
+                            ("rows_shown", p.ROWS), ("row_first", p.ROW_FIRST), ("row_slots", p.ROW_SLOTS),
+                            ("frame_split_slot", p.FRAME_SPLIT), ("stripe_slot", p.STRIPE), ("name_slot", p.NAME),
+                            ("kind_slot", p.KIND), ("badge_slot", p.BADGE), ("value_slot", p.VALUE),
+                            ("headline_slot", p.HEADLINE), ("subline_slot", p.SUBLINE), ("stored_slot", p.STORED),
+                            ("text_slot", p.TEXT), ("text_split_slot", p.TEXT_SPLIT), ("text_lines", p.TEXT_LINES),
+                            ("lines_slot", p.LINES), ("lines_split_slot", p.LINES_SPLIT), ("line_count", p.LINE_COUNT),
+                            ("code_slot", p.CODE), ("code_badge_slot", p.CODE_BADGE), ("sure_slot", p.SURE),
+                            ("image_none", p.IMAGE_NONE),
+                            ("image_gray", p.IMAGE_GRAY), ("stripe_gray", p.STRIPE_GRAY),
+                            ("badge_active", p.BADGE_ACTIVE), ("badge_stored", p.BADGE_STORED),
+                            ("home_row", p.HOME_ROW), ("unit_row", p.UNIT_ROW),
+                            ("image_digit", p.IMAGE_DIGIT)):
+            self.assertRegex(ids, rf"\b{name} = {value}\b")
         self.assertIn("1000 + state * 64 + slot", ids)
 
     def test_clear(self):

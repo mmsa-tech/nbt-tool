@@ -7,7 +7,7 @@
 #include <string.h>
 
 namespace faults {
-inline bool line(FILE* file, char (&buffer)[192]) {
+inline bool line(FILE* file, char (&buffer)[256]) {
     unsigned used = 0;
     for (int c; (c = getc(file)) != EOF; ) {
         if (c == '\n') {

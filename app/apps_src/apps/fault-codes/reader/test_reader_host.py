@@ -25,8 +25,8 @@ def build(work):
                           str(APP / "page/records.cpp")], check=True, env=env)
 
 
-def run(work, args, car="", lock="", clear=""):
-    env = dict(os.environ, FAKE_CAR=car, FAKE_LOCK=lock, FAKE_CLEAR=clear)
+def run(work, args, car="", lock="", clear="", codes=""):
+    env = dict(os.environ, FAKE_CAR=car, FAKE_LOCK=lock, FAKE_CLEAR=clear, FAKE_CODES=codes)
     (work / "fake-requests.txt").unlink(missing_ok=True)
     subprocess.run([str(work / "reader.exe"), str(work)] + args, cwd=work, env=env)
     kind = args[0]
@@ -50,6 +50,7 @@ def main():
     try:
         build(work)
         shutil.copyfile(APP / "texts/dtc-texts.txt", work / "dtc-texts.txt")
+        shutil.copyfile(APP / "texts/faults.db", work / "faults.db")
         car = "12:2,29:0,18:R,63:1,01:45,00:1"
         out, req = run(work, ["read", "7"], car)
         check("read without a list searches every address", sum(1 for r in req if r.endswith("22 F1 50")) == 108, out)
@@ -83,6 +84,21 @@ def main():
         check("unit outside 00..EF refused", not req, out)
         out, req = run(work, ["clear", "00", "999999999", "16"], car)
         check("clear of unit 00", req.count("00 14 FF FF FF") == 1 and "outcome cleared" in out, out)
+        out, req = run(work, ["search", "17"], "12:2,13:1", codes="138205,002A63")
+        check("a known variant is named", "type 12 [MEVD17.2.4 N20]" in out, out)
+        check("text of this variant", "fault 12 138205 2 Active air-flap control (AKKS), system: Position deviation "
+              "detected" in out, out)
+        check("code the variant does not have is marked", "fault 12 002A63 1 Oxygen sensor heat" in out, out)
+        check("unknown variant: the address's text, marked", "type 13 []" in out and "fault 13 138205 1 " in out, out)
+        out, req = run(work, ["search", "18"], "12:1", codes="FFFFF0")
+        check("unknown code has no text", "fault 12 FFFFF0 0 \n" in out, out)
+        whole = (work / "faults.db").read_bytes()
+        (work / "faults.db").write_bytes(whole[:-1])
+        out, req = run(work, ["search", "19"], "12:1", codes="119301")
+        check("a cut database is not used", "valid 1" in out and "fault 12 119301 2" not in out, out)
+        (work / "faults.db").unlink()
+        out, req = run(work, ["search", "20"], "12:1", codes="119001")
+        check("without the database: our own texts", "fault 12 119001 1 Fuel rail pressure sensor shorted" in out, out)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print("%d failed" % len(failures))

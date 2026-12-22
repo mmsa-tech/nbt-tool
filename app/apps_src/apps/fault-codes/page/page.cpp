@@ -16,8 +16,8 @@ Page::Page(bmw::IDispatcher& dispatcher, const char* name, const bmw::Bundle& pa
       timer_(0), queued_(0), live_(0),
       proof_posts_(0), registration_posts_(0), proof_done_(false), closing_(false), subscribed_(false),
       pending_(false), show_units_(false), visit_(0), lists_(0), drawing_(false), again_(false), units_(),
-      selected_(all), rows_(), row_count_(0), home_index_(0), fault_index_(0), chosen_address_(-1), read_line_(), clear_line_(), drawn_(),
-      shown_(), pictured_() {
+      selected_(all), group_(false), rows_(), fine_(), fine_count_(0), row_count_(0), home_index_(0),
+      fault_index_(0), chosen_address_(-1), read_line_(), clear_line_(), drawn_(), shown_(), pictured_() {
     pthread_mutex_init(&lock_, 0);
     pthread_mutex_init(&cds_lock_, 0);
     loaded();
@@ -80,9 +80,9 @@ bool Page::focus(void* object, const bmw::Parcel& parcel) {
 bool Page::pressDetail(void* object, const bmw::Parcel&) {
     Page& page = *static_cast<Page*>(object);
     pthread_mutex_lock(&page.lock_);
-    if (!page.closing_ && isUnit(page.focused_) && page.selected_ < all) {
+    if (!page.closing_ && isUnit(page.focused_) && (page.group_ || page.selected_ < all)) {
         page.detail_origin_ = page.focused_;
-        const bool known = page.fault_index_ < page.units_[page.selected_].count;
+        const bool known = page.fault_index_ < (page.group_ ? page.fine_count_ : page.units_[page.selected_].count);
         page.detail_index_ = known ? page.fault_index_ : unsigned(fault_limit);
     }
     pthread_mutex_unlock(&page.lock_);
@@ -106,7 +106,9 @@ bool Page::pressSelect(void* object, const bmw::Parcel&) {
     pthread_mutex_lock(&page.lock_);
     if (!page.closing_ && page.focused_ == home) {
         page.listUnits();
-        page.selected_ = page.home_index_ < page.row_count_ ? page.rows_[page.home_index_] : Unit(all);
+        const Unit chosen = page.home_index_ < page.row_count_ ? page.rows_[page.home_index_] : Unit(all);
+        page.group_ = chosen == fine_units;
+        page.selected_ = page.group_ ? Unit(all) : chosen;
         page.fault_index_ = 0;
         page.detail_origin_ = 0;
         page.forgetLists();
@@ -140,12 +142,12 @@ void Page::step(int by) {
         listUnits();
         index = &home_index_;
         count = row_count_;
-    } else if (isUnit(focused_) && selected_ < all) {
+    } else if (isUnit(focused_) && (group_ || selected_ < all)) {
         index = &fault_index_;
-        count = units_[selected_].count;
-    } else if (focused_ == detail && isUnit(detail_origin_) && selected_ < all) {
+        count = group_ ? fine_count_ : units_[selected_].count;
+    } else if (focused_ == detail && isUnit(detail_origin_) && (group_ || selected_ < all)) {
         index = &detail_index_;
-        count = units_[selected_].count;
+        count = group_ ? fine_count_ : units_[selected_].count;
     }
     if (!index || !count) return;
     if (*index >= count) *index = count - 1;

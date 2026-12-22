@@ -20,6 +20,7 @@ def programs(args, staging):
     qnx.compile_program(reader, [APP / "reader/nbt_faults.c", ROOT / "platform/most-link/most_link.c"],
                         [qnx.DSI_LIB, lib / "libsocket.so.2"])
     shutil.copyfile(APP / "texts/dtc-texts.txt", staging / "dtc-texts.txt")
+    shutil.copyfile(APP / "texts/faults.db", staging / "faults.db")
     build_session_log(staging / "nbt_log")
     return ("nbt_faults", "nbt_log")
 

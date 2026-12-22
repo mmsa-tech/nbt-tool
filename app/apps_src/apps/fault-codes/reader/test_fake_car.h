@@ -44,6 +44,13 @@ static long long fake_clock = 1000;
 static long long now_ms(void) { return fake_clock; }
 static void sleep_ms(long long ms) { if (ms > 0) fake_clock += ms; }
 
+/* the diagnostic index (22 F1 50): real variants of faults.db for a few units, an unknown one for the others */
+static unsigned fake_index(unsigned unit)
+{
+    return unit == 0x12 ? 0x0F1810 : unit == 0x18 ? 0x0F14B0 : unit == 0x19 ? 0x0F1480 : unit == 0x29 ? 0x0F1060 :
+           unit == 0x63 ? 0x0F1A30 : 0x0A0001 | unit << 8;
+}
+
 static int lock_fd = -1;
 static int take_lock(long long until)
 {
@@ -59,9 +66,12 @@ static void hsfz_close(void) {}
 #ifdef FAULTS_DEMO
 /* the demo car: real codes of dtc-texts.txt, so the page shows their descriptions */
 static const struct { unsigned unit, code, status; } demo_faults[] = {
-    { 0x12, 0x140001, 0x2F }, { 0x12, 0x180001, 0x08 }, { 0x12, 0x140002, 0x28 },
-    { 0x29, 0x480A11, 0x08 }, { 0x29, 0x480A13, 0x2F },
-    { 0x63, 0xE1C440, 0x08 },
+    { 0x12, 0x119301, 0x2F }, { 0x12, 0x108F01, 0x2F }, { 0x12, 0x114402, 0x28 }, { 0x12, 0x103008, 0x08 },
+    { 0x12, 0x117125, 0x08 },
+    { 0x18, 0x420014, 0x08 }, { 0x18, 0x420715, 0x28 },
+    { 0x19, 0x440117, 0x2F },
+    { 0x29, 0x480683, 0x08 }, { 0x29, 0x480A3D, 0xAF },
+    { 0x63, 0xB7F811, 0x08 },
     { 0x40, 0x804415, 0x08 },
 };
 static unsigned fake_cleared[256];
@@ -71,7 +81,7 @@ static unsigned fake_cleared[256];
 static int fake_unit(unsigned unit)
 {
 #ifdef FAULTS_DEMO
-    const char *car = "63:1,00:0,01:0,12:3,18:R,29:2,40:1,60:0";
+    const char *car = "63:1,00:0,01:0,12:5,18:2,19:1,29:2,40:1,60:0,30:0,56:0,72:R,78:0,1C:0";
     if (fake_cleared[unit & 0xFF]) return 0;
 #else
     const char *car = getenv("FAKE_CAR");
@@ -108,8 +118,8 @@ static int request(unsigned unit, const unsigned char *req, unsigned n, unsigned
     last_exchange_ms = now_ms();
     if (faults == -1) { fake_clock += timeout_ms; return -1; }
     if (req[0] == 0x22) {
-        answer[0] = 0x62; answer[1] = 0xF1; answer[2] = 0x50; answer[3] = 0x0A; answer[4] = (unsigned char)unit;
-        answer[5] = 0x01;
+        answer[0] = 0x62; answer[1] = 0xF1; answer[2] = 0x50; answer[3] = (unsigned char)(fake_index(unit) >> 16);
+        answer[4] = (unsigned char)(fake_index(unit) >> 8); answer[5] = (unsigned char)fake_index(unit);
         return 6;
     }
     if (req[0] == 0x19) {
@@ -130,7 +140,12 @@ static int request(unsigned unit, const unsigned char *req, unsigned n, unsigned
         }
 #endif
         for (i = 0; i < faults && 3 + 4 * i + 4 <= 4096; i++) {
-            answer[3 + 4 * i] = 0x2A; answer[4 + 4 * i] = 0x28; answer[5 + 4 * i] = (unsigned char)i;
+            /* FAKE_CODES: the codes every unit reports, else 2A2800 on */
+            const char *codes = getenv("FAKE_CODES");
+            const unsigned code = codes && (int)strlen(codes) >= 7 * i + 6 ? (unsigned)strtoul(codes + 7 * i, NULL, 16)
+                                                                          : 0x2A2800u + (unsigned)i;
+            answer[3 + 4 * i] = (unsigned char)(code >> 16); answer[4 + 4 * i] = (unsigned char)(code >> 8);
+            answer[5 + 4 * i] = (unsigned char)code;
             answer[6 + 4 * i] = 0x2F;
         }
         return 3 + 4 * i;

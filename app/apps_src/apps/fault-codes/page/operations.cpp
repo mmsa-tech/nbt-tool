@@ -39,10 +39,13 @@ void Page::startClear(Unit unit, uint64_t now) {
         const unsigned address = units_[unit].address;
         char name[sizeof units_[unit].name];
         strcpy(name, units_[unit].name);
+        char type[sizeof units_[unit].type];
+        strcpy(type, units_[unit].type);
         memset(&units_[unit], 0, sizeof units_[unit]);
         units_[unit].present = true;
         units_[unit].address = address;
         strcpy(units_[unit].name, name);
+        strcpy(units_[unit].type, type);
         forgetLists();
         strcpy(message, "Starting diagnostic reader ...");
         journal::launch(reader_.operation, clear_memory, int(address), true);

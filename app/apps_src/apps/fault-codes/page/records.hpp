@@ -15,7 +15,9 @@ enum Kind { read_memory, clear_memory, search_memory };
 enum Status { missing, ok, no_reply, refused, incomplete, busy };
 enum Ending { done, locked, failed };
 enum Step { waiting_lock, identifying, reading, clearing, rereading };
-enum { fault_limit = 40, text_limit = 120, name_limit = 47 };
+enum { fault_limit = 40, text_limit = 160, name_limit = 47, type_limit = 23 };
+// how sure a description is: for this variant of the unit, for another one perhaps, or there is none
+enum Match { no_text, near_text, exact_text };
 
 struct Operation {
     uint64_t id;
@@ -28,6 +30,7 @@ struct Operation {
 struct Fault {
     char code[7];
     unsigned status;
+    Match match;
     char text[text_limit + 1];
 };
 
@@ -35,6 +38,7 @@ struct UnitResult {
     bool present;       // the slot holds a unit (address 00 is a unit too)
     unsigned address;
     char name[name_limit + 1];
+    char type[type_limit + 1];  // the variant, empty when faults.db does not have it
     Status state;
     bool identified;
     unsigned count, omitted;

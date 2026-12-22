@@ -11,7 +11,8 @@ nbt_faults <app folder> read <op>
 nbt_faults <app folder> clear <unit> <until> <op>
 ```
 
-- `<app folder>`: the installed app folder; the reader loads `dtc-texts.txt` from it.
+- `<app folder>`: the installed app folder; the reader loads `dtc-texts.txt` from it and looks codes up in `faults.db`
+  ([format](texts/README.md)).
 - `<op>`: a decimal number the page chooses, different for every operation of one page process.
 - `<unit>`: two hex digits `00`..`EF`. `63` (the head unit) answers on its local diagnostic port, every other unit
   over the MOST tunnel. Anything else is refused with `end failed unit`.
@@ -44,10 +45,10 @@ op <op> <unit or -> <step>
 ends, one record per line, single spaces between fields:
 
 ```
-fault-codes 2
+fault-codes 3
 op <op> <read|search|clear> <unit or all>
-unit <unit> <state> <count> <variant> <name>
-fault <unit> <code> <status> <text>
+unit <unit> <state> <count> <index> <variant> <name>
+fault <unit> <code> <status> <match> <text>
 more <unit> <n>
 clear <unit> <outcome>
 end <done|busy|failed <reason>>
@@ -58,11 +59,13 @@ end <done|busy|failed <reason>>
     cut, malformed, or offered neither pending nor confirmed status) or `busy` (the MOST tunnel lock was not free in
     time).
   - `<count>`: the number of `fault` lines that follow for this unit.
-  - `<variant>`: the unit's diagnostic index from `22 F1 50` as hex, or `-`.
+  - `<index>`: the unit's diagnostic index from `22 F1 50` as hex, or `-`.
+  - `<variant>`: the name of that index in `faults.db`, at most 23 bytes with `_` for a space, or `-`.
   - `<name>`: the rest of the line, at most 47 bytes: the unit's name from its `A` line, or `Unit XX`.
   - At most 40 units; the page keeps them in the order they come.
 - `fault`: `<code>` six hex digits, `<status>` the ISO 14229 status byte as two hex digits, `<text>` the rest of the
-  line, at most 120 bytes, possibly empty when no description is known.
+  line, at most 160 bytes. `<match>`: `exact` when the text belongs to this variant of the unit, `near` when it may
+  belong to another one, `none` when no description is known and the text is empty.
 - `more`: written when a unit reported more than 40 faults; `<n>` faults were not listed.
 - `clear`: only for `clear`, before the unit's lines of the reading that follows. `<outcome>` is `cleared`,
   `refused-XX`, `unknown` or `blocked-<reason>`. `unknown` means the request may have reached the unit and no

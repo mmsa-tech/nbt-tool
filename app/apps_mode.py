@@ -153,7 +153,8 @@ class AppsMode:
 
     def _upload(self, sh, path, blob):
         want = (str(posix_cksum(blob)), len(blob))
-        code, out, _ = sh.run("cat > '%s' && cksum '%s'" % (path, path), stdin=blob, quiet=True)
+        code, out, _ = sh.run("cat > '%s' && cksum '%s'" % (path, path), stdin=blob, quiet=True,
+                              timeout=60 + len(blob) // 50000)      # the fault texts are 7 MB
         got = parse_cksum(out.decode("utf-8", "replace")).get(path)
         if code != 0 or got != want:
             raise FixError(T("Файл %s не пройшов перевірку після завантаження (%s замість %s).") % (path, got, want))

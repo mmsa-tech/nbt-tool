@@ -34,10 +34,10 @@ of the clear unknown. Record diagnostic evidence before clearing.
   A separate watchdog attempts to publish a timeout result before the process is forced to exit at 90 seconds.
 - Up to 64 fault lines per unit are published. Within the 4 KiB receive limits, `more` counts the complete
   additional records. A cut reply can leave the actual total unknown.
-- The reader retains the UDS status byte as received. Texts are looked up by exact unit and six-digit code.
-  An indexed dictionary can also use `U <unit> <index> <type>` with `C <type> <code>|<text>`. The index
-  must match exactly. Unit-specific text can apply to any variant. Missing text is empty. Characters outside
-  printable ASCII are replaced with spaces, with a limit of 120 bytes.
+- The reader retains the UDS status byte as received. A text is looked up in this order: `faults.db` by the unit's
+  diagnostic index and the code, our own `C` lines of `dtc-texts.txt` by address and code, `faults.db` by address and
+  code. The last two are reported as `near`. `faults.db` is searched in place and never loaded into memory; a file
+  of another size than its header says is not used. Missing text is empty. The limit is 160 bytes.
 
 ## Results
 

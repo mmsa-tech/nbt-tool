@@ -517,38 +517,44 @@
     },
     {
      "name": "FaultCodes.manifest",
-     "size": 716,
-     "cksum": 654596431,
+     "size": 739,
+     "cksum": 3023915170,
      "exec": false
     },
     {
      "name": "FaultCodes.xml",
-     "size": 33330,
-     "cksum": 2328664864,
+     "size": 46847,
+     "cksum": 3739523742,
      "exec": false
     },
     {
      "name": "FaultCodes_ALL_Images.zip",
-     "size": 3823,
-     "cksum": 739056444,
+     "size": 50534,
+     "cksum": 982108855,
      "exec": false
     },
     {
      "name": "FaultCodes_ALL_Texts.zip",
      "size": 2873,
-     "cksum": 1500058708,
+     "cksum": 2706236960,
+     "exec": false
+    },
+    {
+     "name": "faults.db",
+     "size": 7237031,
+     "cksum": 292303859,
      "exec": false
     },
     {
      "name": "libFaultCodes.so",
-     "size": 50360,
-     "cksum": 3642012780,
+     "size": 51148,
+     "cksum": 4277039880,
      "exec": false
     },
     {
      "name": "nbt_faults",
-     "size": 17316,
-     "cksum": 2285933154,
+     "size": 19084,
+     "cksum": 803847384,
      "exec": true
     },
     {
