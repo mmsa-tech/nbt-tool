@@ -112,11 +112,6 @@ docs/                     documentation UA / EN, diagrams, screenshots
 | xDrive mode (over MOST) | ✅ checked in a car: BMW X3 F25, reading and switching OFF (RWD) / ON (AWD) |
 | Apps: Fault memory | ⚠️ checked by PC tests and in the NBT emulator, not yet in a car |
 
-## Authors
-
-- **MMSA TECH** (Misha): idea, car testing, project owner.
-- **Claude** (Anthropic AI): code and documentation, written together with MMSA TECH.
-
 ## Credits
 
 - Fault memory: Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon (GPL-3.0). Details: [NOTICE.md](NOTICE.md).

@@ -112,11 +112,6 @@ docs/                     документація UA / EN, схеми, скри
 | xDrive mode (через MOST) | ✅ перевірено в машині: BMW X3 F25, читання і перемикання OFF (RWD) / ON (AWD) |
 | Додатки: Fault memory | ⚠️ перевірено тестами на ПК і в емуляторі NBT, у машині ще ні |
 
-## Автори
-
-- **MMSA TECH** (Миша): ідея, тести в машині, власник проєкту.
-- **Claude** (ШІ від Anthropic): код і документація, зроблені разом з MMSA TECH.
-
 ## Подяки
 
 - Fault memory: Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon (GPL-3.0). Докладно: [NOTICE.md](NOTICE.md).
