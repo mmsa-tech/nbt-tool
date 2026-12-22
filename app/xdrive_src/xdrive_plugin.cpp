@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* NbtXdMode 1.0 (MMSA TECH) - iDrive plugin "xDrive mode" on a plain BMW NBT (F-series xDrive car).
- * A row "xDrive mode" in Settings opens a page: mode line, status line, car line and the buttons
- * "xDrive OFF (RWD)", "xDrive ON (AWD)", "Refresh".
+/* NbtXdMode 1.1 (MMSA TECH) - iDrive plugin "xDrive mode" on a plain BMW NBT (F-series xDrive car).
+ * A row "xDrive mode" in Settings opens a page over the whole screen: mode and status over the car's data, a line,
+ * "xDrive ON (AWD)" and "xDrive OFF (RWD)" (a check mark at the active one), a line and "Refresh".
  * The plugin itself talks to no control unit: every operation runs the helper nbt_xdrive (same folder) on a
  * background thread, which reaches the DSC / LMV / EGS through the NBT's MOST diagnosis tunnel - no ENET cable,
  * no OBD plug - and enforces every safety check itself (verified car, 0 km/h, P, engine running, read-back).
- * The helper prints "UI_MODE / UI_STATUS / UI_CAR <text>"; the plugin shows those three lines.
+ * The helper prints "UI_MODE / UI_STATUS / UI_CAR <text>"; the plugin makes the page from them.
  *
  * Build with -DNBT_XD_EMULATOR for the emulator (log to /dev/ser1); the car build logs to /fs/ram3/nbt-xdmode.log.
  * ABI: bmw::PluginApp from the car's libAppFramework.A.so, as used by valinet/nbt-aacp (personal use).
@@ -24,6 +24,27 @@ private:
     T* data_;
 };
 class Parcel { public: Parcel(bool); private: uint32_t storage_[5]; };
+/* The table of a <list> (raListModel). Layouts read from the disassembly of the car's libCoreFramework.A.so and
+ * libAppFramework.A.so: a Variant is one pointer to a cell; a Map is 24 bytes, one per column, keyed by the row;
+ * DataTableBase is {columns, count}. */
+class Variant {
+public:
+    struct Cell { virtual ~Cell() {} virtual int type() const = 0; virtual Cell* clone() const = 0; };
+    Cell* cell;
+};
+template<class K,class V> class Map {
+public:
+    Map() : table(0), hashSize(17), count(0), freeList(0), blocks(0), blockSize(10) {}
+    V& operator[](const K&);
+private:
+    void* table; unsigned hashSize, count; void* freeList; void* blocks; unsigned blockSize;
+};
+class DataTableBase {
+public:
+    DataTableBase(Map<unsigned,Variant>*, unsigned);
+private:
+    Map<unsigned,Variant>* columns_; unsigned count_;
+};
 template<class R,class A1,class A2,class A3,class A4> struct Delegate {
     void* object;
     R (*stub)(void*,A1);
@@ -42,6 +63,7 @@ public:
     void post(Runnable*,unsigned);
     void updateModel(unsigned,const TextID&);
     void updateModel(unsigned,const char*);
+    void updateModel(unsigned,const DataTableBase&);
     void addHandler(unsigned,const ActionDelegate&);
     void addHandler(unsigned,unsigned,const ActionDelegate&);
     bool start();
@@ -95,7 +117,7 @@ const char* const kHelper = "/var/opt/hmi/data/rw/Plugins/NbtXdMode/nbt_xdrive";
 /* ids from NbtXdMode.xml */
 const unsigned kPage = 10, kFocus = 1;
 const unsigned kActRwd = 20, kActAwd = 24, kActRefresh = 25;
-const unsigned kModeModel = 21, kStatusModel = 26, kCarModel = 27;
+const unsigned kInfoList = 21, kAwdList = 22, kRwdList = 26, kRefreshList = 27, kGapList = 23;
 
 /* ---------------- small string helper (no libc formatting) ---------------- */
 struct Str {
@@ -243,20 +265,90 @@ namespace {
 #else
 /* ---------------- plugin glue ---------------- */
 bmw::PluginApp* g_app = 0;
+typedef char VariantSize[sizeof(bmw::Variant) == 4 ? 1 : -1];
+typedef char MapSize[sizeof(bmw::Map<unsigned, bmw::Variant>) == 24 ? 1 : -1];
+
+/* a list cell with text; 0x22 is the framework's type number of BasicString<char> */
+struct TextCell : bmw::Variant::Cell {
+    bmw::BasicString<char> text;
+    explicit TextCell(const char* t) : text(t) {}
+    TextCell(const TextCell& o) : bmw::Variant::Cell(), text(o.text) {}
+    int type() const { return 0x22; }
+    bmw::Variant::Cell* clone() const { return new TextCell(*this); }
+};
+
+/* a list cell with one of iDrive's own pictures; 0x57 is the framework's type number of PreinstImageID */
+struct PictureCell : bmw::Variant::Cell {
+    unsigned id, kind;
+    explicit PictureCell(unsigned picture) : id(picture), kind(0x57) {}
+    int type() const { return 0x57; }
+    bmw::Variant::Cell* clone() const { return new PictureCell(id); }
+};
+/* the check mark of iDrive's own selection lists and its empty counterpart */
+const unsigned kMark = 58527, kNoMark = 62332;
+
+/* a list of one row: the check mark or nothing, the text ('\n' starts its second line, the row grows with it) and, if
+ * given, a second text beside it.
+ * The table (about 1 KB) is never freed: it is not known when iDrive is done with it. Rows change only on a press. */
+void sendRow(unsigned model, bool marked, const char* text, const char* beside = 0) {
+    typedef bmw::Map<unsigned, bmw::Variant> Column;
+    Column* columns = new Column[3];
+    const unsigned row = 0;
+    columns[0][row].cell = new PictureCell(marked ? kMark : kNoMark);
+    columns[1][row].cell = new TextCell(text);
+    if (beside) columns[2][row].cell = new TextCell(beside);
+    g_app->updateModel(model, *new bmw::DataTableBase(columns, beside ? 3 : 2));
+}
 volatile int g_busy = 0;
 volatile int g_stopping = 0;
 long g_lastPress = 0;
 long g_lastRead = 0;
 bool g_created = false;
 
+Result* g_shown = 0;   /* what the page shows now; made in create() */
+
+bool contains(const char* text, const char* part) {
+    for (; *text; ++text) if (startsWith(text, part)) return true;
+    return false;
+}
+
+bool digit(char c) { return c >= '0' && c <= '9'; }
+
+/* the helper's three lines as the page's rows. "xDrive: ON (AWD)  (DSC 01, LMV 20)" gives the first line its mode and
+ * the second its codes; "Speed 0 km/h" and "Engine 857 rpm" lose their first word, so that the line fits the page */
+void showPage() {
+    if (!g_app) return;
+    const char* mode = g_shown->mode.b;
+    Str info;
+    unsigned codes = 0;
+    while (mode[codes] && !startsWith(mode + codes, "  (")) ++codes;
+    for (unsigned i = 0; i < codes; ++i) { const char c[2] = { mode[i], 0 }; info.s(c); }
+    unsigned status = 0;
+    while (g_shown->status.b[status]) ++status;
+    /* a line shows about 50 letters: a long message goes alone, the check mark still tells the mode */
+    if (codes + 3 + status > 48) info = Str(); else info.s(" | ");
+    info.s(g_shown->status.b).s("\n");
+    for (const char* car = g_shown->car.b; *car; ++car) {
+        if (startsWith(car, "Speed ") && digit(car[6])) car += 6;
+        else if (startsWith(car, "Engine ") && digit(car[7])) car += 7;
+        const char c[2] = { *car, 0 };
+        info.s(c);
+    }
+    if (mode[codes]) {
+        if (g_shown->car.b[0]) info.s(" | ");
+        for (unsigned i = codes + 3; mode[i] && mode[i] != ')'; ++i) { const char c[2] = { mode[i], 0 }; info.s(c); }
+    }
+    sendRow(kInfoList, false, info.b);
+    sendRow(kGapList, false, " ");      /* the empty rows under the status and above Refresh */
+    sendRow(kAwdList, contains(mode, "ON (AWD)"), "xDrive ON (AWD)", "Factory all-wheel drive");
+    sendRow(kRwdList, contains(mode, "OFF (RWD)"), "xDrive OFF (RWD)", "Rear-wheel drive only");
+    sendRow(kRefreshList, false, "Refresh");   /* every time: rows sent before the first opening are lost */
+}
+
 struct Show : bmw::Runnable {
     Result res;
     void run() {
-        if (g_app && !g_stopping) {
-            g_app->updateModel(kModeModel, res.mode.b);
-            g_app->updateModel(kStatusModel, res.status.b);
-            g_app->updateModel(kCarModel, res.car.b);
-        }
+        if (g_app && !g_stopping) { *g_shown = res; showPage(); }
         g_busy = 0;
     }
 };
@@ -280,8 +372,9 @@ void startOp(int op) {
     g_busy = 1;
     g_job.op = op;
     if (op == kOpRead) g_lastRead = time(0);
-    if (g_app) g_app->updateModel(kStatusModel, op == kOpRead ? "Reading..." :
-                                                op == kOpRwd ? "Switching xDrive OFF..." : "Switching xDrive ON...");
+    copyLine(g_shown->status, op == kOpRead ? "Reading..." :
+                             op == kOpRwd ? "Switching xDrive OFF..." : "Switching xDrive ON...");
+    showPage();
     int tid = 0;
     if (pthread_create(&tid, 0, worker, 0) != 0) { g_busy = 0; plog("thread start failed"); return; }
     pthread_detach(tid);
@@ -309,7 +402,7 @@ int g_handlerObject = 1;
 
 bmw::IPluginApp* create(bmw::IDispatcher& d, const char* name, const bmw::Bundle& p, const bmw::Bundle& c) {
     if (g_created) return 0;
-    plog("create() 1.0");
+    plog("create() 1.1");
     g_stopping = 0;
     bmw::PluginApp* app = new bmw::PluginApp(d, bmw::BasicString<char>(name), p, c);
     g_app = app;
@@ -322,7 +415,12 @@ bmw::IPluginApp* create(bmw::IDispatcher& d, const char* name, const bmw::Bundle
     app->addHandler(kActRefresh, refresh);
     app->addHandler(kPage, kFocus, focus);
     g_created = true;
+    if (!g_shown) g_shown = new Result;
+    copyLine(g_shown->mode, "xDrive: --");
+    copyLine(g_shown->status, "Reading...");
+    copyLine(g_shown->car, "");
     plog(app->start() ? "start() ok" : "start() FAILED");
+    showPage();
     return reinterpret_cast<bmw::IPluginApp*>(app);
 }
 

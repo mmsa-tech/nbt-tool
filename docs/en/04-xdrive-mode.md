@@ -11,6 +11,16 @@ F-series xDrive car with a plain NBT. Switch from the PC, or straight from the i
 
 > Track / private ground only. Without the front axle the car behaves differently, and DSC warnings may show in the cluster.
 
+## The iDrive page (since 1.4.3)
+
+<img src="../img/idrive_xdrive_mode.png" width="820">
+
+Screenshot from the NBT emulator with test data. Mode and status at the top, under them speed, selector, engine speed,
+car and the DSC / LMV codes. The check mark shows the active mode. When switching is not allowed, the top line says why.
+
+> ⚠️ The new page is checked in the emulator, not in a car yet. Switching and the safety checks are the same as in 1.4.1.
+> If xDrive mode is already installed, install it again and reboot the NBT to get the new page.
+
 ## What changed in 1.4.0
 
 | | before 1.4.0 («Drift mode») | 1.4.0 («xDrive mode») |

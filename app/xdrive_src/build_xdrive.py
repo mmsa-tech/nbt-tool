@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TEXTS = {1: "xDrive mode", 4: "xDrive OFF (RWD)", 5: "xDrive ON (AWD)", 7: "Refresh"}   # the page stays English
+TEXTS = {1: "xDrive mode"}   # the page stays English; its rows come from the plugin
 LANGS = ["de", "en-UK", "en-US", "es-US", "es-ES", "fr-FR", "fr-CA", "it", "pt", "ru", "cs"]
 PLUGIN_FLAGS = ["-target", "x86-linux-gnu", "-mcpu=pentium4", "-mstackrealign", "-ffreestanding", "-fno-builtin",
                 "-fno-stack-protector", "-fno-exceptions", "-fno-rtti", "-fno-sized-deallocation",

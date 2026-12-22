@@ -49,7 +49,7 @@ import textdb_loc
 import xdrive_mode
 import enet_diag
 
-VERSION = "1.4.2"
+VERSION = "1.4.3"
 HERE = Path(globals().get("__file__") or sys.executable).resolve().parent
 
 ACTIONS = {
