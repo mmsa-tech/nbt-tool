@@ -78,7 +78,6 @@ xm.PLUGIN_DIR = xm.PLUGINS + "/NbtXdMode"
 xm.OLD_PLUGIN_DIR = xm.PLUGINS + "/NbtDrift"
 xm.TEMP_HELPER = str(nbt / "nbt_xdrive_tool")
 xm.PLUGIN_LOG = str(nbt / "nbt-xdmode.log")
-xm.RESTART_HMI = "echo restart >> %s/hmi_restarts" % nbt
 xm.LIBS = ""
 xm.time.sleep = lambda s: None
 real_local = xm.XDriveMode._local
@@ -118,6 +117,7 @@ op("awd", True, "вже в режимі")
 op("rwd", False, "DSC відмовив", FAKE_NRC="22")
 op("install", False, "Спершу «xDrive ON (AWD)»", FAKE_MODE="RWD")
 r = op("install", True, "Налаштування → xDrive mode")
+assert r["restart"], r                             # the GUI then offers the ENET reset
 installed = sorted(p.name for p in (nbt / "Plugins" / "NbtXdMode").iterdir())
 ok = installed == sorted(xm.PLUGIN_FILES) and not (nbt / "Plugins" / "NbtDrift").exists() and \
     os.access(nbt / "Plugins" / "NbtXdMode" / "nbt_xdrive", os.X_OK) and not Path(xm.TEMP_HELPER).exists()
@@ -128,9 +128,9 @@ r = op("detect", True, "списку перевірених")
 assert r["plugin"] == "installed"
 op("rwd", True, "увімкнено")                        # now the plugin's own copy runs
 op("uninstall", False, "Спершу «xDrive ON (AWD)»", FAKE_MODE="RWD")
-op("uninstall", True, "видалено")
-ok = not (nbt / "Plugins" / "NbtXdMode").exists() and (nbt / "hmi_restarts").read_text().count("restart") == 2
-print(("ok   " if ok else "FAIL ") + "plugin folder removed, iDrive restarted twice")
+r = op("uninstall", True, "видалено")
+ok = not (nbt / "Plugins" / "NbtXdMode").exists() and r["restart"]
+print(("ok   " if ok else "FAIL ") + "plugin folder removed, reboot offered")
 if not ok:
     FAILED.append("uninstall files")
 op("install", True, "тільки читання", FAKE_DSC="0F9999")

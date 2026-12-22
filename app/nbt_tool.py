@@ -85,7 +85,6 @@ LOC_ACTIONS = {
     "install": "Встановлення української",
     "check": "Перевірка локалізації",
     "revert": "Повернення заводського text.db",
-    "restart_hmi": "Перезапуск HMI",
 }
 
 # ---- iDrive palette (design variant 2) ------------------------------------------------------------
@@ -933,8 +932,9 @@ class NbtToolWindow:
 
         ops, inner = self._card(page, "ОПЕРАЦІЇ")
         ops.pack(fill="x")
-        for op, key in (("check", "Перевірити стан"), ("restart_hmi", "Перезавантажити NBT (HMI only)")):
-            holder, b = self._button(inner, "list", key, lambda o=op: self.start_loc(o))
+        for key, command in (("Перевірити стан", lambda: self.start_loc("check")),
+                             ("Перезавантажити NBT (ENET)", self.start_reboot)):
+            holder, b = self._button(inner, "list", key, command)
             holder.pack(fill="x", pady=(0, 6))
             self.loc_buttons.append(b)
         holder, self.loc_install_button = self._button(inner, "primary", "ЗАЛИТИ УКРАЇНСЬКУ",
@@ -1614,8 +1614,6 @@ class NbtToolWindow:
                         "і замінить файл після перевірки. Мова %s стане українською; решта "
                         "мов лишаться.\n\nМашина має стояти, запалювання ввімкнене, стабільне живлення.\n\nПродовжити?"),
             "revert": ("Повернути сток", "Повернути заводський text.db на NBT?"),
-            "restart_hmi": ("Перезапуск HMI",
-                            "Перезапустити процес HMI (HmiMain3D)? Екран на кілька секунд згасне й підніметься заново."),
         }
         if operation in prompts:
             title, body = prompts[operation]
@@ -1641,9 +1639,7 @@ class NbtToolWindow:
         self.result = result
         self.save_result_button.configure(state="normal")
         state = result.get("state")
-        if result.get("success") and operation == "restart_hmi":
-            self._append_log("✔ " + result.get("message", ""))   # the text.db state did not change
-        elif result.get("success"):
+        if result.get("success"):
             state_key = {"installed": "Українська встановлена", "orig": "Заводський (сток)",
                          "other": "Інший text.db"}.get(state, "Готово")
             profile = result.get("profile")
@@ -1664,9 +1660,7 @@ class NbtToolWindow:
                                  "missing": "Бекап на NBT: немає"}[backup])
         self.loc_message.put("%s", result.get("message", ""))
         self.status_bar.put("Готово")
-        if result.get("success") and result.get("restart") and operation != "restart_hmi":
-            messagebox.showinfo(T("Готово"), result.get("message", "") + "\n\n" +
-                                T("Ніколи не використовуй на NBT команду shutdown."), parent=self.root)
+        self._offer_reboot(result)
 
     # ---- tab 4: xDrive mode ------------------------------------------------------------------------
     def start_xd(self, operation):
@@ -1687,8 +1681,9 @@ class NbtToolWindow:
                     "списку перевірених, швидкість 0, P, двигун працює. Зміна поведінки машини — тільки трек / "
                     "приватна територія. Можливі попередження DSC на приладці."),
             "install": ("Встановити xDrive mode", "Програма прочитає блоки машини через NBT, завантажить плагін на NBT, "
-                        "перевірить контрольні суми, прибере старий Drift mode і перезапустить iDrive.\n\nПродовжити?"),
-            "uninstall": ("Видалити з NBT", "Видалити плагін xDrive mode з NBT і перезапустити iDrive?"),
+                        "перевірить контрольні суми, прибере старий Drift mode і запропонує перезавантажити NBT."
+                        "\n\nПродовжити?"),
+            "uninstall": ("Видалити з NBT", "Видалити плагін xDrive mode з NBT?"),
         }
         if operation in prompts:
             title, body = prompts[operation]
@@ -1737,6 +1732,7 @@ class NbtToolWindow:
                 self.xd_state.put("Машину не визначено")
                 self.xd_dot.configure(fg=D_RED)
         self.status_bar.put("Готово")
+        self._offer_reboot(result)
 
     # ---- files -----------------------------------------------------------------------------------
     def save_log(self):
@@ -1762,7 +1758,16 @@ class NbtToolWindow:
         except OSError as exc:
             messagebox.showerror(T("Помилка збереження"), str(exc), parent=self.root)
 
-    def start_reboot(self):
+    def _offer_reboot(self, result):
+        """After a change that iDrive picks up at its next start. HmiMain3D is never stopped on its own."""
+        if not (result.get("success") and result.get("restart")):
+            return
+        if messagebox.askyesno(T("Перезавантажити NBT"), result.get("message", "") + "\n\n" + T(
+                "Перезавантажити NBT зараз через ENET? Займає ~1–2 хв, музика й навігація на цей час вимкнуться."
+                "\n\nЯкщо ні — зміни з'являться, коли машина засне й прокинеться."), parent=self.root):
+            self.start_reboot(confirmed=True)
+
+    def start_reboot(self, confirmed=False):
         if self.busy:
             return
         gateway = self.values["gateway"].get().strip()
@@ -1773,7 +1778,7 @@ class NbtToolWindow:
             messagebox.showerror(T("Перевірте параметри"), T("Некоректний IPv4 у полі «%s»") % T("Шлюз ZGW"),
                                  parent=self.root)
             return
-        if not messagebox.askokcancel(T("Перезавантажити NBT"), T(
+        if not confirmed and not messagebox.askokcancel(T("Перезавантажити NBT"), T(
                 "NBT отримає по діагностиці (ENET) команду ECU Reset 11 01 (hard reset) і повністю "
                 "перезавантажиться, як після відключення живлення. Займає ~1–2 хв, музика й навігація на цей "
                 "час вимкнуться.\n\nПродовжити?"), parent=self.root):
@@ -1795,6 +1800,10 @@ class NbtToolWindow:
             self._update_open_button()
             self._set_status_dots()
         self.status_bar.put("Готово")
+        if not result.get("success"):                # the button is on several tabs: say it where the user is
+            messagebox.showerror(T("NBT не перезавантажено"), result.get("message", "") + "\n\n" + T(
+                "Зроби це вручну: дай машині заснути або утримуй кнопку живлення iDrive ~30 с. Ніколи не "
+                "використовуй на NBT команду shutdown."), parent=self.root)
 
     def close(self):
         if self.busy:

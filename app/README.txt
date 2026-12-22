@@ -1,4 +1,12 @@
-NBT tool 1.4.0 (by MMSA TECH): "SSH через ENET" + "iPhone · Apple Music фікс" + "Українська мова" + "xDrive mode"
+NBT tool 1.4.2 (by MMSA TECH): "SSH через ENET" + "iPhone · Apple Music фікс" + "Українська мова" + "xDrive mode"
+
+ЩО НОВОГО В 1.4.2
+- Програма більше не зупиняє iDrive (HmiMain3D) на NBT. Після встановлення чи видалення української або
+  xDrive mode вона пропонує повністю перезавантажити NBT через ENET (~1-2 хв). Якщо відмовитись,
+  зміни з'являться після сну машини. Перевірено в машині (BMW X3 F25).
+
+ЩО НОВОГО В 1.4.1
+- xDrive mode: виправлено «Helper could not start» на сторінці в iDrive. Перевірено в машині (BMW X3 F25).
 
 ЩО НОВОГО В 1.4.0
 - «Drift mode» перейменовано на «xDrive mode» (у програмі й у iDrive: Налаштування -> xDrive mode,
@@ -81,7 +89,7 @@ NBT tool 1.4.0 (by MMSA TECH): "SSH через ENET" + "iPhone · Apple Music ф
   Заміна робиться безпечно: бекап заводського text.db на ПК і на магнітолі, перевірка
   контрольних сум (POSIX cksum), заміна через mv (заводська копія в /repository/istep
   лишається цілою), розділ /fs/sda0 завжди повертається в read-only.
-  Кнопки: ЗАЛИТИ УКРАЇНСЬКУ, Перевірити стан, Перезапустити HMI, Повернути сток.
+  Кнопки: ЗАЛИТИ УКРАЇНСЬКУ, Перевірити стан, Перезавантажити NBT (ENET), Повернути сток.
   Після заливки: Settings -> Language -> вибери ту мову, яку замінив -> інтерфейс українською.
 
 ЯК ЗІБРАТИ EXE
@@ -90,7 +98,7 @@ NBT tool 1.4.0 (by MMSA TECH): "SSH через ENET" + "iPhone · Apple Music ф
 2. Розпакуй цю теку куди завгодно (шлях бажано без кирилиці, напр. C:\NBT_Tool).
 3. Двічі клікни build.bat. Перший раз потрібен інтернет (завантажить paramiko, customtkinter і pyinstaller
    в окрему теку .venv, системний Python не чіпає). Триває 1-3 хв.
-4. Готовий файл: dist\NBT_Tool_1.4.0.exe. В кінці bat покаже рядок самоперевірки
+4. Готовий файл: dist\NBT_Tool_1.4.2.exe. В кінці bat покаже рядок самоперевірки
    (версії Python, Tcl, paramiko) - якщо він є, exe зібрано правильно.
 
 ФАЙЛИ
@@ -101,6 +109,7 @@ xdrive_mode.py              - вкладка "xDrive mode": усе через SS
 xdrive\                     - плагін iDrive "xDrive mode" + nbt_xdrive (вкладаються в exe)
 xdrive_src\                 - вихідники плагіна й nbt_xdrive, збирач (Zig), тести без машини
 enet_diag.py                - ENET-діагностика для кнопки «Перезавантажити NBT»
+test_restart.py             - тест перезавантаження NBT без машини
 CHANGELOG.txt               - журнал змін
 nbt_net.py                  - пошук ZGW на ВСІХ мережевих адаптерах
 nbt_i18n.py                 - тексти українською / англійською
@@ -110,4 +119,4 @@ text_uk_inplace_v3.db       - українська в слоті "English UK"
 build.bat                   - збирання exe
 
 ДІАГНОСТИКА (без вікна, з cmd)
-NBT_Tool_1.4.0.exe --selftest
+NBT_Tool_1.4.2.exe --selftest

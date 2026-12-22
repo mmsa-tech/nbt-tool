@@ -44,7 +44,7 @@ Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en
 | **Ukrainian language** | **xDrive mode** |
 | <img src="docs/img/en_tab2_loc.png" width="440"> | <img src="docs/img/en_tab3_xd.png" width="440"> |
 
-> Screenshots are from app 1.4.0. Two of them show the state after an operation (Ukrainian installed; car identified).
+> Screenshots are from app 1.4.0, the Ukrainian language one from 1.4.2. Two of them show the state after an operation (Ukrainian installed; car identified).
 > For xDrive mode that is real `nbt_xdrive` output from the car simulation in the tests.
 
 ## Quick start
@@ -75,6 +75,7 @@ app/                      the program (what goes into the exe)
   xdrive/                 iDrive plugin + nbt_xdrive (embedded in the exe)
   xdrive_src/             plugin and nbt_xdrive sources, builder, car-free tests
   text_*.db               ready Ukrainian databases (embedded in the exe)
+  test_restart.py         test of the NBT reboot without a car
   build.bat               exe build
 localization/             language packs
   factory/bmw/text.db     factory NBT_M15392A database (original, 33 languages)
@@ -87,9 +88,10 @@ docs/                     documentation UA / EN, diagrams, screenshots
 
 | Part | Status |
 |---|---|
-| SSH, Apple Music FIX, Ukrainian (BMW) | ✅ validated on an F25 X3 2016, NBT_M15392A |
-| Ukrainian on BMW i | ✅ validated in a BMW i (`ro/bmwi/db`) |
-| xDrive mode 1.4.1 (over MOST) | ✅ checked in a car: BMW X3 F25, reading and switching OFF (RWD) / ON (AWD) |
+| SSH opener | ✅ tested on 30+ cars |
+| Apple Music FIX | ✅ validated on an F25 X3 2016, NBT_M15392A |
+| Ukrainian language | ✅ checked on BMW and BMW i with NBT systems |
+| xDrive mode (over MOST) | ✅ checked in a car: BMW X3 F25, reading and switching OFF (RWD) / ON (AWD) |
 | Apps 1.5.3 | ⚠️ built and checked on the PC, not yet run in a car |
 
 ## Authors

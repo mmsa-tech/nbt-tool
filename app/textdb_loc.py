@@ -216,7 +216,7 @@ class TextDbLoc:
                 raise FixError("Не вдалося повернути розділ у режим лише читання. Перевірте NBT.")
         return {"success": True, "state": "installed", "restart": True, "profile": profile,
                 "backup": self._backup_state(profile), "variant": label,
-                "message": "Українська встановлена (%s). За потреби перезапустіть HMI." % label}
+                "message": T("Українська встановлена (%s). З'явиться після перезавантаження NBT.") % T(label)}
 
     def revert(self):
         profile, current, state = self._detect()
@@ -241,18 +241,7 @@ class TextDbLoc:
             if not self._mount_ro():
                 raise FixError("Не вдалося повернути розділ у режим лише читання. Перевірте NBT.")
         return {"success": True, "state": "orig", "restart": True, "profile": profile,
-                "backup": backup, "message": "Заводську базу повернено. За потреби перезапустіть HMI."}
-
-    def restart_hmi(self):
-        self.sh.run("slay -f HmiMain3D", timeout=20)
-        time.sleep(3)
-        _, listing = self.sh.text("pidin ar | grep HmiMain3D | grep -v grep", timeout=20)
-        if "HmiMain3D" not in listing:
-            time.sleep(4)
-            _, listing = self.sh.text("pidin ar | grep HmiMain3D | grep -v grep", timeout=20)
-        if "HmiMain3D" not in listing:
-            raise FixError("HmiMain3D не запустився. Перевірте магнітолу.")
-        return {"success": True, "state": None, "message": "HMI перезапущено."}
+                "backup": backup, "message": T("Заводську базу повернено. З'явиться після перезавантаження NBT.")}
 
 
 def run_operation(name, host, port, user, password, log, variant="slot17"):
