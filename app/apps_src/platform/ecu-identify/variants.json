@@ -1,0 +1,35 @@
+{
+  "source": "SGBD index assignments of the BMW diagnostic group table (T_GRTB, UDS part)",
+  "units": {
+    "12": "Engine",
+    "18": "Gearbox",
+    "19": "Transfer case",
+    "1C": "Dynamics manager",
+    "29": "DSC"
+  },
+  "variants": [
+    { "ecu": "12", "index": "0F1090", "table": "MSD85L6", "name": "MSD85", "engine": "N63" },
+    { "ecu": "12", "index": "0F1370", "table": "MSD87", "name": "MSD87", "engine": "N54" },
+    { "ecu": "12", "index": "0F10A0", "table": "D73N57A0", "name": "DDE7.3", "engine": "N57" },
+    { "ecu": "12", "index": "0F17B0", "table": "D73N57E0", "name": "DDE7.31", "engine": "N57" },
+    { "ecu": "12", "index": "0F1380", "table": "MSD87_R0", "name": "MSD87", "engine": "N74" },
+    { "ecu": "12", "index": "0F13E0", "table": "MSV90", "name": "MSV90", "engine": "N52" },
+    { "ecu": "12", "index": "0F13F0", "table": "MEVD172", "name": "MEVD17.2", "engine": "N55" },
+    { "ecu": "12", "index": "0F1810", "table": "MEVD1724", "name": "MEVD17.2.4", "engine": "N20" },
+    { "ecu": "12", "index": "0F1740", "table": "D72N47A0", "name": "DDE7.2", "engine": "N47" },
+    { "ecu": "12", "index": "0F18A0", "table": "D72N47A0", "name": "DDE7.01", "engine": "N47" },
+    { "ecu": "12", "index": "0F17F0", "table": "MEVD1725", "name": "MEVD17.25", "engine": "N13" },
+    { "ecu": "12", "index": "0F1780", "table": "MSD85YL6", "name": "MSD85", "engine": "N63 hybrid" },
+    { "ecu": "12", "index": "0F1850", "table": "MSS08", "name": "MSS08", "engine": "S63" },
+    { "ecu": "18", "index": "0F1270", "table": "GS100A", "name": "TC100" },
+    { "ecu": "18", "index": "0F14B0", "table": "GSB231", "name": "8HP" },
+    { "ecu": "18", "index": "0F1870", "table": "DKG_10", "name": "DCT" },
+    { "ecu": "18", "index": "0F1890", "table": "GKEHY23", "name": "8P hybrid" },
+    { "ecu": "19", "index": "0F1480", "table": "LMV_01", "name": "xDrive" },
+    { "ecu": "1C", "index": "0F10F0", "table": "ICMQL", "name": "ICM" },
+    { "ecu": "1C", "index": "0F1650", "table": "ICM_25", "name": "ICM" },
+    { "ecu": "29", "index": "0F1060", "table": "DSC_01", "name": "DSC" },
+    { "ecu": "29", "index": "0F1620", "table": "DXC_25", "name": "DSC xDrive" },
+    { "ecu": "29", "index": "0F1860", "table": "DSC_20", "name": "DSC" }
+  ]
+}

@@ -2,9 +2,9 @@
 
 # NBT Tool
 
-**A Windows app for the BMW NBT head unit (F-series): SSH, iPhone / Apple Music, Ukrainian language, xDrive mode**
+**A Windows app for the BMW NBT head unit (F-series): SSH, iPhone / Apple Music, Ukrainian language, xDrive mode, iDrive apps**
 
-`1.4.3` · by **MMSA TECH** · English | [Українська](README.uk.md)
+`1.6.0` · by **MMSA TECH** · English | [Українська](README.uk.md)
 
 <img src="docs/img/en_tab3_xd.png" alt="NBT Tool — xDrive mode" width="900">
 
@@ -23,6 +23,7 @@ PuTTY, WinSCP and manual shell commands:
 | 🎵 | **iPhone · Apple Music FIX** | Patches `iofs-mediabt.so` so the iPhone plays as plain Bluetooth audio, and Apple Music no longer restarts at the first song | [docs/en/02-apple-music-fix.md](docs/en/02-apple-music-fix.md) |
 | 🇺🇦 | **Ukrainian language** | Ukrainian in place of «Русский» or «English UK» in `text.db`, with a backup, cksum checks and a revert. BMW and BMW i | [docs/en/03-ukrainian.md](docs/en/03-ukrainian.md) |
 | ⚙️ | **xDrive mode** | Front axle off / on (RWD / AWD) from the PC or straight from the iDrive menu, with no OBD plug | [docs/en/04-xdrive-mode.md](docs/en/04-xdrive-mode.md) |
+| 🩺 | **Apps** | Installs iDrive apps. Now: **Fault memory** — faults of every control unit of the car with descriptions, right in iDrive | [docs/en/07-apps.md](docs/en/07-apps.md) |
 
 Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en/06-language-tools.md) ·
 [changelog (UA)](app/CHANGELOG.txt)
@@ -42,13 +43,15 @@ Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en
 | <img src="docs/img/en_tab0.png" width="440"> | <img src="docs/img/en_tab1.png" width="440"> |
 | **Ukrainian language** | **xDrive mode** |
 | <img src="docs/img/en_tab2_loc.png" width="440"> | <img src="docs/img/en_tab3_xd.png" width="440"> |
+| **Apps** | **Fault memory in iDrive** |
+| <img src="docs/img/en_tab4_apps.png" width="440"> | <img src="docs/img/idrive_fault_unit.png" width="440"> |
 
-> Screenshots are from app 1.4.0, the Ukrainian language one from 1.4.2. Two of them show the state after an operation (Ukrainian installed; car identified).
-> For xDrive mode that is real `nbt_xdrive` output from the car simulation in the tests.
+> Screenshots are from app 1.4.0, the Ukrainian language one from 1.4.2, the Apps one from 1.6.0 (a test folder in place of the NBT). Two of them show the state after an operation (Ukrainian installed; car identified).
+> For xDrive mode that is real `nbt_xdrive` output from the car simulation in the tests. Fault memory is shown in the NBT emulator with a made-up car.
 
 ## Quick start
 
-1. **Build the exe** (once): Python 3.13 → double-click `app\build.bat` → `app\dist\NBT_Tool_1.4.3.exe`. See [05-build](docs/en/05-build.md).
+1. **Build the exe** (once): Python 3.13 → double-click `app\build.bat` → `app\dist\NBT_Tool_1.6.0.exe`. See [05-build](docs/en/05-build.md).
 2. **Connect the ENET cable** to the OBD port, switch the ignition on, close E-Sys / ISTA.
 3. **SSH access / NBT** tab → «FIND CAR» → «OPEN SSH».
 4. Then use any tab. Every operation writes each step to the log on the right, which you can copy or save.
@@ -60,6 +63,7 @@ Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en
 - **The backup always comes first:** the original goes to the PC (`backups\`, `textdb_backups\`) and to the NBT (`.orig`).
 - **`/fs/sda0` always goes back to read-only**, even after an error.
 - **xDrive mode** writes to the DSC only on a verified car, at 0 km/h, in P, with the engine running. The mode is read back after the write.
+- **Fault memory** only reads. It clears one unit at a time after a confirmation, with the engine off and the car standing.
 
 ## Repository layout
 
@@ -73,6 +77,9 @@ app/                      the program (what goes into the exe)
   xdrive_mode.py          xDrive mode (over SSH)
   xdrive/                 iDrive plugin + nbt_xdrive (embedded in the exe)
   xdrive_src/             plugin and nbt_xdrive sources, builder, car-free tests
+  apps_mode.py            Apps tab (over SSH)
+  apps/                   built iDrive apps (embedded in the exe)
+  apps_src/               Fault memory sources, builder, tests, emulator image
   text_*.db               ready Ukrainian databases (embedded in the exe)
   test_restart.py         test of the NBT reboot without a car
   build.bat               exe build
@@ -91,6 +98,7 @@ docs/                     documentation UA / EN, diagrams, screenshots
 | Apple Music FIX | ✅ validated on an F25 X3 2016, NBT_M15392A |
 | Ukrainian language | ✅ checked on BMW and BMW i with NBT systems |
 | xDrive mode (over MOST) | ✅ checked in a car: BMW X3 F25, reading and switching OFF (RWD) / ON (AWD) |
+| Apps: Fault memory | ⚠️ checked by PC tests and in the NBT emulator, not yet in a car |
 
 ## Authors
 
@@ -99,6 +107,7 @@ docs/                     documentation UA / EN, diagrams, screenshots
 
 ## Credits
 
+- Fault memory: Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon (GPL-3.0). Details: [NOTICE.md](NOTICE.md).
 - [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp): the iDrive plugin mechanism (`bmw::PluginApp`).
 - [SFGtoha/NBTxDrive](https://github.com/SFGtoha/NBTxDrive) (and [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck)): diagnostics through the MOST tunnel 06.F0. nbt_xdrive itself is new code.
 - SSH reference: [docs/en/reference/ssh_unlock_spec.md](docs/en/reference/ssh_unlock_spec.md).

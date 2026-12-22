@@ -14,3 +14,5 @@ localization/build/
 localization/slots/
 __pycache__/
 *.pyc
+app/apps_src/build/
+nbt-toolchain-main/

@@ -1,0 +1,90 @@
+{
+ "upstream": "ecaf2021b9e52ed58b99c221c47144f345fe5f85",
+ "apps": [
+  {
+   "folder": "fault-codes",
+   "plugin": "FaultCodes",
+   "name": "Fault memory",
+   "description": "Read and clear the fault memory of every control unit of the car.",
+   "etch": 219,
+   "log": "fault-codes",
+   "files": [
+    {
+     "name": "dtc-texts.txt",
+     "size": 14078,
+     "cksum": 295703889,
+     "exec": false
+    },
+    {
+     "name": "FaultCodes.manifest",
+     "size": 716,
+     "cksum": 654596431,
+     "exec": false
+    },
+    {
+     "name": "FaultCodes.xml",
+     "size": 46847,
+     "cksum": 3739523742,
+     "exec": false
+    },
+    {
+     "name": "FaultCodes_ALL_Images.zip",
+     "size": 50534,
+     "cksum": 1061023269,
+     "exec": false
+    },
+    {
+     "name": "FaultCodes_ALL_Texts.zip",
+     "size": 2873,
+     "cksum": 37497421,
+     "exec": false
+    },
+    {
+     "name": "faults.db",
+     "size": 7237031,
+     "cksum": 292303859,
+     "exec": false
+    },
+    {
+     "name": "libFaultCodes.so",
+     "size": 51148,
+     "cksum": 4277039880,
+     "exec": false
+    },
+    {
+     "name": "nbt_faults",
+     "size": 19084,
+     "cksum": 803847384,
+     "exec": true
+    },
+    {
+     "name": "nbt_log",
+     "size": 12068,
+     "cksum": 1573220763,
+     "exec": true
+    }
+   ],
+   "framework": [
+    "_ZN3bmw11BasicStringIcEC1EPKc",
+    "_ZN3bmw11BasicStringIcED1Ev",
+    "_ZN3bmw6ParcelC1Eb",
+    "_ZN3bmw7ImageIDC1Ej",
+    "_ZN3bmw9PluginApp10addHandlerEjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6ParcelEvvvEE",
+    "_ZN3bmw9PluginApp11setPropertyEjjRKNS_6ParcelE",
+    "_ZN3bmw9PluginApp11updateModelEjPKc",
+    "_ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE",
+    "_ZN3bmw9PluginApp12triggerEventEj",
+    "_ZN3bmw9PluginApp12triggerEventEjRKNS_6ParcelE",
+    "_ZN3bmw9PluginApp19cdsGetPropertyAsyncERNS_11BasicStringIcEERKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp33cdsAddPropertyChangedEventHandlerERNS_11BasicStringIcEEjRKNS_8DelegateIbRKNS1_ItEEvvvEE",
+    "_ZN3bmw9PluginApp4postEPNS_8RunnableEj",
+    "_ZN3bmw9PluginApp4stopEv",
+    "_ZN3bmw9PluginApp5startEv",
+    "_ZN3bmw9PluginAppC2ERNS_11IDispatcherENS_11BasicStringIcEERKNS_6BundleES7_",
+    "_ZNK3bmw6Parcel8readBoolERb"
+   ],
+   "channels": null
+  }
+ ]
+}

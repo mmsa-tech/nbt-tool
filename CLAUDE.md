@@ -14,5 +14,6 @@
 
 ## Map
 - app/ the Windows app; app/xdrive_src/ NBT helper + iDrive plugin (Zig build, tests in test/).
+- app/apps/ built iDrive apps (Fault memory), app/apps_src/ their sources (build_all.py, needs NBT_QNX_SDK); tab: app/apps_mode.py.
 - localization/ factory text.db, unpack/build scripts, translation (build: python localization/scripts/build_textdb.py).
 - docs/uk, docs/en: per-feature docs; docs/img/make_diagrams.py draws the diagrams.

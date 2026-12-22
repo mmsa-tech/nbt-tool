@@ -4,6 +4,7 @@
 Menu "SSH доступ / NBT": open SSH on the original BMW NBT over ENET (runs the nbt_ssh_open engine).
 Menu "iPhone · Apple Music": the iofs-mediabt fix over SSH (mediabt_fix).
 Menu "Українська мова": Ukrainian text.db (textdb_loc).  Menu "xDrive mode": xdrive_mode.
+Menu "Додатки": iDrive apps, now Fault memory (from myNBT-iD4-Apps by Kamil Bugla) (apps_mode).
 No network actions occur on startup.
 """
 import contextlib
@@ -47,9 +48,10 @@ import mediabt_fix
 import nbt_net
 import textdb_loc
 import xdrive_mode
+import apps_mode
 import enet_diag
 
-VERSION = "1.4.3"
+VERSION = "1.6.0"
 HERE = Path(globals().get("__file__") or sys.executable).resolve().parent
 
 ACTIONS = {
@@ -72,6 +74,12 @@ XD_ACTIONS = {
     "install": "Встановлення xDrive mode",
     "uninstall": "Видалення xDrive mode",
     "log": "Лог плагіна",
+}
+APPS_ACTIONS = {
+    "status": "Стан додатків",
+    "install": "Встановлення додатків",
+    "uninstall": "Видалення додатків",
+    "logs": "Журнали додатків",
 }
 LOC_ACTIONS = {
     "install": "Встановлення української",
@@ -303,6 +311,17 @@ def xd_worker(operation, ctx, events):
     events.put(("xd_done", (operation, result)))
 
 
+def apps_worker(operation, ctx, events):
+    def log(line):
+        events.put(("line", line))
+    try:
+        result = apps_mode.run_operation(operation, ctx, log)
+    except Exception as exc:
+        log("✖ %s: %s" % (type(exc).__name__, exc))
+        result = {"success": False, "message": str(exc)}
+    events.put(("apps_done", (operation, result)))
+
+
 NBT_DIAG = 0x63          # NBT diagnostic address behind the ZGW
 
 
@@ -527,6 +546,11 @@ class NbtToolWindow:
         self.ssh_target = LText(root, "")
         self.xd_plugin = LText(root, "")
         self.xd_message = LText(root, "")
+        self.apps_buttons = []
+        self.apps_checks = {}
+        self.apps_state_vars = {}
+        self.apps_engine = tk.StringVar(value=apps_mode.ENGINES[apps_mode.DEFAULT_ENGINE])
+        self.apps_message = LText(root, "Вибери додатки і натисни «Перевірити стан».")
         self.status_bar = LText(root, "Готово")
         self._style()
         self._build()
@@ -731,8 +755,9 @@ class NbtToolWindow:
         self.tr(ctk.CTkLabel(nav, font=self.F["body"], text_color=MUT, anchor="w"), "Головне меню").pack(
             anchor="w", padx=22, pady=(2, 10))
         self.tabs = Nav(self)
-        self.tab_keys = ["SSH доступ / NBT", "iPhone · Apple Music FIX", "Українська мова", "xDrive mode"]
-        builders = (self._build_ssh_tab, self._build_fix_tab, self._build_loc_tab, self._build_xd_tab)
+        self.tab_keys = ["SSH доступ / NBT", "iPhone · Apple Music FIX", "Українська мова", "xDrive mode", "Додатки"]
+        builders = (self._build_ssh_tab, self._build_fix_tab, self._build_loc_tab, self._build_xd_tab,
+                    self._build_apps_tab)
         for index, (key, builder) in enumerate(zip(self.tab_keys, builders)):
             item = NavItem(nav, self.scale, self.nav_font, command=lambda i=index: self.tabs.select(i))
             item.configure(text=T(key))
@@ -743,7 +768,7 @@ class NbtToolWindow:
             title.pack(fill="x", pady=(0, 8))
             self.tabs.add(item, page, title)
             builder(page)
-        self.ssh_tab, self.fix_tab, self.loc_tab, self.xd_tab = self.tabs.pages
+        self.ssh_tab, self.fix_tab, self.loc_tab, self.xd_tab, self.apps_tab = self.tabs.pages
         self._build_log(body)
         self.body = body
         self.tabs.select(0)
@@ -979,6 +1004,122 @@ class NbtToolWindow:
             self.xd_buttons.append(b)
         self._label(inner, "hint", self.xd_message).pack(anchor="w", fill="x", pady=(8, 0))
 
+    # ---- tab 5: iDrive apps ----------------------------------------------------------------------
+    def _build_apps_tab(self, page):
+        try:
+            index = apps_mode.load_index()["apps"]
+        except Exception:
+            index = []
+        apps, inner = self._card(page, "ДОДАТКИ iDRIVE")
+        apps.pack(fill="x", pady=(0, 10))
+        grid = self._row(inner)
+        grid.columnconfigure((0, 1), weight=1, uniform="a")
+        for i, app in enumerate(index):
+            cell = ctk.CTkFrame(grid, fg_color="transparent")
+            cell.grid(row=i // 2, column=i % 2, sticky="ew", pady=(0, 4))
+            var = tk.BooleanVar(value=len(index) == 1)
+            box = ctk.CTkCheckBox(cell, text=app["name"], variable=var, font=self.F["body"], text_color=INK,
+                                  text_color_disabled=DISABLED, fg_color=ACCENT, hover_color=ACCENT_HOVER,
+                                  border_color=OUTLINE, checkbox_width=18, checkbox_height=18, border_width=2)
+            box.pack(side="left")
+            state = LText(self.root, "")
+            ctk.CTkLabel(cell, textvariable=state, font=self.F["small"], text_color=MUT).pack(side="left", padx=(6, 0))
+            self.apps_checks[app["plugin"]] = var
+            self.apps_state_vars[app["plugin"]] = state
+            self.apps_buttons.append(box)
+        if any(app.get("channels") for app in index):         # only apps that read engine values need the engine
+            row = self._row(inner, pady=(6, 0))
+            self.tr(ctk.CTkLabel(row, font=self.F["body"], text_color=MUT, anchor="w"), "Двигун:").pack(side="left")
+            combo = self._combo(row, self.apps_engine,
+                                list(apps_mode.ENGINES.values()) + [T("Вбудована таблиця (N55)")])
+            combo.pack(side="left", padx=(8, 0), fill="x", expand=True)
+            self.apps_buttons.append(combo)
+        pair = self._row(inner, pady=(8, 0))
+        pair.columnconfigure((0, 1), weight=1, uniform="b")
+        for i, (op, key) in enumerate((("status", "Перевірити стан"), ("logs", "Журнали додатків"))):
+            holder, b = self._button(pair, "list", key, lambda o=op: self.start_apps(o))
+            holder.grid(row=0, column=i, sticky="ew", padx=(0, 5) if i == 0 else (5, 0))
+            self.apps_buttons.append(b)
+        holder, b = self._button(inner, "primary", "ВСТАНОВИТИ ВИБРАНІ НА NBT", lambda: self.start_apps("install"))
+        holder.pack(fill="x", pady=(8, 0))
+        self.apps_buttons.append(b)
+        pair = self._row(inner, pady=(8, 0))
+        pair.columnconfigure((0, 1), weight=1, uniform="c")
+        for i, (kind, key, cmd) in enumerate((("secondary", "Перезавантажити NBT (ENET)", self.start_reboot),
+                                              ("danger", "Видалити вибрані", lambda: self.start_apps("uninstall")))):
+            holder, b = self._button(pair, kind, key, cmd)
+            holder.grid(row=0, column=i, sticky="ew", padx=(0, 5) if i == 0 else (5, 0))
+            self.apps_buttons.append(b)
+        self._label(inner, "hint", self.apps_message).pack(anchor="w", fill="x", pady=(8, 0))
+        # Fault memory: Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
+        # (GPL-3.0 section 7(b)). The line must stay in README and NOTICE.md, and in any legal notice shown here.
+        self._ssh_note(page)
+
+    def _apps_engine_table(self):
+        chosen = self.apps_engine.get()
+        return next((k for k, v in apps_mode.ENGINES.items() if v == chosen), "")
+
+    def start_apps(self, operation):
+        if self.busy:
+            return
+        ssh = {key: var.get().strip() for key, var in self.fix.items()}
+        ssh["password"] = self.fix["password"].get()
+        try:
+            ipv4(ssh["host"])
+        except ValueError:
+            messagebox.showerror(T("Перевірте параметри"), T("Некоректний IPv4 (Host NBT)."), parent=self.root)
+            return
+        if not ssh["port"].isdigit() or not 0 < int(ssh["port"]) < 65536:
+            messagebox.showerror(T("Перевірте параметри"), T("Некоректний порт"), parent=self.root)
+            return
+        plugins = [p for p, var in self.apps_checks.items() if var.get()]
+        ctx = {"ssh": ssh, "plugins": plugins, "engine": self._apps_engine_table()}
+        if operation in ("install", "uninstall") and not plugins:
+            messagebox.showinfo(T("Додатки"), T("Постав галочку біля потрібних додатків."), parent=self.root)
+            return
+        names = ", ".join(p for p in plugins)
+        if operation == "install" and not messagebox.askokcancel(T("Встановити додатки"), T(
+                "Встановити на NBT: %s?\n\nПрограма перевірить, що прошивка NBT має всі потрібні функції iDrive, "
+                "завантажить файли з перевіркою контрольних сум і ввімкне сторінки. Потім NBT треба перезавантажити. "
+                "Додатки ще не перевірені в машині.") % names, parent=self.root):
+            return
+        if operation == "uninstall" and not messagebox.askokcancel(T("Видалити додатки"), T(
+                "Видалити з NBT: %s?") % names, parent=self.root):
+            return
+        if operation == "logs":
+            ctx["plugins"] = plugins
+        self.result = None
+        self.save_result_button.configure(state="disabled")
+        self.apps_message.put(APPS_ACTIONS[operation] + "…")
+        self.status_bar.put(APPS_ACTIONS[operation] + "…")
+        self._append_log("")
+        self._append_log("—— %s ——" % T(APPS_ACTIONS[operation]))
+        self._set_busy(True)
+        self.thread = threading.Thread(target=apps_worker, args=(operation, ctx, self.events), daemon=True)
+        self.thread.start()
+
+    def finish_apps(self, operation, result):
+        self._set_busy(False)
+        self.result = result
+        self.save_result_button.configure(state="normal")
+        for plugin, state in (result.get("apps") or {}).items():
+            if plugin in self.apps_state_vars:
+                self.apps_state_vars[plugin].put({"absent": "немає", "installed": "встановлено ✔",
+                                                  "proven": "працює ✔", "outdated": "стара версія",
+                                                  "partial": "неповний", "disabled": "вимкнувся сам"}.get(state, state))
+        self._append_log(("✔ " if result.get("success") else "✖ ") + result.get("message", ""))
+        self.apps_message.put("%s", result.get("message", ""))
+        if operation == "logs" and result.get("logs"):
+            path = filedialog.asksaveasfilename(parent=self.root, title=T("Зберегти журнал"), defaultextension=".txt",
+                                                initialfile="NBT_apps_logs_%s.txt" % datetime.now().strftime(
+                                                    "%Y%m%d-%H%M"), filetypes=[(T("Текст"), "*.txt")])
+            if path:
+                try:
+                    Path(path).write_text(result["logs"], encoding="utf-8")
+                except OSError as exc:
+                    messagebox.showerror(T("Помилка збереження"), str(exc), parent=self.root)
+        self.status_bar.put("Готово")
+
     # ---- generic helpers -------------------------------------------------------------------------
     def _toggle_password(self):
         self.password_entry.configure(show="" if self.show_password.get() else "•")
@@ -1037,7 +1178,7 @@ class NbtToolWindow:
     def _set_busy(self, busy):
         self.busy = busy
         for w in self.inputs + self.action_buttons + self.fix_buttons + self.fix_inputs \
-                + self.loc_buttons + self.loc_inputs + self.xd_buttons + [self.copy_button]:
+                + self.loc_buttons + self.loc_inputs + self.xd_buttons + self.apps_buttons + [self.copy_button]:
             if w is self.open_button and not busy:
                 continue                              # _update_open_button() decides: no orange flash
             w.configure(state="disabled" if busy else "normal")
@@ -1070,7 +1211,8 @@ class NbtToolWindow:
         for var in (self.nbt_status, self.ssh_status, self.phase, self.fix_state, self.fix_backup,
                     self.fix_media, self.fix_message, self.loc_state, self.loc_backup, self.loc_message,
                     self.xd_state, self.xd_plugin, self.xd_message, self.status_bar,
-                    self.xd_reason, self.ssh_target):
+                    self.xd_reason, self.ssh_target, self.apps_message,
+                    *self.apps_state_vars.values()):
             var.render()
 
     def _connection_context(self):
@@ -1167,7 +1309,8 @@ class NbtToolWindow:
     def pump(self):
         """Main-thread only: drain worker events. Rescheduled in finally, so one bad event never stops it."""
         handlers = {"done": self.finish, "fix_done": self.finish_fix, "loc_done": self.finish_loc,
-                    "xd_done": self.finish_xd, "reboot_done": self.finish_reboot}
+                    "xd_done": self.finish_xd, "reboot_done": self.finish_reboot,
+                    "apps_done": self.finish_apps}
         try:
             lines = []
             for _ in range(400):
@@ -1720,6 +1863,19 @@ def main(argv=None):
             problems.append("nbt_tool.ico")
         if not car or "MISSING" in " ".join(sums):
             problems.append("xDrive plugin")
+        try:
+            apps_bad = []
+            for app in apps_mode.load_index()["apps"]:
+                for f in app["files"]:
+                    path = apps_mode.resource("apps/%s/%s" % (app["plugin"], f["name"]))
+                    if not path.exists() or apps_mode.posix_cksum(path.read_bytes()) != f["cksum"]:
+                        apps_bad.append(app["plugin"] + "/" + f["name"])
+            print("iDrive apps:", len(apps_mode.load_index()["apps"]), "| bad files:", " ".join(apps_bad) or "none")
+            if apps_bad:
+                problems.append("iDrive apps")
+        except Exception as exc:
+            print("iDrive apps: MISSING", exc)
+            problems.append("iDrive apps")
         variants = []
         for profile in textdb_loc.PROFILES:
             for key in textdb_loc.VARIANTS:

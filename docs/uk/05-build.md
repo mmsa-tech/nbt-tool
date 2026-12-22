@@ -8,10 +8,10 @@
 2. Покласти теку `app` у шлях без кирилиці, наприклад `C:\NBT_Tool`.
 3. Двічі клацнути **`build.bat`**. Перший раз потрібен інтернет: paramiko, customtkinter і pyinstaller встановлюються в окрему теку
    `.venv`, системний Python не змінюється. Триває 1–3 хв.
-4. Результат: **`dist\NBT_Tool_1.4.3.exe`** (один файл, PyInstaller onefile). У кінці bat запускає самоперевірку:
+4. Результат: **`dist\NBT_Tool_1.6.0.exe`** (один файл, PyInstaller onefile). У кінці bat запускає самоперевірку:
 
 ```
-NBT_Tool_1.4.3.exe --selftest
+NBT_Tool_1.6.0.exe --selftest
 → xDrive plugin: car build | … · Ukrainian text.db: bmw/slot17=ok … · SELFTEST OK
 ```
 
@@ -26,6 +26,20 @@ NBT_Tool_1.4.3.exe --selftest
 ```
 .venv\Scripts\python.exe -B test_restart.py
 → 0 failed
+```
+
+## Додаток Fault memory
+
+Вже зібраний, лежить у `app/apps/`. Перезбирати потрібно, тільки якщо змінювався `apps_src`. На відміну від xDrive mode,
+тут потрібен локальний QNX 6.5 SDK (шлях у змінній `NBT_QNX_SDK`), його в репо немає:
+
+```
+pip install ziglang==0.15.2 pillow
+py -3 app\apps_src\build_all.py                                          # → app\apps\
+py -3 app\apps_src\apps\fault-codes\reader\test_reader_host.py           # тест читача помилок
+py -3 app\apps_src\apps\fault-codes\page\test_page_pc.py                 # тести сторінки і стирання
+py -3 app\apps_src\apps\fault-codes\page\test_page_layout.py             # тест розмітки
+py -3 app\test_apps_mode.py                                             # тест вкладки «Додатки»
 ```
 
 ## Плагін xDrive mode і nbt_xdrive

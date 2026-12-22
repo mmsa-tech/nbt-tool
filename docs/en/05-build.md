@@ -8,10 +8,10 @@
 2. Put the `app` folder on a path without Cyrillic, e.g. `C:\NBT_Tool`.
 3. Double-click **`build.bat`**. The first run needs internet: paramiko, customtkinter and pyinstaller go into a separate
    `.venv` folder, and the system Python is not touched. It takes 1–3 min.
-4. Result: **`dist\NBT_Tool_1.4.3.exe`** (one file, PyInstaller onefile). At the end the bat runs the self-test:
+4. Result: **`dist\NBT_Tool_1.6.0.exe`** (one file, PyInstaller onefile). At the end the bat runs the self-test:
 
 ```
-NBT_Tool_1.4.3.exe --selftest
+NBT_Tool_1.6.0.exe --selftest
 → xDrive plugin: car build | … · Ukrainian text.db: bmw/slot17=ok … · SELFTEST OK
 ```
 
@@ -25,6 +25,20 @@ Checks that the NBT is rebooted over ENET after a change only on a yes, and that
 ```
 .venv\Scripts\python.exe -B test_restart.py
 → 0 failed
+```
+
+## The Fault memory app
+
+Already built, in `app/apps/`. Rebuild only if `apps_src` changed. Unlike xDrive mode it needs a local QNX 6.5 SDK
+(path in the `NBT_QNX_SDK` variable), which is not in the repository:
+
+```
+pip install ziglang==0.15.2 pillow
+py -3 app\apps_src\build_all.py                                          # → app\apps\
+py -3 app\apps_src\apps\fault-codes\reader\test_reader_host.py           # fault reader test
+py -3 app\apps_src\apps\fault-codes\page\test_page_pc.py                 # page and clearing tests
+py -3 app\apps_src\apps\fault-codes\page\test_page_layout.py             # layout test
+py -3 app\test_apps_mode.py                                             # Apps tab test
 ```
 
 ## The xDrive mode plugin and nbt_xdrive

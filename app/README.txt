@@ -1,4 +1,10 @@
-NBT tool 1.4.3 (by MMSA TECH): "SSH через ENET" + "iPhone · Apple Music фікс" + "Українська мова" + "xDrive mode"
+NBT tool 1.6.0 (by MMSA TECH): "SSH через ENET" + "iPhone · Apple Music фікс" + "Українська мова" + "xDrive mode" + "Додатки"
+
+ЩО НОВОГО В 1.6.0
+- Нова вкладка «Додатки». Перший додаток - Fault memory: iDrive показує помилки всіх блоків машини
+  з описом і може стерти помилки вибраного блока. ENET для роботи в машині не потрібен.
+  Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
+  Перевірено в емуляторі NBT, у машині ще ні.
 
 ЩО НОВОГО В 1.4.3
 - Сторінка xDrive mode в iDrive тепер на весь екран: статус і дані машини зверху, під ними ON і OFF із
@@ -104,7 +110,7 @@ NBT tool 1.4.3 (by MMSA TECH): "SSH через ENET" + "iPhone · Apple Music ф
 2. Розпакуй цю теку куди завгодно (шлях бажано без кирилиці, напр. C:\NBT_Tool).
 3. Двічі клікни build.bat. Перший раз потрібен інтернет (завантажить paramiko, customtkinter і pyinstaller
    в окрему теку .venv, системний Python не чіпає). Триває 1-3 хв.
-4. Готовий файл: dist\NBT_Tool_1.4.3.exe. В кінці bat покаже рядок самоперевірки
+4. Готовий файл: dist\NBT_Tool_1.6.0.exe. В кінці bat покаже рядок самоперевірки
    (версії Python, Tcl, paramiko) - якщо він є, exe зібрано правильно.
 
 ФАЙЛИ
@@ -125,4 +131,4 @@ text_uk_inplace_v3.db       - українська в слоті "English UK"
 build.bat                   - збирання exe
 
 ДІАГНОСТИКА (без вікна, з cmd)
-NBT_Tool_1.4.3.exe --selftest
+NBT_Tool_1.6.0.exe --selftest

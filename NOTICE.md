@@ -15,6 +15,7 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. It changes vehi
 |---|---|
 | MMSA TECH's code, scripts, documentation, diagrams and the Ukrainian translation (`localization/translation/`) | GPL-3.0-only |
 | Fonts in `app/fonts/` (Exo 2, Inter, JetBrains Mono) | SIL Open Font License 1.1, texts next to the fonts |
+| iDrive app Fault memory in `app/apps_src/` and `app/apps/` from myNBT-iD4-Apps (see below) | GPL-3.0-only, with the attribution below; `faults.db` excepted |
 | BMW AG files, listed below | not covered by the GPL: they belong to BMW AG |
 
 A file that carries an `SPDX-License-Identifier` line is under the license named there.
@@ -37,6 +38,31 @@ unit (its operating system, iDrive framework and diagnostic libraries, such as `
 `libCoreFramework.A.so` and `libsys_dsi_base.so.2`, and the libraries they use), containing parts covered by the terms
 of their own licenses, MMSA TECH grants you additional permission to convey the resulting work. Corresponding Source
 for a non-source form of such a combination shall not include the source code for the parts of those libraries.
+
+## iDrive app Fault memory (myNBT-iD4-Apps)
+
+Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
+
+The page, the shared platform code and the build tools in `app/apps_src/` are taken from
+<https://github.com/Kammelleon/myNBT-iD4-Apps>, branch `xdrive-untested`, commit in `app/apps_src/UPSTREAM_COMMIT.txt`,
+under GPL-3.0-only with the author attribution of GNU GPL version 3 section 7(b) above, and changed by MMSA TECH in
+December 2026. Copyright (C) 2026 Kamil Bugla (Kammelleon). Their notice is kept as
+[app/apps_src/UPSTREAM_NOTICE.md](app/apps_src/UPSTREAM_NOTICE.md). `app/apps/` holds the same app built.
+
+Not taken: myNBT's `platform/most-dsi/` (PolyForm Noncommercial). MMSA TECH wrote its own MOST client
+(`app/apps_src/platform/most-link/`, from `nbt_xdrive.c`) and the fault reader `nbt_faults.c`, so the app contains no
+PolyForm code.
+
+`app/apps_src/apps/fault-codes/texts/dtc-texts.txt` comes from Fotios (biofotis)'s fork of nbt-android-auto,
+<https://github.com/biofotis/nbt-android-auto>, under GPL-3.0-only, Copyright JayJay3071 and the NBT Android Auto
+contributors. The HSFZ framing of `nbt_faults` follows the same fork's `src/idrive/dtc/nbt_dtc.c`.
+
+The fault descriptions in `faults.db` were collected from publicly available sources. One of those
+sources names BMW AG as the owner of the texts. MMSA TECH claims no rights in them and does not license them under the
+GPL.
+
+The font `app/apps_src/platform/sport-page/panel/fonts/SairaCondensed-Bold.ttf` is under the SIL Open Font License 1.1,
+text next to the font.
 
 ## Credits
 

@@ -571,6 +571,53 @@ EN = {
     'Плагін на NBT: неповний — встанови ще раз': 'Plugin on the NBT: incomplete - install again',
     'Шлюз для плагіна: %s': 'Gateway for the plugin: %s',
     'Кнопки в iDrive працюють лише з активним ENET: кабель в OBD або тумблер «drift arm» (резистор 510 Ом між пінами 8 і 16 OBD). Після увімкнення шлюзу треба 10–20 с.': 'The iDrive buttons only work with ENET active: the cable in the OBD port or a "drift arm" switch (510 Ohm resistor between OBD pins 8 and 16). The gateway needs 10-20 s after it is switched on.',
+    # 1.5.0: Apps tab (apps_mode)
+    'Бібліотека iDrive на NBT — не ELF x86.': 'The iDrive library on the NBT is not an x86 ELF file.',
+    'Бібліотека iDrive на NBT без таблиці символів.': 'The iDrive library on the NBT has no symbol table.',
+    'Вбудований список додатків не знайдено (apps/apps.json).': 'The built-in app list is missing (apps/apps.json).',
+    'Вбудований файл додатка не знайдено (%s).': 'A built-in app file is missing (%s).',
+    'Вбудований файл %s пошкоджено. Нічого не надіслано.': 'The built-in file %s is damaged. Nothing was sent.',
+    'Не вдалося прочитати %s з NBT.': 'Could not read %s from the NBT.',
+    '%s не підходить до прошивки цієї NBT: немає %d функцій iDrive (%s). Нічого не встановлено.':
+        '%s does not fit this NBT software: %d iDrive functions are missing (%s). Nothing was installed.',
+    '✔ %s: прошивка NBT має всі %d функції iDrive.': '✔ %s: the NBT software has all %d iDrive functions.',
+    'Стан додатків прочитано.': 'App states read.',
+    'Не вибрано жодного додатка.': 'No app is selected.',
+    '%s: номер Etch %d уже зайнятий плагіном %s. Нічого не встановлено.': '%s: Etch id %d is already used by plugin %s. Nothing was installed.',
+    'Встановлено: %s. Тепер перезавантаж NBT (кнопка вище, потрібен ENET) або заглуши машину й закрий її на 15 хв. Після старту iDrive: Інформація про авто → Fault memory.':
+        'Installed: %s. Now restart the NBT (button above, needs ENET) or switch the car off and lock it for 15 min. After iDrive starts: Vehicle information → Fault memory.',
+    '  таблиця двигуна: %s': '  engine table: %s',
+    '  таблиця двигуна: вбудована (N55)': '  engine table: built-in (N55)',
+    '✔ %s встановлено і ввімкнено.': '✔ %s installed and armed.',
+    '✔ %s видалено.': '✔ %s removed.',
+    'Видалено. iDrive перестане показувати сторінку після перезавантаження NBT.':
+        'Removed. iDrive stops showing the page after the NBT restarts.',
+    'Папка додатка лишилась на NBT.': 'The app folder is still on the NBT.',
+    'Журнали додатків прочитано (%d).': 'App logs read (%d).',
+    'Журналів додатків на NBT немає.': 'There are no app logs on the NBT.',
+    'Стан додатків': 'App states',
+    'Встановлення додатків': 'Installing apps',
+    'Видалення додатків': 'Removing apps',
+    'Журнали додатків': 'App logs',
+    'Вибери додатки і натисни «Перевірити стан».': 'Pick the apps and press «Check state».',
+    'Додатки': 'Apps',
+    'ДОДАТКИ iDRIVE': 'iDRIVE APPS',
+    'Двигун:': 'Engine:',
+    'Вбудована таблиця (N55)': 'Built-in table (N55)',
+    'ВСТАНОВИТИ ВИБРАНІ НА NBT': 'INSTALL SELECTED ON THE NBT',
+    'Перезавантажити NBT (ENET)': 'Restart the NBT (ENET)',
+    'Видалити вибрані': 'Remove selected',
+    'Постав галочку біля потрібних додатків.': 'Tick the apps you want.',
+    'Встановити додатки': 'Install apps',
+    'Встановити на NBT: %s?\n\nПрограма перевірить, що прошивка NBT має всі потрібні функції iDrive, завантажить файли з перевіркою контрольних сум і ввімкне сторінки. Потім NBT треба перезавантажити. Додатки ще не перевірені в машині.':
+        'Install on the NBT: %s?\n\nThe program checks that the NBT software has every iDrive function needed, uploads the files with checksum checks and arms the pages. Then the NBT has to be restarted. The apps are not yet validated in a car.',
+    'Видалити додатки': 'Remove apps',
+    'Видалити з NBT: %s?': 'Remove from the NBT: %s?',
+    'встановлено ✔': 'installed ✔',
+    'працює ✔': 'working ✔',
+    'стара версія': 'old version',
+    'вимкнувся сам': 'turned itself off',
+    'неповний': 'incomplete',
 }
 
 HELP_UK = """СТОРІНКА «SSH ДОСТУП / NBT»
@@ -732,3 +779,18 @@ def save_language(value):
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps({"language": value}) + "\n", encoding="utf-8")
     os.replace(temporary, path)
+
+# Apps tab: room on the NBT (1.5.3)
+EN.update({
+    ' (чужий)': ' (not ours)',
+    'Плагіни на NBT: %s': 'Plugins on the NBT: %s',
+    "Оперативна пам'ять NBT: вільно %d МБ з %d МБ.": 'NBT memory: %d MB free of %d MB.',
+    '⚠ Не вдалося прочитати вільне місце на NBT (df). Перевірку місця пропущено.':
+        '⚠ Could not read the free space on the NBT (df). The space check was skipped.',
+    'Місце для додатків iDrive: вільно %.1f МБ з %.1f МБ; /fs/ram3: вільно %.1f МБ.':
+        'Room for iDrive apps: %.1f MB free of %.1f MB; /fs/ram3: %.1f MB free.',
+    'На NBT замало місця: після встановлення лишиться %.1f МБ, а треба щонайменше %d МБ запасу. Нічого не встановлено.':
+        'Not enough room on the NBT: %.1f MB would be left after the install, at least %d MB must stay free. '
+        'Nothing was installed.',
+    '✔ Місця досить: після встановлення лишиться %.1f МБ.': '✔ Enough room: %.1f MB stays free after the install.',
+})
