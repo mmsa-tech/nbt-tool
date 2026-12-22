@@ -6,7 +6,7 @@
 
 `1.6.0` · by **MMSA TECH** · English | [Українська](README.uk.md)
 
-<img src="docs/img/en_tab3_xd.png" alt="NBT Tool — xDrive mode" width="900">
+<img src="docs/img/en_tab0.png" alt="NBT Tool — main window" width="900">
 
 </div>
 
@@ -48,7 +48,7 @@ Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en
 | **Apps** | |
 | <img src="docs/img/en_tab4_apps.png" width="440"> | |
 
-> SSH, Apple Music and xDrive mode are from app 1.4.0, the Ukrainian language one from 1.4.2, Apps from 1.6.0. Where a window shows
+> SSH and Apps are from app 1.6.0, the Ukrainian language one from 1.4.2, Apple Music and xDrive mode from 1.4.0. Where a window shows
 > the state after an operation, a simulation from the tests or a test folder stood in for the car.
 
 ### Apps in iDrive
@@ -122,6 +122,7 @@ docs/                     documentation UA / EN, diagrams, screenshots
 - Fault memory: Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon (GPL-3.0). Details: [NOTICE.md](NOTICE.md).
 - [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp): the iDrive plugin mechanism (`bmw::PluginApp`).
 - [SFGtoha/NBTxDrive](https://github.com/SFGtoha/NBTxDrive) (and [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck)): diagnostics through the MOST tunnel 06.F0. nbt_xdrive itself is new code.
+- [DAviS0d/BMW-NBT-Emulator](https://github.com/DAviS0d/BMW-NBT-Emulator): the NBT emulator for the PC by [davisod](https://github.com/DAviS0d) and [JEtsKi](https://github.com/JEtsKi8271). We check the iDrive pages and take the screenshots in it. NBT Tool contains none of its code.
 - SSH reference: [docs/en/reference/ssh_unlock_spec.md](docs/en/reference/ssh_unlock_spec.md).
 
 ---

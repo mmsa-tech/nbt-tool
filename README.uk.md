@@ -6,7 +6,7 @@
 
 `1.6.0` · by **MMSA TECH** · [English](README.md) | Українська
 
-<img src="docs/img/uk_tab3_xd.png" alt="NBT Tool — xDrive mode" width="900">
+<img src="docs/img/uk_tab0.png" alt="NBT Tool — головне вікно" width="900">
 
 </div>
 
@@ -48,7 +48,7 @@ NBT Tool — один `.exe` для Windows, який робить із голо
 | **Додатки** | |
 | <img src="docs/img/uk_tab4_apps.png" width="440"> | |
 
-> SSH, Apple Music і xDrive mode зняті з програми 1.4.0, «Українська мова» — з 1.4.2, «Додатки» — з 1.6.0. Де показано стан після
+> SSH і «Додатки» зняті з програми 1.6.0, «Українська мова» — з 1.4.2, Apple Music і xDrive mode — з 1.4.0. Де показано стан після
 > операції, замість машини працювала імітація з тестів або тестова папка.
 
 ### Додатки в iDrive
@@ -122,6 +122,7 @@ docs/                     документація UA / EN, схеми, скри
 - Fault memory: Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon (GPL-3.0). Докладно: [NOTICE.md](NOTICE.md).
 - [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp): механізм плагінів iDrive (`bmw::PluginApp`).
 - [SFGtoha/NBTxDrive](https://github.com/SFGtoha/NBTxDrive) (і [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck)): спосіб діагностики через MOST-тунель 06.F0. Код nbt_xdrive написано заново.
+- [DAviS0d/BMW-NBT-Emulator](https://github.com/DAviS0d/BMW-NBT-Emulator): емулятор NBT на ПК від [davisod](https://github.com/DAviS0d) і [JEtsKi](https://github.com/JEtsKi8271). На ньому ми перевіряємо сторінки iDrive і знімаємо скриншоти. Його коду в NBT Tool немає.
 - Довідник SSH: [docs/uk/reference/ssh_unlock_spec.md](docs/uk/reference/ssh_unlock_spec.md).
 
 ---
