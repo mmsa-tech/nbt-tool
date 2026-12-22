@@ -233,8 +233,8 @@ class AppsMode:
         df, du, info = (out.decode("utf-8", "replace").split("##") + ["", ""])[:3]
         disks, sizes, memory = parse_df(df), parse_du(du), parse_memory(info)
         if sizes:
-            ours = set(self.apps)
-            listed = ", ".join("%s %d КБ%s" % (name, kb, "" if name in ours else T(" (чужий)"))
+            ours = set(self.apps) | set(OWN_ETCH.values())
+            listed = ", ".join("%s %d %s%s" % (name, kb, T("КБ"), "" if name in ours else T(" (чужий)"))
                                for name, kb in sorted(sizes.items(), key=lambda item: -item[1]))
             self.log(T("Плагіни на NBT: %s") % listed)
         if memory:

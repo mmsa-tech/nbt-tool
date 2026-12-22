@@ -48,7 +48,7 @@ Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en
 | **Apps** | |
 | <img src="docs/img/en_tab4_apps.png" width="440"> | |
 
-> SSH and Apps are from app 1.6.0, the Ukrainian language one from 1.4.2, Apple Music and xDrive mode from 1.4.0. Where a window shows
+> The windows are from app 1.6.0. Where a window shows
 > the state after an operation, a simulation from the tests or a test folder stood in for the car.
 
 ### Apps in iDrive

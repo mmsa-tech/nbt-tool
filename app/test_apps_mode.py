@@ -91,13 +91,15 @@ def main():
     # the room on the NBT, as df -k, du -sk and pidin info print it
     script = apps_mode.SPACE_SCRIPT
     fake = ("printf 'Filesystem 1K-blocks Used Available Capacity Mounted on\\n/dev/hd0t177 200000 180000 %d 90%%%% "
-            "/var/opt\\n/dev/ram3 32768 1024 31744 3%%%% /fs/ram3\\n##\\n90000 /x/Plugins/NbtAa\\n##\\n"
+            "/var/opt\\n/dev/ram3 32768 1024 31744 3%%%% /fs/ram3\\n##\\n90000 /x/Plugins/NbtAa\\n40 /x/Plugins/NbtXdMode\\n##\\n"
             "CPU:X86 Release:6.5.0 FreeMem:182Mb/512Mb\\n'")
     apps_mode.SPACE_SCRIPT = fake % 21000
     lines.clear()
     r = apps_mode.run_operation("install", dict(ctx, plugins=["FaultCodes"]), lines.append)
     check("space: too little refused", not r["success"] and "замало" in r["message"])
     check("space: foreign plugin listed", any("NbtAa 90000" in l for l in lines))
+    check("space: only the foreign plugin marked so", any("NbtAa 90000 КБ (чужий), " in l and "NbtXdMode 40 КБ" in l
+                                                        and l.count("(чужий)") == 1 for l in lines))
     check("space: memory shown", any("182" in l and "512" in l for l in lines))
     apps_mode.SPACE_SCRIPT = fake % 90000
     r = apps_mode.run_operation("install", dict(ctx, plugins=["FaultCodes"]), lines.append)

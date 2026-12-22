@@ -782,6 +782,7 @@ def save_language(value):
 
 # Apps tab: room on the NBT (1.5.3)
 EN.update({
+    'КБ': 'KB',
     ' (чужий)': ' (not ours)',
     'Плагіни на NBT: %s': 'Plugins on the NBT: %s',
     "Оперативна пам'ять NBT: вільно %d МБ з %d МБ.": 'NBT memory: %d MB free of %d MB.',
