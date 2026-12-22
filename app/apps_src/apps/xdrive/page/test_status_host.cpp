@@ -10,12 +10,12 @@ using sport_page::XDrive;
 static unsigned changes;
 void sport_page::reportXDrive(const xdrive::Readings&) { ++changes; }
 
-static void identify(XDrive& page, unsigned egs = 0x0F14B0) {
+static void identify(XDrive& page, unsigned egs = 0x0F14B0, unsigned dsc = 0x0F1BD0) {
     page.enter();
     page.expire(100);
     assert(page.wantedDids(100) == identities);
     page.didReply(Function, 1, 200);
-    page.didReply(Dsc, 0x0F1BD0, 400);
+    page.didReply(Dsc, dsc, 400);
     assert(page.wantedDids(400) == 6);
     page.didReply(Lmv, 0x0F1480, 700);
     page.didReply(Egs, egs, 1000);
@@ -88,6 +88,27 @@ static void limits() {
     assert(!page.wantedDids(1900));
 }
 
+// every listed car gets live requests; a mix of two listed cars does not
+static void cars() {
+    const unsigned known[][2] = {{0x0F1620, 0x0F14B0}, {0x0F1BD0, 0x0F14B0}, {0x0F1BD0, 0x0F14B8}, {0x0F1860, 0x0F14B0}};
+    for (unsigned i = 0; i < 4; ++i) {
+        XDrive page;
+        identify(page, known[i][1], known[i][0]);
+        assert(page.wantedDids(1000) == signals);
+        page.didReply(Function, 1, 1100);
+        page.didReply(Target, 0x0D9B2001u, 1200);
+        page.didReply(Actual, 0x0D9E02, 1300);
+        expect(page, 1300, 55003, 55008, 55017, 55021, "  986");
+    }
+    const unsigned other[][2] = {{0x0F1620, 0x0F14B8}, {0x0F1860, 0x0F14B8}, {0x0F1060, 0x0F14B0}};
+    for (unsigned i = 0; i < 3; ++i) {
+        XDrive page;
+        identify(page, other[i][1], other[i][0]);
+        assert(!page.wantedDids(1000));
+        expect(page, 1100, 55006, 55007, 55016, 55020, "  ---");
+    }
+}
+
 static void record() {
     assert(sport::channelCount == 6 && !sport::files.table);
     const unsigned ecu[] = {0x29, 0x19, 0x18, 0x29, 0x19, 0x19};
@@ -144,6 +165,7 @@ int main() {
     independent();
     torqueLog();
     limits();
+    cars();
     record();
     puts("xDrive identity, independent signals, front axle torque and freshness passed");
     return 0;

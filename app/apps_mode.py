@@ -37,7 +37,7 @@ ENGINES = {"MEVD1724": "N20 (MEVD17.2.4)", "MEVD1725": "N26 / N20 (MEVD17.2.5)",
 # free space the NBT keeps after an install: other mods (CarPlay, Android Auto) and iDrive itself need room too
 SPACE_RESERVE_KB = 20 * 1024
 SPACE_SCRIPT = ("df -k %s/. /fs/ram3/. 2>/dev/null; echo '##'; du -sk %s/* 2>/dev/null; echo '##'; "
-                "pidin info 2>/dev/null | head -n 4" % (PLUGINS, PLUGINS))
+                "pidin info 2>/dev/null" % (PLUGINS, PLUGINS))
 
 
 def parse_df(text):

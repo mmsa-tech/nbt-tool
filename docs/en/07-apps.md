@@ -17,7 +17,7 @@ The «Apps» page (NBT Tool 1.5.0). It works over SSH only (opened on the first 
 | Trip and Fuel | fuel use, range, trip averages, battery |
 | Temperatures | coolant, engine and gearbox oil, charge air |
 | Tuning Health | boost, rail pressure and lambda against targets, temperatures |
-| xDrive | read-only: DSC function, transfer case request, front axle torque |
+| xDrive | read-only: DSC function, transfer case request, front axle torque. Cars: X3 F25, X5 F15 / 5 series F10, X5 F15 2016, 4 series F32 / 3 series GT F34; others show Unsupported |
 | Engine (N20) | per cylinder: misfires and ignition angle; VANOS, Valvetronic valve lift, mixture corrections |
 | Fault memory | faults of every control unit on its own iDrive page: an overview of units, faults with texts, clearing one unit at a time |
 

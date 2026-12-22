@@ -30,8 +30,17 @@ case function. Neither OFF nor a reading of zero confirms rear-wheel drive or th
 
 ## Data path
 
-The page checks the three diagnostic indices on each visit. Live readings require DSC `0F1BD0`, LMV
-`0F1480` and EGS `0F14B0`. Other combinations show Unsupported. Missing or refused identification
+The page checks the three diagnostic indices on each visit. Live readings require one of these complete
+combinations, the same list xDrive mode uses:
+
+| Car | DSC | LMV | EGS |
+| --- | --- | --- | --- |
+| X3 F25 | `0F1620` | `0F1480` | `0F14B0` |
+| X5 F15, 5 series F10 | `0F1BD0` | `0F1480` | `0F14B0` |
+| X5 F15 2016 | `0F1BD0` | `0F1480` | `0F14B8` |
+| 4 series F32, 3 series GT F34 | `0F1860` | `0F1480` | `0F14B0` |
+
+Other combinations show Unsupported. Missing or refused identification
 prevents live requests.
 
 The [Sport reader](../../platform/sport-reader/README.md) polls the [fixed channels](reader/files.cpp)
