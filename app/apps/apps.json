@@ -6,7 +6,7 @@
    "plugin": "FaultCodes",
    "name": "Fault memory",
    "description": "Read and clear the fault memory of every control unit of the car.",
-   "etch": 219,
+   "etch": 501,
    "log": "fault-codes",
    "files": [
     {
@@ -18,7 +18,7 @@
     {
      "name": "FaultCodes.manifest",
      "size": 716,
-     "cksum": 654596431,
+     "cksum": 27637236,
      "exec": false
     },
     {

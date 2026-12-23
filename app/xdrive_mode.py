@@ -19,6 +19,7 @@ from pathlib import Path
 
 from nbt_i18n import T
 from mediabt_fix import NbtShell, FixError, parse_cksum, wait_for_disk
+import plugin_ids
 
 PLUGINS = "/var/opt/hmi/data/rw/Plugins"
 PLUGIN_DIR = PLUGINS + "/NbtXdMode"
@@ -251,8 +252,13 @@ class XDriveMode:
                 return self._result(False, T("Машина в RWD або режим невідомий (DSC %s). Спершу заведи двигун і "
                                                    "натисни «xDrive ON (AWD)», потім встановлюй.") % info.get("DBE1", "--"),
                                     info, plugin)
-            self.log(T("Плагіни, що вже стоять на NBT:"))
-            sh.run("for f in %s/*/*.manifest; do echo \"$f\"; grep -E '<name>|<id>' \"$f\"; done" % PLUGINS)
+            found = plugin_ids.read(sh, PLUGINS)
+            plugin_ids.show(found, self.log)
+            number = plugin_ids.OWN["NbtXdMode"]
+            same = plugin_ids.users(found, number, "NbtXdMode")
+            if same:                                      # iDrive does not use the id: a warning is enough
+                self.log(T("⚠ Номер %d уже має плагін %s. NBT це не заважає, встановлення триває.")
+                         % (number, ", ".join(same)))
             sh.run("mkdir -p %s" % PLUGIN_DIR, check=True)
             staged = []
             try:

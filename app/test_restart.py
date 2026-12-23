@@ -42,6 +42,7 @@ for kind in ("askokcancel", "showinfo", "showerror"):
 class FakeShell:
     """keeps the plugin folder as a dict; answers only what xDrive install / uninstall ask"""
     files = {}
+    IDS = "@@NBTID /var/opt/hmi/data/rw/Plugins/Aacp/Aacp.manifest\n<id>211</id>\n@@NBTID END\n"
     HELPER = ("XD VERSION 1.0\nXD DSC 0F1620\nXD LMV 0F1480\nXD EGS 0F14B0\nXD STATUS Verified\nXD MODE AWD\n")
 
     def __init__(self, *args):
@@ -77,6 +78,8 @@ class FakeShell:
             out = "\n".join(p.split("/")[-1] for p in self.files if p.startswith(xdrive_mode.PLUGIN_DIR)) + "\n---\n"
         elif command.endswith(" check"):
             out = self.HELPER
+        elif command.startswith("for f in "):
+            out = self.IDS
         return 0, out.encode(), b""
 
 
@@ -137,7 +140,17 @@ def main():
     check("install: reboot offered once, says that SSH closes", sum(nbt_tool.REBOOT_NOTE in d[2] for d in DIALOGS) == 1)
     check("install: yes sends one 11 01 to the NBT", RESETS == [bytes((0xF4, 0x63, 0x11, 0x01))])
 
+    def log_text():
+        return "\n".join(app.lines)
+    check("install: ids listed, no clash", "211" in log_text() and "Aacp" in log_text() and "⚠ Номер" not in log_text())
+    ids, FakeShell.IDS = FakeShell.IDS, FakeShell.IDS.replace("211", "500")
     ANSWER["yes"] = False
+    app.start_xd("install")
+    settle(app)
+    check("install: a taken id warns and goes on", "⚠ Номер 500" in log_text() and app.result["success"])
+    FakeShell.IDS = ids
+    del waits[1:]
+
     app.start_xd("uninstall")
     settle(app)
     check("uninstall: files gone, disk waited for", not any(p.startswith(xdrive_mode.PLUGIN_DIR) for p in FakeShell.files)

@@ -53,7 +53,7 @@ import apps_mode
 import enet_diag
 import vpn_link
 
-VERSION = "1.6.2"
+VERSION = "1.6.3"
 HERE = Path(globals().get("__file__") or sys.executable).resolve().parent
 
 ACTIONS = {
@@ -79,6 +79,7 @@ XD_ACTIONS = {
 }
 APPS_ACTIONS = {
     "status": "Стан додатків",
+    "ids": "Номери плагінів",
     "install": "Встановлення додатків",
     "uninstall": "Видалення додатків",
     "logs": "Журнали додатків",
@@ -1176,10 +1177,11 @@ class NbtToolWindow:
             combo.pack(side="left", padx=(8, 0), fill="x", expand=True)
             self.apps_buttons.append(combo)
         pair = self._row(inner, pady=(8, 0))
-        pair.columnconfigure((0, 1), weight=1, uniform="b")
-        for i, (op, key) in enumerate((("status", "Перевірити стан"), ("logs", "Журнали додатків"))):
+        pair.columnconfigure((0, 1, 2), weight=1, uniform="b")
+        for i, (op, key) in enumerate((("status", "Перевірити стан"), ("ids", "Номери плагінів"),
+                                       ("logs", "Журнали додатків"))):
             holder, b = self._button(pair, "list", key, lambda o=op: self.start_apps(o))
-            holder.grid(row=0, column=i, sticky="ew", padx=(0, 5) if i == 0 else (5, 0))
+            holder.grid(row=0, column=i, sticky="ew", padx=((0, 5), (5, 5), (5, 0))[i])
             self.apps_buttons.append(b)
         holder, b = self._button(inner, "primary", "ВСТАНОВИТИ ВИБРАНІ НА NBT", lambda: self.start_apps("install"))
         holder.pack(fill="x", pady=(8, 0))

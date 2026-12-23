@@ -29,6 +29,14 @@ units itself over the MOST bus.
 | incomplete | the copy was cut short: install again |
 | turned itself off | the start failed and the guard disabled the page: save «App logs» and install again |
 
+## Plugin ids
+
+Every iDrive plugin has an id. Ours start at 500: **xDrive mode is 500, Fault memory is 501**.
+The **"Plugin ids"** button shows which ids are taken on this NBT, by which plugin, and which are free. It only reads.
+
+Equal ids do not disturb the NBT itself: iDrive does not use the id of normal plugins (seen in iDrive's code, checked in
+the emulator). The Apps tab still refuses an app whose id another plugin already has.
+
 ## Overview of the units
 
 <img src="../img/idrive_fault_overview.png" width="820">
@@ -114,6 +122,7 @@ The unit is read again after clearing. Other units are not changed.
 | | |
 |---|---|
 | `app/apps_mode.py` | the Apps tab |
+| `app/plugin_ids.py` | plugin ids: taken and free |
 | `app/apps_src/apps/fault-codes/page/` | the iDrive page |
 | `app/apps_src/apps/fault-codes/reader/nbt_faults.c` | the fault reader on the NBT |
 | `app/apps_src/apps/fault-codes/texts/` | the description database and its format |

@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import apps_mode  # noqa: E402
 import mediabt_fix  # noqa: E402
+import plugin_ids  # noqa: E402
 
 mediabt_fix.DISK_WAIT = 0
 
@@ -39,7 +40,7 @@ def main():
     tmp = Path(tempfile.mkdtemp(prefix="nbt_apps_"))
     root = tmp.as_posix()
     (tmp / "Plugins/NbtXdMode").mkdir(parents=True)
-    (tmp / "Plugins/NbtXdMode/NbtXdMode.manifest").write_text("<id>211</id>")
+    (tmp / "Plugins/NbtXdMode/NbtXdMode.manifest").write_text("<id>500</id>")
     (tmp / "lib").mkdir()
     for name in apps_mode.FRAMEWORK:
         shutil.copyfile(HERE / "xdrive_src/hmi-libs" / name, tmp / "lib" / name)
@@ -53,12 +54,15 @@ def main():
     lines = []
     ctx = {"ssh": {}, "plugins": [a["plugin"] for a in apps_mode.load_index()["apps"]], "engine": "MEVD1724"}
     failures = []
+    own = {a["plugin"]: a["etch"] for a in apps_mode.load_index()["apps"]}
+    own["NbtXdMode"] = int((HERE / "xdrive/NbtXdMode.manifest").read_text().split("<id>")[1].split("<")[0])
 
     def check(name, ok):
         print(("PASS " if ok else "FAIL ") + name)
         if not ok:
             failures.append(name)
 
+    check("ids in the files are the ones plugin_ids knows", own == plugin_ids.OWN)
     r = apps_mode.run_operation("status", ctx, lines.append)
     check("status: all absent", r["success"] and set(r["apps"].values()) == {"absent"})
     r = apps_mode.run_operation("install", ctx, lines.append)
@@ -82,10 +86,33 @@ def main():
     check("status: changed file = outdated", r["apps"]["FaultCodes"] == "outdated")
     # an Etch clash refuses before anything is copied
     (tmp / "Plugins/Other").mkdir()
-    (tmp / "Plugins/Other/Other.manifest").write_text("<id>219</id>")
+    (tmp / "Plugins/Other/Other.manifest").write_text(
+        "<plugin><!-- <id>7</id> --><pluginAppConnector><type>Etch</type>\r\n<id> 501 </id></pluginAppConnector></plugin>")
     r = apps_mode.run_operation("install", dict(ctx, plugins=["FaultCodes"]), lines.append)
     check("etch clash refused", not r["success"] and "Other" in r["message"])
-    shutil.rmtree(tmp / "Plugins/Other")
+    # the list of ids: taken, double, stock, without an id, free
+    (tmp / "Plugins/Aacp").mkdir()
+    (tmp / "Plugins/Aacp/Aacp.manifest").write_text("<id>211</id>")
+    (tmp / "Plugins/Old").mkdir()
+    (tmp / "Plugins/Old/Old.manifest").write_text("<id>211</id>")
+    (tmp / "Plugins/Next").mkdir()
+    (tmp / "Plugins/Next/Next.manifest").write_text("<id>503</id>")
+    (tmp / "Plugins/NoId").mkdir()
+    (tmp / "Plugins/NoId/NoId.manifest").write_text("<plugin></plugin>")
+    (tmp / "ro/Stock").mkdir(parents=True)
+    (tmp / "ro/Stock/Stock.manifest").write_text("<id>3</id>")
+    plugin_ids.read.__defaults__ = (plugin_ids.PLUGINS, (root + "/ro", root + "/missing"))
+    lines.clear()
+    r = apps_mode.run_operation("ids", ctx, lines.append)
+    check("ids: taken and free", r["success"] and "3, 211, 500, 501, 503" in r["message"]
+          and "502, 504, 505, 506, 507" in r["message"])
+    check("ids: double shown", any("211" in l and "Aacp, Old" in l for l in lines))
+    check("ids: stock marked, plugin without an id listed", any("Stock (" in l for l in lines)
+          and any("NoId" in l for l in lines))
+    check("ids: only reads", not any(w in c for c in shells[-1].commands for w in ("rm ", "mv ", "cat >", "mkdir")))
+    check("ids: a cut listing is not taken for free", plugin_ids.parse("@@NBTID /x/A/A.manifest\n<id>1</id>") is None)
+    for name in ("Other", "Aacp", "Old", "Next", "NoId"):
+        shutil.rmtree(tmp / "Plugins" / name)
     # a framework without the symbols refuses
     (tmp / "lib/libCoreFramework.A.so").write_bytes((HERE / "xdrive_src/hmi-libs/libAppFramework.A.so").read_bytes())
     r = apps_mode.run_operation("install", dict(ctx, plugins=["FaultCodes"]), lines.append)

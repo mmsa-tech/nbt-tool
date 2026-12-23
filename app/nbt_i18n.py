@@ -510,7 +510,6 @@ EN = {
     'На цій машині drift mode не підтримується.': 'Drift mode is not supported on this car.',
     'Цей DSC ще не перевірено. Спершу «RWD режим (дріфт мод)», потім «AWD режим (сток)».': 'This DSC is not validated yet. First "RWD mode (drift mode)", then "AWD mode (stock)".',
     'Вбудований libNbtDrift.so — не автомобільна збірка. Нічого не надіслано.': 'The bundled libNbtDrift.so is not the car build. Nothing was sent.',
-    'Плагіни, що вже стоять на NBT:': 'Plugins already on the NBT:',
     'Після встановлення файли не на місці.': 'After installing, the files are not in place.',
     'заглуши двигун': 'switch the engine off',
     'ENET: шлюз з вкладки 1: %s': 'ENET: gateway from tab 1: %s',
@@ -908,4 +907,28 @@ EN.update({
         "Installed: %s. It appears after an NBT reboot: Vehicle information → Fault memory.",
     "Диск NBT не змінюється: патчена копія працює з RAM до перезапуску магнітоли.\n\nСпочатку ВИМКНИ Bluetooth на iPhone, потім натисни «Встановити». Драйвер BT-аудіо буде перезапущено.":
         "The NBT disk is not changed: the patched copy runs from RAM until the head unit restarts.\n\nFirst TURN OFF Bluetooth on the iPhone, then press \"Install\". The BT audio driver will be restarted.",
+})
+
+# Plugin ids (1.6.3)
+EN.update({
+    "Номери плагінів":
+        "Plugin ids",
+    "Не вдалося прочитати номери плагінів на NBT.":
+        "Could not read the plugin ids on the NBT.",
+    "Номери плагінів на NBT:":
+        "Plugin ids on the NBT:",
+    "  плагінів немає":
+        "  no plugins",
+    " (штатний BMW)":
+        " (stock BMW)",
+    "  Номер %d мають одразу: %s. NBT це не заважає.":
+        "  Id %d is used by several plugins: %s. The NBT does not mind.",
+    "Вільні номери для нових додатків: %s і далі.":
+        "Free ids for new apps: %s and up.",
+    "Зайняті номери: %s. Вільні: %s і далі.":
+        "Taken ids: %s. Free: %s and up.",
+    "✔ %s: номер %d не зайнятий іншим плагіном.":
+        "✔ %s: id %d is not used by another plugin.",
+    "⚠ Номер %d уже має плагін %s. NBT це не заважає, встановлення триває.":
+        "⚠ Id %d is already used by plugin %s. The NBT does not mind, the installation goes on.",
 })
