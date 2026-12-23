@@ -19,7 +19,7 @@ from datetime import datetime
 from pathlib import Path
 
 from nbt_i18n import T
-from mediabt_fix import NbtShell, FixError, parse_cksum
+from mediabt_fix import NbtShell, FixError, parse_cksum, wait_for_disk
 
 # Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 PLUGINS = "/var/opt/hmi/data/rw/Plugins"
@@ -284,14 +284,14 @@ class AppsMode:
             self._space(sh, chosen)
             for p in chosen:
                 self._install_one(sh, self.apps[p], payloads[p], engine)
+            wait_for_disk(self.log)
             states = self._states(sh)
         finally:
             sh.close()
         ok = all(states.get(p) == "installed" for p in chosen)
-        message = (T("Встановлено: %s. Тепер перезавантаж NBT (кнопка вище, потрібен ENET) або заглуши машину й "
-                     "закрий її на 15 хв. Після старту iDrive: Інформація про авто → Fault memory.") % ", ".join(
+        message = (T("Встановлено: %s. З'явиться після перезавантаження NBT: Інформація про авто → Fault memory.") % ", ".join(
                          self.apps[p]["name"] for p in chosen)) if ok else T("Після встановлення файли не на місці.")
-        return {"success": ok, "message": message, "apps": states, "reboot": ok}
+        return {"success": ok, "message": message, "apps": states, "restart": ok}
 
     def _install_one(self, sh, app, files, engine):
         plugin, d = app["plugin"], "%s/%s" % (PLUGINS, app["plugin"])
@@ -332,11 +332,12 @@ class AppsMode:
                 sh.run("rm -f '%s/armed' '%s/%s.manifest'" % (d, d, p), quiet=True)
                 sh.run("rm -rf '%s' '/mnt/share/nbt-logs-%s'" % (d, self.apps[p]["log"]), quiet=True)
                 self.log(T("✔ %s видалено.") % self.apps[p]["name"])
+            wait_for_disk(self.log)
             states = self._states(sh)
         finally:
             sh.close()
         ok = all(states.get(p) == "absent" for p in chosen)
-        return {"success": ok, "apps": states, "reboot": ok,
+        return {"success": ok, "apps": states, "restart": ok,
                 "message": T("Видалено. iDrive перестане показувати сторінку після перезавантаження NBT.") if ok
                 else T("Папка додатка лишилась на NBT.")}
 
@@ -370,7 +371,7 @@ def run_operation(name, ctx, log):
         result = getattr(AppsMode(ctx, log), OPERATIONS[name])()
     except FixError as exc:
         log("✖ " + str(exc))
-        result = {"success": False, "message": str(exc)}
+        result = {"success": False, "message": str(exc), "link": getattr(exc, "link", None)}
     except Exception as exc:
         log("✖ %s: %s" % (type(exc).__name__, exc))
         result = {"success": False, "message": T("Помилка: %s") % exc}

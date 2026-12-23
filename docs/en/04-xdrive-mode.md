@@ -72,7 +72,7 @@ To add a car, send the three numbers shown by «Identify car».
 |---|---|
 | **Identify car** | `nbt_xdrive check`. Works **before** the install too: the program is copied to `/fs/ram3` (RAM) for the check |
 | **xDrive OFF (RWD)** / **xDrive ON (AWD)** | `nbt_xdrive rwd` / `awd` over SSH; the NBT does every check |
-| **INSTALL XDRIVE MODE ON THE NBT** | check first → files to `Plugins/NbtXdMode/*.new` → cksum each → one-line `mv` → the old `NbtDrift` is removed → `sync` → the app offers to reboot the NBT over ENET |
+| **INSTALL XDRIVE MODE ON THE NBT** | check first → files to `Plugins/NbtXdMode/*.new` → cksum each → one-line `mv` → the old `NbtDrift` is removed → 12 s for the disk and cksum again → the app offers to reboot the NBT over ENET |
 | **Plugin log** | `tail /fs/ram3/nbt-xdmode.log` |
 | **Remove from NBT** | Only while the car is in AWD; it leaves the menu after the NBT is rebooted |
 

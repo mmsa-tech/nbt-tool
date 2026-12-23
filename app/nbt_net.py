@@ -103,7 +103,8 @@ def discover_gateways(local_ip=None, timeout=2.0):
             try:
                 udp.sendto(REQUEST, (target, DISCOVERY_PORT))
             except OSError as exc:
-                print("Discovery: %s -> %s failed (%s)" % (address, target, exc), flush=True)
+                if getattr(exc, "winerror", None) != 10022:       # a VPN adapter without broadcasts: nothing wrong
+                    print("Discovery: %s -> %s failed (%s)" % (address, target, exc), flush=True)
         sockets[udp] = address
     found = {}
     deadline = time.monotonic() + timeout

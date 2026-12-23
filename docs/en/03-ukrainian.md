@@ -37,7 +37,7 @@ An unknown database (another software version, someone else's translation) or se
 | **Check state** | Profile, database state (factory / Ukrainian / other), whether a backup exists (`text.db.orig` or the factory copy in `istep`) |
 | **FLASH UKRAINIAN** | The install below |
 | **Restore stock** | Writes the verified factory copy back, the same safe way |
-| **Reboot NBT (ENET)** | ECU Reset `11 01` over ENET, as on tab 1: the NBT reboots as a whole (~1–2 min) and reads the new texts |
+| **REBOOT NBT** | ECU Reset `11 01` over ENET, as on tab 1: the NBT reboots as a whole (~1–2 min) and reads the new texts |
 
 ## How it is installed
 
@@ -49,7 +49,7 @@ An unknown database (another software version, someone else's translation) or se
 3. `mount -uw /fs/sda0`. If there is no `.orig` yet, it is made from the factory database. An existing `.orig` is never overwritten.
 4. The file is sent as `text.db.<random suffix>` → cksum → `mv` into place. It must be `mv`, not writing into the file:
    the factory copy `/fs/sda0/repository/istep/…/text.db` is a hard link to the same inode and stays intact.
-5. `sync` → `mount -ur` (in `finally`, so it runs even after an error) → the app offers to reboot the NBT over ENET.
+5. `mount -ur` (in `finally`, so it runs even after an error) → the app offers to reboot the NBT over ENET.
    The iDrive process (`HmiMain3D`) is never stopped on its own. Without a reboot the change appears after the car has slept.
 
 Then in iDrive: **Settings → Language → «Українська»** (or «English UK» for the second variant).

@@ -4,7 +4,7 @@
 
 **Windows-програма для BMW NBT (F-серія): SSH, iPhone / Apple Music, українська мова, xDrive mode, додатки iDrive**
 
-`1.6.0` · by **MMSA TECH** · [English](README.md) | Українська
+`1.6.2` · by **MMSA TECH** · [English](README.md) | Українська
 
 <img src="docs/img/uk_tab0.png" alt="NBT Tool — головне вікно" width="900">
 
@@ -45,11 +45,11 @@ NBT Tool — один `.exe` для Windows, який робить із голо
 | <img src="docs/img/uk_tab0.png" width="440"> | <img src="docs/img/uk_tab1.png" width="440"> |
 | **Українська мова** | **xDrive mode** |
 | <img src="docs/img/uk_tab2_loc.png" width="440"> | <img src="docs/img/uk_tab3_xd.png" width="440"> |
-| **Додатки** | |
-| <img src="docs/img/uk_tab4_apps.png" width="440"> | |
+| **Додатки** | **Вікна програми** |
+| <img src="docs/img/uk_tab4_apps.png" width="440"> | <img src="docs/img/uk_popup.png" width="440"> |
 
-> Вікна зняті з програми 1.6.0. Де показано стан після
-> операції, замість машини працювала імітація з тестів або тестова папка.
+> Вікна зняті з програми 1.6.2. Де показано стан після
+> операції, замість машини працювала імітація з тестів або тестова папка. Знімок вікна складено з двох кадрів.
 
 ### Додатки в iDrive
 
@@ -63,10 +63,19 @@ NBT Tool — один `.exe` для Windows, який робить із голо
 
 ## Швидкий старт
 
-1. **Зібрати exe** (раз): Python 3.13 → двічі клацнути `app\build.bat` → `app\dist\NBT_Tool_1.6.0.exe`. Докладно: [05-build](docs/uk/05-build.md).
+1. **Зібрати exe** (раз): Python 3.13 → двічі клацнути `app\build.bat` → `app\dist\NBT_Tool_1.6.2.exe`. Докладно: [05-build](docs/uk/05-build.md).
 2. **Під'єднати ENET-кабель** до OBD, увімкнути запалювання, закрити E-Sys / ISTA.
 3. Вкладка **SSH доступ / NBT** → «ЗНАЙТИ АВТОМОБІЛЬ» → «ВІДКРИТИ SSH».
 4. Далі будь-яка вкладка. Кожна операція пише кожен крок у журнал праворуч. Журнал можна скопіювати або зберегти.
+
+## Робота через VPN: незабаром
+
+Машина може бути підключена до іншого ПК, а NBT Tool працювати на твоєму. Для цього на першій вкладці є галочка
+«Через VPN».
+
+Для неї потрібна **e.d.s://remote** — окрема невелика програма для ПК біля машини, яка передає порти машини через
+будь-який VPN. **Вона ще не опублікована й буде доступна незабаром.** До того часу галочка не потрібна: по
+ENET-кабелю все працює без неї.
 
 ## Безпека — як програма захищає машину
 
@@ -83,6 +92,8 @@ NBT Tool — один `.exe` для Windows, який робить із голо
 app/                      програма (те, що збирається в exe)
   nbt_tool.py             вікно: меню, вкладки, журнал
   nbt_ssh_open.py         відкриття SSH по ENET (UDS + seed/key)
+  vpn_link.py             робота через VPN: зв'язок з e.d.s://remote
+  nbt_dialog.py           власні вікна програми
   enet_diag.py            HSFZ: пошук ZGW, перезавантаження NBT
   mediabt_fix.py          Apple Music FIX + SSH-транспорт NbtShell
   textdb_loc.py           українська мова (BMW / BMW i)
@@ -110,11 +121,13 @@ docs/                     документація UA / EN, схеми, скри
 | Apple Music FIX | ✅ перевірено на F25 X3 2016, NBT_M15392A |
 | Українська мова | ✅ перевірено на BMW і BMW i із системами NBT |
 | xDrive mode (через MOST) | ✅ перевірено в машині: BMW X3 F25, читання і перемикання OFF (RWD) / ON (AWD) |
+| Робота через VPN з e.d.s://remote | ⚠️ перевірено між двома ПК з імітацією машини, у машині ще ні |
 | Додатки: Fault memory | ⚠️ перевірено тестами на ПК і в емуляторі NBT, у машині ще ні |
 
 ## Подяки
 
 - Fault memory: Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon (GPL-3.0). Докладно: [NOTICE.md](NOTICE.md).
+- [gediz/bmw-unified-db](https://github.com/gediz/bmw-unified-db): версії блоків і коди помилок, на яких побудовані тексти Fault memory (`faults.db`).
 - [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp): механізм плагінів iDrive (`bmw::PluginApp`).
 - [SFGtoha/NBTxDrive](https://github.com/SFGtoha/NBTxDrive) (і [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck)): спосіб діагностики через MOST-тунель 06.F0. Код nbt_xdrive написано заново.
 - [DAviS0d/BMW-NBT-Emulator](https://github.com/DAviS0d/BMW-NBT-Emulator): емулятор NBT на ПК від [davisod](https://github.com/DAviS0d) і [JEtsKi](https://github.com/JEtsKi8271). На ньому ми перевіряємо сторінки iDrive і знімаємо скриншоти. Його коду в NBT Tool немає.

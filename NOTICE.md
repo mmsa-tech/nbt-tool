@@ -57,7 +57,9 @@ PolyForm code.
 <https://github.com/biofotis/nbt-android-auto>, under GPL-3.0-only, Copyright JayJay3071 and the NBT Android Auto
 contributors. The HSFZ framing of `nbt_faults` follows the same fork's `src/idrive/dtc/nbt_dtc.c`.
 
-The fault descriptions in `faults.db` were collected from publicly available sources. One of those
+The fault descriptions in `faults.db` were collected from publicly available sources, among them
+[gediz/bmw-unified-db](https://github.com/gediz/bmw-unified-db) (its own work is under the MIT license; it lists its
+sources in [CREDITS.md](https://github.com/gediz/bmw-unified-db/blob/HEAD/CREDITS.md)). One of the
 sources names BMW AG as the owner of the texts. MMSA TECH claims no rights in them and does not license them under the
 GPL.
 

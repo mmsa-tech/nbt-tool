@@ -624,7 +624,7 @@ HELP_UK = """СТОРІНКА «SSH ДОСТУП / NBT»
 1. Під’єднай ENET, забезпеч стабільне живлення NBT, закрий сеанси E-Sys/ISTA.
 2. «Знайти автомобіль», потім «Перевірити NBT». Порожні адреси заповнюються автоматично.
 3. «Відкрити SSH» доступна лише після перевірки BTLD 00001275: одна спроба активації + перевірка банера SSH.
-4. Перед активацією VIN, версії та початковий стан зберігаються в %LOCALAPPDATA%\\NBT_SSH_GUI\\states. «Закрити SSH» повертає вимкнений debug-режим і перевіряє, що порт 22 закрито.
+4. Відкриття використовує щойно прочитані дані й нічого не читає вдруге. SSH закривається після перезавантаження NBT.
 «Знайти автомобіль» знаходить ZGW на всіх адаптерах і одразу зчитує IP NBT та стан SSH (тільки читання).
 «Стан SSH» лише стукає на порт 22 і читає банер: без пароля, без команд, без діагностики.
 
@@ -644,7 +644,7 @@ HELP_EN = """SSH ACCESS / NBT PAGE
 1. Connect ENET, keep NBT power stable, close E-Sys/ISTA sessions.
 2. FIND CAR, then Check NBT. Empty addresses are filled automatically.
 3. Open SSH is available only after BTLD 00001275 is verified: one activation attempt + SSH banner check.
-4. Before activation the VIN, versions and original state are saved in %LOCALAPPDATA%\\NBT_SSH_GUI\\states. Close SSH restores the debug-off state and verifies that port 22 is closed.
+4. Opening uses the data just read and does not read it again. SSH closes when the NBT restarts.
 FIND CAR finds the ZGW on all adapters and immediately reads the NBT IP and SSH state (read-only).
 SSH state only knocks on port 22 and reads the banner: no password, no commands, no diagnostics.
 
@@ -794,4 +794,118 @@ EN.update({
         'Not enough room on the NBT: %.1f MB would be left after the install, at least %d MB must stay free. '
         'Nothing was installed.',
     '✔ Місця досить: після встановлення лишиться %.1f МБ.': '✔ Enough room: %.1f MB stays free after the install.',
+})
+
+# Work through e.d.s://remote (1.6.2)
+EN.update({
+    'Через VPN': 'Over VPN',
+    'працює лише з e.d.s://remote': 'works only with e.d.s://remote',
+    '  ПРАЦЮЮ ЧЕРЕЗ VPN · %s  ': '  WORKING OVER VPN · %s  ',
+    'через VPN, справжня адреса NBT %s': 'over VPN, real NBT address %s',
+    '«Через VPN» увімкнено.': '"Over VPN" is on.',
+    '«Через VPN» вимкнено.': '"Over VPN" is off.',
+    'Машина підключена до іншого ПК: галочку «Через VPN» увімкнено.':
+        'The car is connected to another PC: "Over VPN" was turned on.',
+    'Машина підключена кабелем до цього ПК: галочку «Через VPN» знято.':
+        'The car is on a cable to this PC: "Over VPN" was turned off.',
+    'Ти працюєш через VPN, а файл великий. Надійніше робити це з кабелем біля машини. '
+    'Якщо продовжуєш, не вимикай VPN і не закривай програму до кінця.':
+        'You are working over a VPN and the file is large. A cable at the car is more reliable. '
+        'If you go on, keep the VPN and this program running until the end.',
+    'Впиши адресу ПК біля машини в поле «ENET ШЛЮЗ»: її показує e.d.s://remote.':
+        'Type the address of the PC at the car into "ENET GATEWAY": e.d.s://remote shows it.',
+    'Машину через VPN не знайдено. Впиши в поле «ENET ШЛЮЗ» адресу, яку показує e.d.s://remote, '
+    'і натисни «Зчитати IP NBT».':
+        'No car was found over the VPN. Type the address that e.d.s://remote shows into "ENET GATEWAY" '
+        'and press READ NBT IP.',
+    'Якщо машина підключена до іншого ПК, постав галочку «Через VPN».':
+        'If the car is connected to another PC, tick "Over VPN".',
+    'За адресою шлюзу немає e.d.s://remote, тому SSH до NBT звідси недоступний. Запусти e.d.s://remote '
+    'на ПК біля машини, натисни там «Запустити прокид портів» і повтори пошук.':
+        'There is no e.d.s://remote at the gateway address, so SSH to the NBT cannot be reached from here. '
+        'Start e.d.s://remote on the PC at the car, press "Start port forwarding" there and search again.',
+    'NBT з цього ПК недоступна. Якщо машина підключена до іншого ПК, постав галочку «Через VPN».':
+        'The NBT cannot be reached from this PC. If the car is connected to another PC, tick "Over VPN".',
+    'Діагностика працює, але порт 22 NBT не відповідає навіть біля машини. Перевір там IP '
+    'магнітоли в e.d.s://remote або зачекай, поки NBT завантажиться.':
+        'Diagnostics work, but port 22 of the NBT does not answer even at the car. Check the head unit IP '
+        'in e.d.s://remote there, or wait until the NBT has started.',
+    'BTLD 00001275 перевірено, але порт 22 NBT не відповідає. Перевір кабель ENET і повтори перевірку.':
+        'BTLD 00001275 is verified, but port 22 of the NBT does not answer. Check the ENET cable and check again.',
+    "До машини вже підключений інший ПК. Закрий там програму діагностики, зачекай 10 с і спробуй ще раз.":
+        "Another PC is already connected to the car. Close the diagnostic program there, wait 10 s and try "
+        "again.",
+    "Програма e.d.s://remote іншої версії, вони не сумісні. Онови обидві.":
+        "e.d.s://remote is of another version: the two programs do not match. Update both.",
+    "e.d.s://remote не бачить BMW F-серії. Перевір кабель і запалювання біля машини.":
+        "e.d.s://remote sees no BMW F-series car. Check the cable and the ignition at the car.",
+    "e.d.s://remote не знає IP магнітоли, тому порт 22 не передається. Зупини там прокид портів, натисни "
+    "«Знайти автомобіль» і запусти його знову.":
+        "e.d.s://remote does not know the head unit IP, so port 22 is not forwarded. Stop port forwarding "
+        "there, press \"Find vehicle\" and start it again.",
+    "e.d.s://remote веде не на ту магнітолу. Зупини там прокид портів, впиши IP магнітоли %s і запусти "
+    "знову.":
+        "e.d.s://remote leads to another head unit. Stop port forwarding there, enter the head unit IP %s "
+        "and start it again.",
+})
+# Own windows, SSH and car link warnings (1.6.2)
+EN.update({
+    "SSH закритий":
+        "SSH is closed",
+    "SSH закритий. Перевір SSH та відкрий його заново на вкладці «SSH доступ / NBT».\n\nSSH закривається після кожного перезавантаження NBT.":
+        "SSH is closed. Check SSH and open it again on the \"SSH access / NBT\" tab.\n\nSSH closes after every NBT reboot.",
+    "NBT не відповідає":
+        "The NBT does not answer",
+    "Автомобіль на зв'язку, але NBT не відповідає. Якщо вона щойно перезавантажилась, зачекай 1–2 хвилини, потім відкрий SSH заново.":
+        "The car is connected, but the NBT does not answer. If it has just rebooted, wait 1–2 minutes, then open SSH again.",
+    "Не знайдено автомобіль":
+        "Car not found",
+    "Перевір ENET-кабель та з'єднання з автомобілем. Запалювання має бути ввімкнене.":
+        "Check the ENET cable and the connection to the car. The ignition must be on.",
+    "ПК біля машини не відповідає. Перевір VPN і що там запущено e.d.s://remote, а також ENET-кабель та з'єднання з автомобілем.":
+        "The PC at the car does not answer. Check the VPN and that e.d.s://remote is running there, and also the ENET cable and the connection to the car.",
+    "Після перезавантаження SSH закриється. Щоб знову працювати з NBT, відкрий його заново на вкладці «SSH доступ / NBT».":
+        "SSH closes after the reboot. To work with the NBT again, open it again on the \"SSH access / NBT\" tab.",
+    "SSH відкрито":
+        "SSH is open",
+    "SSH відкрито до перезавантаження NBT.\n\nПісля кожного перезавантаження його потрібно відкривати заново.":
+        "SSH is open until the NBT reboots.\n\nAfter every reboot it has to be opened again.",
+    "Вкладка SSH":
+        "SSH tab",
+    "Закрити":
+        "Close",
+    "Зрозуміло":
+        "OK",
+    "Продовжити":
+        "Continue",
+    "Скасувати":
+        "Cancel",
+    "Встановити":
+        "Install",
+    "Видалити":
+        "Remove",
+    "Повернути":
+        "Restore",
+    "Вимкнути":
+        "Switch off",
+    "Перезавантажити":
+        "Reboot",
+    "Пізніше":
+        "Later",
+    "Чекаю %d с, поки NBT запише зміни на диск…":
+        "Waiting %d s for the NBT to write the changes to its disk…",
+    "Файл %s після встановлення не збігається. Встанови ще раз.":
+        "File %s does not match after the installation. Install again.",
+    "Машина в RWD або режим невідомий (DSC %s). Спершу заведи двигун і натисни «xDrive ON (AWD)», потім встановлюй.":
+        "The car is in RWD or the mode is unknown (DSC %s). Start the engine and press «xDrive ON (AWD)» first, then install.",
+    "Машина в RWD або режим невідомий (DSC %s). Спершу заведи двигун і натисни «xDrive ON (AWD)», потім видаляй.":
+        "The car is in RWD or the mode is unknown (DSC %s). Start the engine and press «xDrive ON (AWD)» first, then remove.",
+    "Apple Music FIX встановлено. Запрацює після перезавантаження NBT.":
+        "Apple Music FIX is installed. It works after an NBT reboot.",
+    "Оригінал повернено. Запрацює після перезавантаження NBT.":
+        "The original is back. It works after an NBT reboot.",
+    "Встановлено: %s. З'явиться після перезавантаження NBT: Інформація про авто → Fault memory.":
+        "Installed: %s. It appears after an NBT reboot: Vehicle information → Fault memory.",
+    "Диск NBT не змінюється: патчена копія працює з RAM до перезапуску магнітоли.\n\nСпочатку ВИМКНИ Bluetooth на iPhone, потім натисни «Встановити». Драйвер BT-аудіо буде перезапущено.":
+        "The NBT disk is not changed: the patched copy runs from RAM until the head unit restarts.\n\nFirst TURN OFF Bluetooth on the iPhone, then press \"Install\". The BT audio driver will be restarted.",
 })

@@ -18,7 +18,7 @@ units itself over the MOST bus.
 1. [SSH access / NBT](01-ssh.md) tab: SSH must be open.
 2. Apps → **Check state**: shows whether the app is installed and how much room the NBT has.
 3. Tick Fault memory → **INSTALL SELECTED ON THE NBT**. The app takes about 7.5 MB.
-4. **Restart the NBT (ENET)**, or switch the car off and lock it for 15 min.
+4. **REBOOT NBT**, or switch the car off and lock it for 15 min.
 5. In iDrive: **Vehicle information → Fault memory**.
 
 | State | Meaning |

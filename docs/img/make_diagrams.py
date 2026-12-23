@@ -157,7 +157,7 @@ def pipeline(U):
     inst = ["1  " + ("бекап заводської бази на ПК + .orig на NBT" if U else "factory backup to the PC + .orig on the NBT"),
             "2  mount -uw /fs/sda0", "3  text.db.new → cksum " + ("перевірено" if U else "verified"),
             "4  mv text.db.new text.db   (istep " + ("лишається заводським" if U else "stays factory") + ")",
-            "5  sync · mount -ur · " + ("перезавантаження NBT (ENET)" if U else "NBT reboot (ENET)")]
+            "5  mount -ur · " + ("перезавантаження NBT (ENET)" if U else "NBT reboot (ENET)")]
     for i, l in enumerate(inst):
         b += label(30, 286 + i * 22, l, MU if i else TX, "start", 13, True)
     b += label(30, 410, "Збірка відтворювана: build_textdb.py з тих самих файлів дає байт-у-байт ті самі .db (перевірено 20.12.2026)."

@@ -11,6 +11,7 @@ import threading
 import time
 from pathlib import Path
 
+import mediabt_fix
 import nbt_tool
 import textdb_loc
 import xdrive_mode
@@ -30,11 +31,11 @@ def check(name, good):
 def dialog(kind):
     def show(title, body, **kw):
         DIALOGS.append((kind, title, body))
-        return ANSWER["yes"] if kind == "askyesno" else True
+        return ANSWER["yes"] or body.startswith(("Програма", "Видалити"))     # only the reboot is refused
     return show
 
 
-for kind in ("askyesno", "askokcancel", "showinfo", "showerror"):
+for kind in ("askokcancel", "showinfo", "showerror"):
     setattr(nbt_tool.messagebox, kind, dialog(kind))
 
 
@@ -52,8 +53,13 @@ class FakeShell:
     def close(self):
         pass
 
+    def cksum(self, *paths):
+        return {p: (xdrive_mode.posix_cksum(self.files[p]), len(self.files[p])) for p in paths if p in self.files}
+
     def run(self, command, stdin=None, **kw):
         COMMANDS.append(command)
+        if command.split()[0].rstrip(";") == "sync":
+            return 126, b"", ""                  # a real NBT has no such command
         out = ""
         if command.startswith("cat > "):
             path = command.split()[2]
@@ -112,6 +118,10 @@ def main():
         check("English text: " + key, key in nbt_tool.T.__globals__["EN"])
 
     xdrive_mode.NbtShell = FakeShell
+    mediabt_fix.DISK_WAIT = 0
+    waits = []
+    real_wait = xdrive_mode.wait_for_disk
+    xdrive_mode.wait_for_disk = lambda log: (waits.append(len(COMMANDS)), real_wait(log))
     root = nbt_tool.ctk.CTk()
     root.withdraw()
     app = nbt_tool.NbtToolWindow(root)
@@ -123,24 +133,39 @@ def main():
     check("install: plugin files in place", all(xdrive_mode.PLUGIN_DIR + "/" + n in FakeShell.files
                                                 for n in xdrive_mode.PLUGIN_FILES))
     moved = [i for i, c in enumerate(COMMANDS) if " mv -f " in c]
-    synced = [i for i, c in enumerate(COMMANDS) if c == "sync"]
-    check("install: synced after the files are in place", bool(moved and synced and synced[-1] > moved[-1]))
-    check("install: reboot offered once", [d[0] for d in DIALOGS].count("askyesno") == 1)
+    check("install: waits for the disk after the files are in place", bool(moved and waits and waits[-1] > moved[-1]))
+    check("install: reboot offered once, says that SSH closes", sum(nbt_tool.REBOOT_NOTE in d[2] for d in DIALOGS) == 1)
     check("install: yes sends one 11 01 to the NBT", RESETS == [bytes((0xF4, 0x63, 0x11, 0x01))])
 
     ANSWER["yes"] = False
     app.start_xd("uninstall")
     settle(app)
-    check("uninstall: files gone, synced", not any(p.startswith(xdrive_mode.PLUGIN_DIR) for p in FakeShell.files)
-          and COMMANDS[-1] == "sync")
+    check("uninstall: files gone, disk waited for", not any(p.startswith(xdrive_mode.PLUGIN_DIR) for p in FakeShell.files)
+          and len(waits) == 2)
     check("uninstall: no sends no reset", len(RESETS) == 1)
 
     ANSWER["yes"] = True
+    app.start_xd("install")
+    settle(app)
+    del RESETS[1:]
+    awd = FakeShell.HELPER
+    FakeShell.HELPER = awd.replace("MODE AWD", "MODE unknown\nXD DBE1 00\nXD QUALIFIER 60")
+    app.start_xd("uninstall")
+    settle(app)
+    check("uninstall with DSC 00 and the engine off: refused, files stay", app.result["success"] is False
+          and "xDrive ON" in app.result["message"] and xdrive_mode.PLUGIN_DIR + "/nbt_xdrive" in FakeShell.files)
+    FakeShell.HELPER = awd
     for operation, state in (("install", "installed"), ("revert", "orig")):
         app.finish_loc(operation, {"success": True, "restart": True, "state": state, "profile": "bmw",
                                    "backup": "ok", "message": "text.db " + operation})
         settle(app)
     check("text.db install and revert: reset after a yes", len(RESETS) == 3)
+    app.finish_fix("install", {"success": True, "restart": True, "state": "patched", "message": "fix"})
+    settle(app)
+    app.finish_apps("install", {"success": True, "restart": True, "message": "apps"})
+    settle(app)
+    check("Apple Music FIX and the apps offer the reset too", len(RESETS) == 5)
+    del RESETS[3:]
     app.finish_loc("check", {"success": True, "state": "orig", "profile": "bmw", "message": "check"})
     app.finish_loc("install", {"success": False, "restart": True, "message": "failed"})
     settle(app)
@@ -150,7 +175,9 @@ def main():
     DIALOGS.clear()
     app.start_reboot(confirmed=True)
     settle(app)
-    check("reset impossible: a window says so", [d[0] for d in DIALOGS] == ["showerror"])
+    check("reset impossible: a window says so", [d[1] for d in DIALOGS] == [nbt_tool.T("Не знайдено автомобіль")])
+    check("no sync: the NBT has none", not any("sync" in c for c in COMMANDS)
+          and not any('"sync' in (here / n).read_text(encoding="utf-8") for n in ("mediabt_fix.py", "textdb_loc.py")))
     check("nothing sent to the NBT stops a process", not any("slay" in c or "shutdown" in c for c in COMMANDS))
     app.close()
     print("%d failed" % len(FAILED))

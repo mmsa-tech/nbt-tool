@@ -12,6 +12,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import apps_mode  # noqa: E402
+import mediabt_fix  # noqa: E402
+
+mediabt_fix.DISK_WAIT = 0
 
 BASH = next((p for p in (r"C:\Program Files\Git\bin\bash.exe", shutil.which("bash")) if p and Path(p).exists()), "bash")
 class FakeShell:

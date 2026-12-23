@@ -4,7 +4,7 @@
 
 **A Windows app for the BMW NBT head unit (F-series): SSH, iPhone / Apple Music, Ukrainian language, xDrive mode, iDrive apps**
 
-`1.6.0` · by **MMSA TECH** · English | [Українська](README.uk.md)
+`1.6.2` · by **MMSA TECH** · English | [Українська](README.uk.md)
 
 <img src="docs/img/en_tab0.png" alt="NBT Tool — main window" width="900">
 
@@ -45,11 +45,11 @@ Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en
 | <img src="docs/img/en_tab0.png" width="440"> | <img src="docs/img/en_tab1.png" width="440"> |
 | **Ukrainian language** | **xDrive mode** |
 | <img src="docs/img/en_tab2_loc.png" width="440"> | <img src="docs/img/en_tab3_xd.png" width="440"> |
-| **Apps** | |
-| <img src="docs/img/en_tab4_apps.png" width="440"> | |
+| **Apps** | **Pop-up windows** |
+| <img src="docs/img/en_tab4_apps.png" width="440"> | <img src="docs/img/en_popup.png" width="440"> |
 
-> The windows are from app 1.6.0. Where a window shows
-> the state after an operation, a simulation from the tests or a test folder stood in for the car.
+> The windows are from app 1.6.2. Where a window shows
+> the state after an operation, a simulation from the tests or a test folder stood in for the car. The pop-up is put together from two captures.
 
 ### Apps in iDrive
 
@@ -63,10 +63,18 @@ Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en
 
 ## Quick start
 
-1. **Build the exe** (once): Python 3.13 → double-click `app\build.bat` → `app\dist\NBT_Tool_1.6.0.exe`. See [05-build](docs/en/05-build.md).
+1. **Build the exe** (once): Python 3.13 → double-click `app\build.bat` → `app\dist\NBT_Tool_1.6.2.exe`. See [05-build](docs/en/05-build.md).
 2. **Connect the ENET cable** to the OBD port, switch the ignition on, close E-Sys / ISTA.
 3. **SSH access / NBT** tab → «FIND CAR» → «OPEN SSH».
 4. Then use any tab. Every operation writes each step to the log on the right, which you can copy or save.
+
+## Remote work over a VPN: coming soon
+
+The car can be connected to another PC, while NBT Tool runs on yours. The "Over VPN" box on the first tab is for that.
+
+It needs **e.d.s://remote**, a separate small program for the PC at the car: it passes the car's ports on over any VPN.
+**It is not published yet and will be available soon.** Until then the box is of no use; over an ENET cable everything
+works without it.
 
 ## Safety: how the app protects the car
 
@@ -83,6 +91,8 @@ Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en
 app/                      the program (what goes into the exe)
   nbt_tool.py             window: menu, tabs, log
   nbt_ssh_open.py         SSH opening over ENET (UDS + seed/key)
+  vpn_link.py             work over a VPN: the link to e.d.s://remote
+  nbt_dialog.py           the program's own pop-up windows
   enet_diag.py            HSFZ: ZGW discovery, NBT reboot
   mediabt_fix.py          Apple Music FIX + the NbtShell SSH transport
   textdb_loc.py           Ukrainian language (BMW / BMW i)
@@ -110,11 +120,13 @@ docs/                     documentation UA / EN, diagrams, screenshots
 | Apple Music FIX | ✅ validated on an F25 X3 2016, NBT_M15392A |
 | Ukrainian language | ✅ checked on BMW and BMW i with NBT systems |
 | xDrive mode (over MOST) | ✅ checked in a car: BMW X3 F25, reading and switching OFF (RWD) / ON (AWD) |
+| Work over a VPN with e.d.s://remote | ⚠️ checked between two PCs with a simulated car, not yet in a car |
 | Apps: Fault memory | ⚠️ checked by PC tests and in the NBT emulator, not yet in a car |
 
 ## Credits
 
 - Fault memory: Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon (GPL-3.0). Details: [NOTICE.md](NOTICE.md).
+- [gediz/bmw-unified-db](https://github.com/gediz/bmw-unified-db): the control unit variants and fault codes behind the Fault memory texts (`faults.db`).
 - [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp): the iDrive plugin mechanism (`bmw::PluginApp`).
 - [SFGtoha/NBTxDrive](https://github.com/SFGtoha/NBTxDrive) (and [iDriveDeck](https://github.com/inotbarnacle/iDriveDeck)): diagnostics through the MOST tunnel 06.F0. nbt_xdrive itself is new code.
 - [DAviS0d/BMW-NBT-Emulator](https://github.com/DAviS0d/BMW-NBT-Emulator): the NBT emulator for the PC by [davisod](https://github.com/DAviS0d) and [JEtsKi](https://github.com/JEtsKi8271). We check the iDrive pages and take the screenshots in it. NBT Tool contains none of its code.

@@ -22,7 +22,7 @@ import tkinter as tk
 from tkinter import font as tkfont
 from datetime import datetime
 from pathlib import Path
-from tkinter import filedialog, messagebox
+from tkinter import filedialog
 
 if __name__ == "__main__" and len(sys.argv) >= 3 and sys.argv[1] == "--nbt-worker":
     # Child process for tab-1 actions: run the engine straight away, before any GUI import
@@ -42,16 +42,18 @@ if __name__ == "__main__" and len(sys.argv) >= 3 and sys.argv[1] == "--nbt-worke
 
 import customtkinter as ctk
 
-from nbt_ssh_open import ipv4, positive_float, main as run_cli, new_state_path
+from nbt_ssh_open import ipv4, positive_float, main as run_cli
 from nbt_i18n import T, language, set_language, load_language, save_language
 import mediabt_fix
+import nbt_dialog as messagebox
 import nbt_net
 import textdb_loc
 import xdrive_mode
 import apps_mode
 import enet_diag
+import vpn_link
 
-VERSION = "1.6.0"
+VERSION = "1.6.2"
 HERE = Path(globals().get("__file__") or sys.executable).resolve().parent
 
 ACTIONS = {
@@ -80,6 +82,15 @@ APPS_ACTIONS = {
     "install": "Встановлення додатків",
     "uninstall": "Видалення додатків",
     "logs": "Журнали додатків",
+}
+VPN_ERRORS = {
+    "busy": "До машини вже підключений інший ПК. Закрий там програму діагностики, зачекай 10 с і спробуй ще раз.",
+    "protocol": "Програма e.d.s://remote іншої версії, вони не сумісні. Онови обидві.",
+    "no_bmw": "e.d.s://remote не бачить BMW F-серії. Перевір кабель і запалювання біля машини.",
+    "no_ssh": "e.d.s://remote не знає IP магнітоли, тому порт 22 не передається. Зупини там прокид портів, натисни "
+              "«Знайти автомобіль» і запусти його знову.",
+    "mismatch": "e.d.s://remote веде не на ту магнітолу. Зупини там прокид портів, впиши IP магнітоли %s і запусти "
+                "знову.",
 }
 LOC_ACTIONS = {
     "install": "Встановлення української",
@@ -138,6 +149,9 @@ UI_FACTOR = None
 # Ctrl+C / Ctrl+A on any keyboard layout: Windows keycodes are VK_C / VK_A, X11 ones differ (38 is VK_UP on Windows)
 COPY_KEYCODES = (67,) if sys.platform.startswith("win") else (54,)
 SELECT_ALL_KEYCODES = (65,) if sys.platform.startswith("win") else (38,)
+# the same keys in the input fields: Tk itself knows them only by their Latin letters
+FIELD_KEYS = {86: "<<Paste>>", 67: "<<Copy>>", 88: "<<Cut>>", 65: "<<SelectAll>>"} \
+    if sys.platform.startswith("win") else {55: "<<Paste>>", 54: "<<Copy>>", 53: "<<Cut>>", 38: "<<SelectAll>>"}
 
 
 def prepare_scaling():
@@ -202,7 +216,12 @@ def build_arguments(action, values):
         except ValueError as exc:
             raise ValueError(T("Некоректний IPv4 у полі «%s»") % names[key]) from exc
         args.extend([flag, value])
-    if action == "probe" and not values["hu_ip"].strip():
+    vpn = values.get("vpn", "off")
+    if vpn != "off":
+        args.extend(["--vpn", vpn])
+    if vpn == "on" and action != "discover" and not values["gateway"].strip():
+        raise ValueError(T("Впиши адресу ПК біля машини в поле «ENET ШЛЮЗ»: її показує e.d.s://remote."))
+    if action == "probe" and vpn != "on" and not values["hu_ip"].strip():
         raise ValueError(T("IP NBT ще невідомий. Натисни «Знайти автомобіль» — він визначиться автоматично."))
     for key, flag in (("timeout", "--timeout"), ("pending", "--pending-timeout"), ("wait", "--wait")):
         args.extend([flag, str(positive_float(values[key]))])
@@ -231,6 +250,71 @@ def ssh_port_state(host, timeout=2.5):
         return "closed"
     except OSError:
         return "unknown"
+
+
+LINK_WINDOWS = {
+    "ssh_closed": ("SSH закритий", "SSH закритий. Перевір SSH та відкрий його заново на вкладці «SSH доступ / NBT».\n\n"
+                   "SSH закривається після кожного перезавантаження NBT."),
+    "silent": ("NBT не відповідає", "Автомобіль на зв'язку, але NBT не відповідає. Якщо вона щойно перезавантажилась, "
+               "зачекай 1–2 хвилини, потім відкрий SSH заново."),
+    "no_car": ("Не знайдено автомобіль", "Перевір ENET-кабель та з'єднання з автомобілем. Запалювання має бути "
+               "ввімкнене."),
+    "no_vpn": ("Не знайдено автомобіль", "ПК біля машини не відповідає. Перевір VPN і що там запущено e.d.s://remote, "
+               "а також ENET-кабель та з'єднання з автомобілем."),
+}
+REBOOT_NOTE = "Після перезавантаження SSH закриється. Щоб знову працювати з NBT, відкрий його заново на вкладці " \
+              "«SSH доступ / NBT»."
+
+
+def link_problem(kind, gateway, vpn):
+    """-> key of LINK_WINDOWS or None. kind: what the SSH connection ran into (mediabt_fix.LinkError). Only
+    knocks on ports: nothing is sent to the car."""
+    if vpn:
+        info = vpn_link.read_info(gateway) if gateway else None
+        if info is None:
+            return "no_vpn"
+        if info.get("access") != "allowed":
+            return None
+        if info.get("hsfz") is not True:
+            return "no_car"
+        return {"closed": "ssh_closed", "unreachable": "silent"}.get(info.get("ssh"))
+    if kind == "ssh_closed":
+        return kind
+    try:
+        socket.create_connection((gateway or enet_diag.discover_zgw(lambda line: None), 6801), timeout=2.5).close()
+        return "silent"
+    except (OSError, mediabt_fix.FixError):
+        return "no_car"
+
+
+def explain_link(result, connection):
+    """In the worker thread, after an operation over SSH: the window then says what is wrong with the link."""
+    if result.get("link"):
+        try:
+            result["link"] = link_problem(result["link"], connection.get("gateway"), connection.get("vpn"))
+        except Exception:
+            result["link"] = None
+    return result
+
+
+def explain_search(action, code, result, arguments):
+    """The same for the first tab, where diagnostics comes before SSH."""
+    if action == "discover":
+        lost = not result.get("gateways")
+    else:
+        lost = result.get("ssh_port") == "unknown" or (code not in (0, 3) and "ssh_port" not in result)
+    if not lost or result.get("vpn_error"):
+        return
+    vpn = "on" in arguments or result.get("vpn") == "remote"
+    if action == "discover":
+        result["link"] = "no_vpn" if vpn else "no_car"
+        return
+    gateway = result.get("gateway") or (arguments[arguments.index("--gateway") + 1] if "--gateway" in arguments else "")
+    problem = link_problem("no_answer", gateway, vpn)
+    # diagnostics works: a refused unlock or a wrong NBT has its own text in the log
+    if problem in ("no_car", "no_vpn") or (problem == "silent" and result.get("ssh_port") == "unknown"
+                                           and result.get("vpn") != "no_remote"):
+        result["link"] = problem
 
 
 def worker(action, arguments, events):
@@ -268,9 +352,13 @@ def worker(action, arguments, events):
             else:
                 result = {"success": False, "error": T("Процес не повернув звіт; дивіться журнал"), "action": action}
             host = result.get("hu_ip") or (arguments[arguments.index("--hu-ip") + 1] if "--hu-ip" in arguments else "")
-            if host and action != "discover":
+            # the engine reports the port itself; knock here only if it stopped before that
+            # (after a failed "open" the window runs "probe" by itself)
+            if host and action in ("check", "probe") and "ssh_port" not in result \
+                    and result.get("vpn") in (None, "cable"):
                 result["ssh_port"] = ssh_port_state(host)
                 events.put(("line", "SSH port 22 on %s: %s" % (host, result["ssh_port"])))
+            explain_search(action, code, result, arguments)
             events.put(("done", (action, code, result)))
     except Exception as exc:
         events.put(("done", (action, 2, {"success": False, "error": str(exc), "action": action})))
@@ -285,7 +373,7 @@ def fix_worker(operation, connection, events):
     except Exception as exc:                     # the UI must always get its *_done event
         log("✖ %s: %s" % (type(exc).__name__, exc))
         result = {"success": False, "state": None, "message": str(exc)}
-    events.put(("fix_done", (operation, result)))
+    events.put(("fix_done", (operation, explain_link(result, connection))))
 
 
 def loc_worker(operation, connection, variant, events):
@@ -297,7 +385,7 @@ def loc_worker(operation, connection, variant, events):
     except Exception as exc:                     # the UI must always get its *_done event
         log("✖ %s: %s" % (type(exc).__name__, exc))
         result = {"success": False, "state": None, "message": str(exc)}
-    events.put(("loc_done", (operation, result)))
+    events.put(("loc_done", (operation, explain_link(result, connection))))
 
 
 def xd_worker(operation, ctx, events):
@@ -308,7 +396,7 @@ def xd_worker(operation, ctx, events):
     except Exception as exc:                     # the UI must always get its *_done event
         log("✖ %s: %s" % (type(exc).__name__, exc))
         result = {"success": False, "state": None, "message": str(exc)}
-    events.put(("xd_done", (operation, result)))
+    events.put(("xd_done", (operation, explain_link(result, ctx["ssh"]))))
 
 
 def apps_worker(operation, ctx, events):
@@ -319,7 +407,7 @@ def apps_worker(operation, ctx, events):
     except Exception as exc:
         log("✖ %s: %s" % (type(exc).__name__, exc))
         result = {"success": False, "message": str(exc)}
-    events.put(("apps_done", (operation, result)))
+    events.put(("apps_done", (operation, explain_link(result, ctx["ssh"]))))
 
 
 NBT_DIAG = 0x63          # NBT diagnostic address behind the ZGW
@@ -333,8 +421,10 @@ def reboot_worker(gateway, events):
         events.put(("line", line))
     result = {"success": False, "message": ""}
     try:
+        result["link"] = "no_car"                # until the gateway has taken the connection
         gw = gateway or enet_diag.discover_zgw(log)
         h = enet_diag.Hsfz(gw)
+        del result["link"]
         try:
             for sub in (0x01, 0x03):
                 log("ENET %s · NBT 0x%02X ← 11 %02X" % (gw, NBT_DIAG, sub))
@@ -358,7 +448,7 @@ def reboot_worker(gateway, events):
         finally:
             h.close()
     except Exception as exc:
-        result = {"success": False, "message": str(exc)}
+        result = {"success": False, "message": str(exc), "link": result.get("link")}
     events.put(("reboot_done", (result,)))
 
 
@@ -380,17 +470,39 @@ class LText(tk.StringVar):
 
 
 class Button(ctk.CTkButton):
-    """CTkButton that also swaps its fill colour when disabled (CTk keeps it by default)."""
+    """CTkButton that also swaps its fill colour when disabled (CTk keeps it by default) and keeps its size.
+
+    A CTkButton whose text needs more room than its width / height asks Tk for the small size on every colour
+    change and grows back a moment later, so the page around it jumps. Here the size always fits the text."""
 
     def __init__(self, master, off_color=None, **kw):
         super().__init__(master, **kw)
         self._on_color = kw.get("fg_color", TILE)
         self._off_color = off_color or self._on_color
+        self._least = (self._desired_width, self._desired_height)
+        self._fit()
+
+    def _fit(self):
+        if self._text_label is None:
+            return
+        scale = self._get_widget_scaling()
+        edge = max(self._border_width + 1, self._border_spacing)
+        width = max(self._least[0], self._text_label.winfo_reqwidth() / scale + 2 * max(self._corner_radius, edge))
+        height = max(self._least[1], self._text_label.winfo_reqheight() / scale + 2 * edge)
+        self.grid_propagate(False)
+        if (width, height) != (self._desired_width, self._desired_height):
+            super().configure(width=width, height=height)
 
     def configure(self, require_redraw=False, **kw):
-        if "state" in kw and self._off_color != self._on_color:
-            kw["fg_color"] = self._off_color if kw["state"] == "disabled" else self._on_color
-        return super().configure(require_redraw, **kw)
+        if "state" in kw:
+            if kw["state"] == self._state and len(kw) == 1:
+                return None
+            if self._off_color != self._on_color:
+                kw["fg_color"] = self._off_color if kw["state"] == "disabled" else self._on_color
+        result = super().configure(require_redraw, **kw)
+        if "text" in kw:
+            self._fit()
+        return result
 
     config = configure
 
@@ -507,9 +619,13 @@ class NbtToolWindow:
         self.busy = False
         self.updating = False
         self.auto_hu_ip = False
+        self.opening = False                     # "open SSH" was pressed and has not succeeded yet
         self.validated_context = None
-        self.pending_state_path = None
-        self.state_path = None
+        self.vpn = tk.BooleanVar(value=False)    # work through e.d.s://remote; then "IP NBT" holds its address
+        self.vpn_refused = ""                    # gateway for which the user has unticked it by hand
+        self.real_hu_ip = ""                     # what the NBT itself reports
+        self.vpn_banner = LText(root, "")
+        self.vpn_note = LText(root, "")
         self.result = None
         self.lines = []
         self.thread = None
@@ -562,6 +678,8 @@ class NbtToolWindow:
         for var in (self.values["hu_ip"], self.fix["port"], self.fix["user"]):
             var.trace_add("write", lambda *u: self._sync_ssh_target())
         self._sync_ssh_target()
+        # Tk picks its own, more exact binding for Ctrl + a Latin letter, so nothing is done twice
+        root.bind_class("Entry", "<Control-Key>", self._field_key)
         self._set_icon()
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.after_id = root.after(80, self.pump)
@@ -740,6 +858,8 @@ class NbtToolWindow:
             unselected_color=PANEL, unselected_hover_color=TILE, text_color=INK, text_color_disabled=DISABLED,
             corner_radius=5, height=38, width=132)
         self.language_box.pack(side="right")
+        self.vpn_badge = ctk.CTkLabel(header, textvariable=self.vpn_banner, font=self.F["bodyb"], height=38,
+                                      fg_color=ACCENT, text_color=ACCENT_INK, corner_radius=5)
         ctk.CTkFrame(outer, fg_color=LINE, height=1, corner_radius=0).pack(fill="x")
 
         body = ctk.CTkFrame(outer, fg_color=BG, corner_radius=0)
@@ -825,6 +945,15 @@ class NbtToolWindow:
         holder.grid(row=0, column=1, sticky="ew")
         self.action_buttons.append(self.scan_button)
         self.inputs.append(self.gateway_box)
+        vpn_row = self._row(inner, pady=(8, 0))
+        vpn_box = ctk.CTkCheckBox(vpn_row, variable=self.vpn, command=self._vpn_clicked, font=self.F["body"],
+                                  text_color=INK, text_color_disabled=DISABLED, fg_color=ACCENT,
+                                  hover_color=TILE_HOVER, border_color=OUTLINE, checkmark_color=ACCENT_INK,
+                                  checkbox_width=18, checkbox_height=18, corner_radius=3, border_width=BORDER)
+        self.tr(vpn_box, "Через VPN").pack(side="left")
+        self.tr(ctk.CTkLabel(vpn_row, font=self.F["small"], text_color=MUT, anchor="w"),
+                "працює лише з e.d.s://remote").pack(side="left", padx=(10, 0))
+        self.inputs.append(vpn_box)
 
         det, inner = self._card(page, "ЗНАЙДЕНИЙ NBT")
         det.pack(fill="x", pady=(0, 10))
@@ -845,13 +974,16 @@ class NbtToolWindow:
         passw, self.password_entry = self._field(fields, "Пароль", self.fix["password"], show="•", width=8)
         passw.grid(row=0, column=3, sticky="ew", padx=(10, 0))
         self.inputs += [self.hu_entry, port, user, self.password_entry]
-        show = ctk.CTkCheckBox(inner, variable=self.show_password, command=self._toggle_password,
+        under = self._row(inner, pady=(0, 8))
+        ctk.CTkLabel(under, textvariable=self.vpn_note, font=self.F["small"], text_color=WARN_MARK, height=20,
+                     anchor="w").pack(side="left")
+        show = ctk.CTkCheckBox(under, variable=self.show_password, command=self._toggle_password,
                                font=self.F["small"], text_color=MUT, text_color_disabled=DISABLED,
                                fg_color=ACCENT, hover_color=TILE_HOVER, border_color=OUTLINE,
                                checkmark_color=ACCENT_INK, checkbox_width=16, checkbox_height=16,
                                corner_radius=3, border_width=BORDER)
         self.tr(show, "показати пароль")
-        show.pack(anchor="e", pady=(0, 8))
+        show.pack(side="right")
         self.inputs.append(show)
         pair = self._row(inner, pady=(0, 8))
         pair.columnconfigure((0, 1), weight=1, uniform="c")
@@ -901,6 +1033,9 @@ class NbtToolWindow:
         holder, b = self._button(inner, "danger", "Повернути сток драйвер", lambda: self.start_fix("revert"))
         holder.pack(fill="x")
         self.fix_buttons.append(b)
+        holder, b = self._button(inner, "danger", "ПЕРЕЗАВАНТАЖИТИ NBT", self.start_reboot)
+        holder.pack(fill="x", pady=(8, 0))
+        self.fix_buttons.append(b)
         self._label(inner, "hint", self.fix_message).pack(anchor="w", fill="x", pady=(10, 0))
         self._ssh_note(page)
 
@@ -932,17 +1067,18 @@ class NbtToolWindow:
 
         ops, inner = self._card(page, "ОПЕРАЦІЇ")
         ops.pack(fill="x")
-        for key, command in (("Перевірити стан", lambda: self.start_loc("check")),
-                             ("Перезавантажити NBT (ENET)", self.start_reboot)):
-            holder, b = self._button(inner, "list", key, command)
-            holder.pack(fill="x", pady=(0, 6))
-            self.loc_buttons.append(b)
+        holder, b = self._button(inner, "list", "Перевірити стан", lambda: self.start_loc("check"))
+        holder.pack(fill="x", pady=(0, 6))
+        self.loc_buttons.append(b)
         holder, self.loc_install_button = self._button(inner, "primary", "ЗАЛИТИ УКРАЇНСЬКУ",
                                                        lambda: self.start_loc("install"))
         holder.pack(fill="x", pady=(0, 8))
         self.loc_buttons.append(self.loc_install_button)
         holder, b = self._button(inner, "danger", "Повернути сток", lambda: self.start_loc("revert"))
         holder.pack(fill="x")
+        self.loc_buttons.append(b)
+        holder, b = self._button(inner, "danger", "ПЕРЕЗАВАНТАЖИТИ NBT", self.start_reboot)
+        holder.pack(fill="x", pady=(8, 0))
         self.loc_buttons.append(b)
         self._label(inner, "hint", self.loc_message).pack(anchor="w", fill="x", pady=(10, 0))
         self._ssh_note(page)
@@ -988,9 +1124,11 @@ class NbtToolWindow:
         self._hint(inner, "NBT перед записом сама перевіряє: машина в списку перевірених, 0 км/год, P, двигун "
                           "працює. Після запису режим читається назад.").pack(anchor="w", fill="x", pady=(8, 0))
 
-        plg, inner = self._card(page, "ПЛАГІН НА NBT")
+        plg, inner = self._card(page)
         plg.pack(fill="x")
-        self._label(inner, "val", self.xd_plugin).pack(anchor="w", pady=(0, 8))
+        row = self._row(inner, pady=(0, 8))
+        self.tr(ctk.CTkLabel(row, font=self.F["head"], text_color=MUT, anchor="w"), "ПЛАГІН НА NBT").pack(side="left")
+        self._label(row, "val", self.xd_plugin, wrap=False).pack(side="right")
         holder, self.xd_install_button = self._button(inner, "primary", "ВСТАНОВИТИ XDRIVE MODE НА NBT",
                                                          lambda: self.start_xd("install"))
         holder.pack(fill="x")
@@ -1002,6 +1140,9 @@ class NbtToolWindow:
             holder, b = self._button(row, kind, key, lambda o=op: self.start_xd(o))
             holder.grid(row=0, column=i, sticky="ew", padx=(0, 5) if i == 0 else (5, 0))
             self.xd_buttons.append(b)
+        holder, b = self._button(inner, "danger", "ПЕРЕЗАВАНТАЖИТИ NBT", self.start_reboot)
+        holder.pack(fill="x", pady=(8, 0))
+        self.xd_buttons.append(b)
         self._label(inner, "hint", self.xd_message).pack(anchor="w", fill="x", pady=(8, 0))
 
     # ---- tab 5: iDrive apps ----------------------------------------------------------------------
@@ -1043,13 +1184,12 @@ class NbtToolWindow:
         holder, b = self._button(inner, "primary", "ВСТАНОВИТИ ВИБРАНІ НА NBT", lambda: self.start_apps("install"))
         holder.pack(fill="x", pady=(8, 0))
         self.apps_buttons.append(b)
-        pair = self._row(inner, pady=(8, 0))
-        pair.columnconfigure((0, 1), weight=1, uniform="c")
-        for i, (kind, key, cmd) in enumerate((("secondary", "Перезавантажити NBT (ENET)", self.start_reboot),
-                                              ("danger", "Видалити вибрані", lambda: self.start_apps("uninstall")))):
-            holder, b = self._button(pair, kind, key, cmd)
-            holder.grid(row=0, column=i, sticky="ew", padx=(0, 5) if i == 0 else (5, 0))
-            self.apps_buttons.append(b)
+        holder, b = self._button(inner, "danger", "Видалити вибрані", lambda: self.start_apps("uninstall"))
+        holder.pack(fill="x", pady=(8, 0))
+        self.apps_buttons.append(b)
+        holder, b = self._button(inner, "danger", "ПЕРЕЗАВАНТАЖИТИ NBT", self.start_reboot)
+        holder.pack(fill="x", pady=(8, 0))
+        self.apps_buttons.append(b)
         self._label(inner, "hint", self.apps_message).pack(anchor="w", fill="x", pady=(8, 0))
         # Fault memory: Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
         # (GPL-3.0 section 7(b)). The line must stay in README and NOTICE.md, and in any legal notice shown here.
@@ -1064,6 +1204,7 @@ class NbtToolWindow:
             return
         ssh = {key: var.get().strip() for key, var in self.fix.items()}
         ssh["password"] = self.fix["password"].get()
+        ssh.update(self._way())
         try:
             ipv4(ssh["host"])
         except ValueError:
@@ -1081,10 +1222,11 @@ class NbtToolWindow:
         if operation == "install" and not messagebox.askokcancel(T("Встановити додатки"), T(
                 "Встановити на NBT: %s?\n\nПрограма перевірить, що прошивка NBT має всі потрібні функції iDrive, "
                 "завантажить файли з перевіркою контрольних сум і ввімкне сторінки. Потім NBT треба перезавантажити. "
-                "Додатки ще не перевірені в машині.") % names, parent=self.root):
+                "Додатки ще не перевірені в машині.") % names + self._vpn_warning(), parent=self.root,
+                yes=T("Встановити")):
             return
         if operation == "uninstall" and not messagebox.askokcancel(T("Видалити додатки"), T(
-                "Видалити з NBT: %s?") % names, parent=self.root):
+                "Видалити з NBT: %s?") % names, parent=self.root, yes=T("Видалити"), danger=True):
             return
         if operation == "logs":
             ctx["plugins"] = plugins
@@ -1119,6 +1261,7 @@ class NbtToolWindow:
                 except OSError as exc:
                     messagebox.showerror(T("Помилка збереження"), str(exc), parent=self.root)
         self.status_bar.put("Готово")
+        self._after_operation(result)
 
     # ---- generic helpers -------------------------------------------------------------------------
     def _toggle_password(self):
@@ -1153,11 +1296,60 @@ class NbtToolWindow:
         self.status_dots["ssh"].configure(fg=D_OK if ssh == "відкрито" else D_RED if ssh == "закрито" else
                                           D_AMBER if ssh in ("Перевірка…", "Немає відповіді") else D_GREY)
 
+    # -- work through a VPN
+    def _vpn_mode(self):
+        if self.vpn.get():
+            return "on"
+        gateway = self.values["gateway"].get().strip()
+        return "off" if gateway and gateway == self.vpn_refused else "auto"
+
+    def _show_vpn(self):
+        gateway = self.values["gateway"].get().strip()
+        shown = bool(self.vpn_badge.winfo_manager())
+        if self.vpn.get():
+            self.vpn_banner.put("  ПРАЦЮЮ ЧЕРЕЗ VPN · %s  ", gateway or "?")
+            if not shown:
+                self.vpn_badge.pack(side="right", padx=(0, 16))
+        elif shown:
+            self.vpn_badge.pack_forget()
+        if self.vpn.get() and self.real_hu_ip and self.values["hu_ip"].get().strip() == gateway:
+            self.vpn_note.put("через VPN, справжня адреса NBT %s", self.real_hu_ip)
+        else:
+            self.vpn_note.put("")
+        if not self.busy:                        # through a VPN the program fills this field itself
+            self.hu_entry.configure(state="disabled" if self.vpn.get() else "normal")
+
+    def _vpn_clicked(self):
+        """Ticked or unticked by hand: the address of the other way is of no use, so test the new one."""
+        on = self.vpn.get()
+        gateway = self.values["gateway"].get().strip()
+        known = bool(gateway)
+        self.vpn_refused = "" if on else gateway
+        self.updating = True
+        try:
+            if on and not known:
+                self.values["gateway"].set(vpn_link.load_address())
+            self.values["hu_ip"].set("" if on else self.real_hu_ip)
+        finally:
+            self.updating = False
+        self.auto_hu_ip = True
+        self._forget_check()
+        self._append_log(T("«Через VPN» увімкнено.") if on else T("«Через VPN» вимкнено."))
+        if known:
+            self.start("check")
+
+    def _way(self):
+        return {"gateway": self.values["gateway"].get().strip(), "vpn": self.vpn.get()}
+
+    def _vpn_warning(self):
+        return "\n\n" + T("Ти працюєш через VPN, а файл великий. Надійніше робити це з кабелем біля машини. "
+                          "Якщо продовжуєш, не вимикай VPN і не закривай програму до кінця.") if self.vpn.get() else ""
+
     def _parameters_changed(self, key):
         if self.updating or self.busy:
             return
-        self.op_seq += 1
-        self._cancel_later()
+        if key == "gateway":
+            self.vpn_refused = self.real_hu_ip = ""
         if key == "hu_ip":
             self.auto_hu_ip = False
         elif key == "gateway" and self.auto_hu_ip:
@@ -1167,9 +1359,15 @@ class NbtToolWindow:
                 self.auto_hu_ip = False
             finally:
                 self.updating = False
+        self._forget_check()
+
+    def _forget_check(self):
+        self.op_seq += 1
+        self._cancel_later()
         self.result = None
         self.validated_context = None
         self._update_open_button()
+        self._show_vpn()
         self.nbt_status.put("Потрібна перевірка")
         self.ssh_status.put("Не перевірено")
         self.phase.put("Параметри змінено")
@@ -1191,6 +1389,7 @@ class NbtToolWindow:
             self.progress.configure(mode="determinate", progress_color=TILE)
             self.progress.set(0)
         self._update_open_button()
+        self._show_vpn()
         self._set_status_dots()
 
     def change_language(self, event=None):
@@ -1211,7 +1410,7 @@ class NbtToolWindow:
         for var in (self.nbt_status, self.ssh_status, self.phase, self.fix_state, self.fix_backup,
                     self.fix_media, self.fix_message, self.loc_state, self.loc_backup, self.loc_message,
                     self.xd_state, self.xd_plugin, self.xd_message, self.status_bar,
-                    self.xd_reason, self.ssh_target, self.apps_message,
+                    self.xd_reason, self.ssh_target, self.apps_message, self.vpn_banner, self.vpn_note,
                     *self.apps_state_vars.values()):
             var.render()
 
@@ -1267,6 +1466,15 @@ class NbtToolWindow:
         self.root.clipboard_clear()
         self.root.clipboard_append("\n".join(self.lines))
         self.status_bar.put("Журнал скопійовано")
+
+    @staticmethod
+    def _field_key(event):
+        """Ctrl+V / C / X / A in every input field, whatever the keyboard layout."""
+        action = FIELD_KEYS.get(event.keycode)
+        if action:
+            event.widget.event_generate(action)
+            return "break"
+        return None
 
     def _readonly(self, widget, whole_log=False):
         def key(event):
@@ -1350,19 +1558,30 @@ class NbtToolWindow:
                                  T("Натисни «Зчитати IP NBT». Відкриття SSH потребує підтвердженого BTLD 00001275."),
                                  parent=self.root)
             return
-        if action == "probe" and not self.values["hu_ip"].get().strip():
+        vpn = self.vpn.get()
+        if action == "probe" and not vpn and not self.values["hu_ip"].get().strip():
             messagebox.showinfo(T("Стан SSH"),
                                 T("IP NBT ще невідомий. Натисни «Знайти автомобіль» або введи IP вручну."),
                                 parent=self.root)
             return
         values = {key: var.get() for key, var in self.values.items()}
-        if action in ("check", "open") and self.auto_hu_ip:
+        # "check" has just confirmed this NBT, its IP and the closed port: open without reading it all again
+        checked = action == "open" and self.ssh_status.key == "закрито" and all(self.validated_context) \
+            and (not vpn or bool(self.real_hu_ip))
+        if action == "discover":
+            self.vpn_refused = ""
+        if action in ("check", "open") and self.auto_hu_ip and not checked:
             values["hu_ip"] = ""
+        if vpn:                                    # the field holds the VPN address, the engine wants the NBT's own
+            values["hu_ip"] = self.real_hu_ip if checked or action == "probe" else ""
+            if action == "discover" and not values["gateway"].strip():
+                values["gateway"] = vpn_link.load_address()
+        values["vpn"] = "on" if vpn else "off" if checked or action in ("discover", "probe") \
+            else self._vpn_mode()                  # checked without the box: port 22 has just answered this PC
         try:
             arguments = build_arguments(action, values)
-            if action == "open":
-                self.pending_state_path = new_state_path()
-                arguments.extend(["--state-file", str(self.pending_state_path)])
+            if checked:
+                arguments.append("--checked")
         except ValueError as exc:
             messagebox.showerror(T("Перевірте параметри"), str(exc), parent=self.root)
             return
@@ -1372,6 +1591,8 @@ class NbtToolWindow:
                                  parent=self.root)
             return
         self.result = None
+        if action != "probe":                      # a probe may only finish what "open" began
+            self.opening = action == "open"
         self.kept_context = self.validated_context if action in ("open", "probe") else None
         self.validated_context = None
         self.save_result_button.configure(state="disabled")
@@ -1399,15 +1620,26 @@ class NbtToolWindow:
                     self.values["gateway"].set(gateways[0])
             if result.get("gateway"):
                 self.values["gateway"].set(result["gateway"])
+            way = result.get("vpn")
+            if way == "remote" and not self.vpn.get():
+                self.vpn.set(True)
+                self._append_log("⚠ " + T("Машина підключена до іншого ПК: галочку «Через VPN» увімкнено."))
+            elif way == "cable" and self.vpn.get():
+                self.vpn.set(False)
+                self._append_log("⚠ " + T("Машина підключена кабелем до цього ПК: галочку «Через VPN» знято."))
             if result.get("hu_ip"):
-                self.auto_hu_ip = self.auto_hu_ip or not self.values["hu_ip"].get().strip()
-                self.values["hu_ip"].set(result["hu_ip"])
-                if not self.fix_host_edited:
-                    self.fix["host"].set(result["hu_ip"])
+                self.real_hu_ip = result["hu_ip"]
+                self.auto_hu_ip = self.auto_hu_ip or way == "remote" or not self.values["hu_ip"].get().strip()
+                # a relay that leads to another head unit must not be used by the other tabs
+                host = "" if result.get("vpn_error") else result.get("ssh_host") or result["hu_ip"]
+                self.values["hu_ip"].set(host)
+                if host and not self.fix_host_edited:
+                    self.fix["host"].set(host)
+            if way == "remote" and result.get("ssh_host"):
+                vpn_link.save_address(result["ssh_host"])
         finally:
             self.updating = False
-        for item in result.get("identity", []):
-            self._append_log("  · " + item)
+        self._show_vpn()
         supported = supported_nbt_result(result)
         if action in ("discover", "check"):
             self.nbt_status.put("BTLD 00001275" if supported else "Не перевірено")
@@ -1415,13 +1647,6 @@ class NbtToolWindow:
                 and supported else None
         else:
             self.validated_context = getattr(self, "kept_context", None)
-        if result.get("state_file"):
-            candidate = Path(result["state_file"])
-            if candidate.is_file():
-                self.state_path = candidate
-        elif self.pending_state_path and self.pending_state_path.is_file():
-            self.state_path = self.pending_state_path
-        self.pending_state_path = None
         self._update_open_button()
         verified = code == 0 and result.get("success") is True and result.get("ssh_banner_verified") is True
         port = result.get("ssh_port")
@@ -1435,8 +1660,13 @@ class NbtToolWindow:
             self.ssh_status.put("Немає відповіді")
         if action == "discover":
             self.phase.put("Пошук завершено" if gateways else "Шлюз не знайдено")
-            chosen = gateways[0] if len(gateways) == 1 else next(
-                (g for g in gateways if g.startswith("169.254.")), None)
+            if len(gateways) > 1 and self.vpn.get():
+                remote = [g for g in gateways if not vpn_link.on_cable(g)]
+                chosen = remote[0] if len(remote) == 1 else next(
+                    (g for g in remote if g == vpn_link.load_address()), None)
+            else:
+                chosen = gateways[0] if len(gateways) == 1 else next(
+                    (g for g in gateways if g.startswith("169.254.")), None)
             if chosen:
                 self.updating = True
                 try:
@@ -1452,26 +1682,55 @@ class NbtToolWindow:
                                     T("Знайдено кілька шлюзів ENET. Виберіть IP ZGW зі списку «ENET ШЛЮЗ» або введіть вручну."),
                                     parent=self.root)
             else:
-                text = T("Шлюз ENET не знайдено. Перевір підключення або вкажи IPv4 шлюзу.")
+                text = T("Машину через VPN не знайдено. Впиши в поле «ENET ШЛЮЗ» адресу, яку показує e.d.s://remote, "
+                         "і натисни «Зчитати IP NBT».") if self.vpn.get() else \
+                    T("Шлюз ENET не знайдено. Перевір підключення або вкажи IPv4 шлюзу.") + " " + \
+                    T("Якщо машина підключена до іншого ПК, постав галочку «Через VPN».")
         elif verified:
             self.phase.put("Готово")
             text = (T("SSH уже був доступний; команди активації не надсилалися.") if result.get("already_open")
                     else T("Порт 22 повернув коректний банер SSH."))
+        elif result.get("vpn_error"):
+            self.phase.put("Зупинено")
+            text = T(VPN_ERRORS[result["vpn_error"]])
+            if "%s" in text:
+                text = text % (result.get("hu_ip") or "?")
+        elif result.get("vpn") == "no_remote" and (code == 3 or self.vpn.get()):
+            self.phase.put("Перевірку завершено")
+            text = T("За адресою шлюзу немає e.d.s://remote, тому SSH до NBT звідси недоступний. Запусти e.d.s://remote "
+                     "на ПК біля машини, натисни там «Запустити прокид портів» і повтори пошук.")
         elif code == 3 and action == "check":
             self.phase.put("Перевірку завершено")
-            text = (T("BTLD 00001275 перевірено. Можна натиснути «Відкрити SSH».") if supported else
-                    T("Підтримуваний BTLD не підтверджено. Активацію SSH заблоковано."))
+            if not supported:
+                text = T("Підтримуваний BTLD не підтверджено. Активацію SSH заблоковано.")
+            elif port == "closed":
+                text = T("BTLD 00001275 перевірено. Можна натиснути «Відкрити SSH».")
+            elif self._vpn_mode() == "off":
+                text = T("NBT з цього ПК недоступна. Якщо машина підключена до іншого ПК, постав галочку «Через VPN».")
+            elif self.vpn.get():
+                text = T("Діагностика працює, але порт 22 NBT не відповідає навіть біля машини. Перевір там IP "
+                         "магнітоли в e.d.s://remote або зачекай, поки NBT завантажиться.")
+            else:
+                text = T("BTLD 00001275 перевірено, але порт 22 NBT не відповідає. Перевір кабель ENET і повтори "
+                         "перевірку.")
         elif action == "probe":
             self.phase.put("Готово")
             text = T("SSH закрито.") if port == "closed" else T("Стан SSH: %s") % (port or "?")
         else:
             self.phase.put("Зупинено")
             text = result.get("error") or T("SSH не підтверджено; дивіться журнал")
-        if action == "open" and not (verified or port == "open") and self.values["hu_ip"].get().strip():
+        if action == "open" and not (verified or port == "open") and self.values["hu_ip"].get().strip() \
+                and not result.get("vpn_error"):
             self._later(3000, "probe")                 # sshd may need a few seconds
         self._append_log(T("Результат: ") + text)
         self.status_bar.put("Готово")
         self._set_status_dots()
+        if self.opening and (verified or port == "open"):
+            self.opening = False
+            messagebox.showinfo(T("SSH відкрито"), T("SSH відкрито до перезавантаження NBT.\n\nПісля кожного "
+                                                     "перезавантаження його потрібно відкривати заново."),
+                                parent=self.root)
+        self._show_link(result.get("link"))
 
     def _later(self, delay, action):
         """Run a follow-up tab-1 action later, unless anything changed meanwhile (new action, edited
@@ -1510,6 +1769,7 @@ class NbtToolWindow:
             return
         connection = {key: var.get().strip() for key, var in self.fix.items()}
         connection["password"] = self.fix["password"].get()
+        connection.update(self._way())
         try:
             ipv4(connection["host"])
         except ValueError:
@@ -1526,11 +1786,12 @@ class NbtToolWindow:
                         "живлення.\n\nПродовжити?"),
             "ram_test": ("Встановлення Apple Music FIX у RAM",
                          "Диск NBT не змінюється: патчена копія працює з RAM до перезапуску магнітоли.\n\n"
-                         "Спочатку ВИМКНИ Bluetooth на iPhone, потім натисни OK. Драйвер BT-аудіо буде перезапущено."),
+                         "Спочатку ВИМКНИ Bluetooth на iPhone, потім натисни «Встановити». Драйвер BT-аудіо буде перезапущено."),
             "revert": ("Відкат", "Повернути оригінальну бібліотеку на NBT?"),
         }
-        if operation in prompts and not messagebox.askokcancel(T(prompts[operation][0]), T(prompts[operation][1]),
-                                                              parent=self.root):
+        if operation in prompts and not messagebox.askokcancel(
+                T(prompts[operation][0]), T(prompts[operation][1]), parent=self.root,
+                yes=T("Повернути" if operation == "revert" else "Встановити"), danger=operation == "revert"):
             return
         self.result = None
         self.save_result_button.configure(state="disabled")
@@ -1567,6 +1828,7 @@ class NbtToolWindow:
             self.fix_dot.configure(fg=self.previous_fix_dot)
             self._append_log(("✔ " if result.get("success") else "✖ ") + result.get("message", ""))
             self.status_bar.put("Готово")
+            self._after_operation(result)
             return
         if result.get("success"):
             self.fix_state.put({"patched": "Apple Music FIX встановлено", "original": "Оригінал (без Apple Music FIX)",
@@ -1586,10 +1848,7 @@ class NbtToolWindow:
                                  "bad": "Бекап на NBT: пошкоджений ✖"}[backup])
         self.fix_message.put("%s", result.get("message", ""))
         self.status_bar.put("Готово")
-        if result.get("success") and result.get("restart"):
-            messagebox.showinfo(T("Перезапусти магнітолу"),
-                                result.get("message", "") + "\n\n" +
-                                T("Ніколи не використовуй на NBT команду shutdown."), parent=self.root)
+        self._after_operation(result)
 
     # ---- tab 3 actions ---------------------------------------------------------------------------
     def start_loc(self, operation):
@@ -1597,6 +1856,7 @@ class NbtToolWindow:
             return
         connection = {key: var.get().strip() for key, var in self.fix.items()}
         connection["password"] = self.fix["password"].get()
+        connection.update(self._way())
         try:
             ipv4(connection["host"])
         except ValueError:
@@ -1617,8 +1877,10 @@ class NbtToolWindow:
         }
         if operation in prompts:
             title, body = prompts[operation]
-            body = (T(body) % which) if "%s" in body else T(body)
-            if not messagebox.askokcancel(T(title), body, parent=self.root):
+            body = ((T(body) % which) if "%s" in body else T(body)) + self._vpn_warning()
+            if not messagebox.askokcancel(T(title), body, parent=self.root,
+                                          yes=T("Повернути" if operation == "revert" else "Встановити"),
+                                          danger=operation == "revert"):
                 return
         self.result = None
         self.save_result_button.configure(state="disabled")
@@ -1660,7 +1922,7 @@ class NbtToolWindow:
                                  "missing": "Бекап на NBT: немає"}[backup])
         self.loc_message.put("%s", result.get("message", ""))
         self.status_bar.put("Готово")
-        self._offer_reboot(result)
+        self._after_operation(result)
 
     # ---- tab 4: xDrive mode ------------------------------------------------------------------------
     def start_xd(self, operation):
@@ -1668,6 +1930,7 @@ class NbtToolWindow:
             return
         ssh = {key: var.get().strip() for key, var in self.fix.items()}
         ssh["password"] = self.fix["password"].get()
+        ssh.update(self._way())
         try:
             ipv4(ssh["host"])
         except ValueError:
@@ -1687,7 +1950,9 @@ class NbtToolWindow:
         }
         if operation in prompts:
             title, body = prompts[operation]
-            if not messagebox.askokcancel(T(title), T(body), parent=self.root):
+            if not messagebox.askokcancel(T(title), T(body), parent=self.root,
+                                          yes=T({"rwd": "Вимкнути", "install": "Встановити"}.get(operation, "Видалити")),
+                                          danger=operation != "install"):
                 return
         self.result = None
         self.save_result_button.configure(state="disabled")
@@ -1732,7 +1997,7 @@ class NbtToolWindow:
                 self.xd_state.put("Машину не визначено")
                 self.xd_dot.configure(fg=D_RED)
         self.status_bar.put("Готово")
-        self._offer_reboot(result)
+        self._after_operation(result)
 
     # ---- files -----------------------------------------------------------------------------------
     def save_log(self):
@@ -1758,13 +2023,32 @@ class NbtToolWindow:
         except OSError as exc:
             messagebox.showerror(T("Помилка збереження"), str(exc), parent=self.root)
 
+    def _after_operation(self, result):
+        self._show_link(result.get("link"))
+        self._offer_reboot(result)
+
+    def _show_link(self, problem):
+        """SSH is closed or the car is not there: a window says so and leads to the first tab."""
+        if problem not in LINK_WINDOWS:
+            return
+        if self.ssh_status.key == "відкрито":    # no longer true: the first tab must read everything again
+            self.ssh_status.put("Потрібна перевірка")
+            self._set_status_dots()
+        title, text = LINK_WINDOWS[problem]
+        if self.tabs.select() == 0:
+            messagebox.showerror(T(title), T(text), parent=self.root)
+        elif messagebox.askokcancel(T(title), T(text), parent=self.root, yes=T("Вкладка SSH"), no=T("Закрити"),
+                                    error=True):
+            self.tabs.select(0)
+
     def _offer_reboot(self, result):
         """After a change that iDrive picks up at its next start. HmiMain3D is never stopped on its own."""
         if not (result.get("success") and result.get("restart")):
             return
-        if messagebox.askyesno(T("Перезавантажити NBT"), result.get("message", "") + "\n\n" + T(
+        if messagebox.askokcancel(T("Перезавантажити NBT"), result.get("message", "") + "\n\n" + T(
                 "Перезавантажити NBT зараз через ENET? Займає ~1–2 хв, музика й навігація на цей час вимкнуться."
-                "\n\nЯкщо ні — зміни з'являться, коли машина засне й прокинеться."), parent=self.root):
+                "\n\nЯкщо ні — зміни з'являться, коли машина засне й прокинеться.") + "\n\n" + T(REBOOT_NOTE),
+                parent=self.root, yes=T("Перезавантажити"), no=T("Пізніше"), danger=True):
             self.start_reboot(confirmed=True)
 
     def start_reboot(self, confirmed=False):
@@ -1781,7 +2065,8 @@ class NbtToolWindow:
         if not confirmed and not messagebox.askokcancel(T("Перезавантажити NBT"), T(
                 "NBT отримає по діагностиці (ENET) команду ECU Reset 11 01 (hard reset) і повністю "
                 "перезавантажиться, як після відключення живлення. Займає ~1–2 хв, музика й навігація на цей "
-                "час вимкнуться.\n\nПродовжити?"), parent=self.root):
+                "час вимкнуться.\n\nПродовжити?") + "\n\n" + T(REBOOT_NOTE), parent=self.root,
+                yes=T("Перезавантажити"), danger=True):
             return
         self._append_log("")
         self._append_log("—— %s ——" % T("Перезавантаження NBT"))
@@ -1800,12 +2085,16 @@ class NbtToolWindow:
             self._update_open_button()
             self._set_status_dots()
         self.status_bar.put("Готово")
-        if not result.get("success"):                # the button is on several tabs: say it where the user is
+        if result.get("link"):
+            self._show_link("no_vpn" if self.vpn.get() else result["link"])
+        elif not result.get("success"):              # the button is on several tabs: say it where the user is
             messagebox.showerror(T("NBT не перезавантажено"), result.get("message", "") + "\n\n" + T(
                 "Зроби це вручну: дай машині заснути або утримуй кнопку живлення iDrive ~30 с. Ніколи не "
                 "використовуй на NBT команду shutdown."), parent=self.root)
 
     def close(self):
+        if messagebox.dismiss():
+            return
         if self.busy:
             messagebox.showinfo(T("Операція виконується"),
                                 T("Дочекайтеся завершення мережевої операції, перш ніж закривати вікно."),

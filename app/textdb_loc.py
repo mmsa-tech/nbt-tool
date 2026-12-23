@@ -158,7 +158,7 @@ class TextDbLoc:
 
     def _mount_ro(self):
         try:
-            code, _, _ = self.sh.run("sync; cd /; mount -ur /fs/sda0", timeout=30)
+            code, _, _ = self.sh.run("cd /; mount -ur /fs/sda0", timeout=30)
         except Exception:
             code = None
         if code != 0:
@@ -253,7 +253,7 @@ def run_operation(name, host, port, user, password, log, variant="slot17"):
         result = getattr(TextDbLoc(shell, log, variant), name)()
     except Exception as exc:
         log("✖ %s" % exc)
-        result = {"success": False, "state": None, "message": str(exc)}
+        result = {"success": False, "state": None, "message": str(exc), "link": getattr(exc, "link", None)}
     finally:
         if shell is not None:
             try:

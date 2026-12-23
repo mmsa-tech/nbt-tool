@@ -3,10 +3,12 @@
 
 Default: identify/read IP/probe SSH without requesting diagnostic unlock.
 --open: one attempt at FD2E/FD2F/FDAC, then verify an SSH banner on TCP 22.
---close --state-file: restore a recorded debug-off state and verify TCP22 refusal.
-Original state is saved before opening, bound to VIN, full SVK and HU address.
+--open --checked: the caller has just run --check (NBT confirmed, IP known, TCP 22
+refused), so nothing is read again: connect, unlock once, verify the SSH banner.
+--vpn on/auto: the car may hang on another PC that runs e.d.s://remote (see vpn_link). Then --hu-ip is
+still the address the NBT itself reports, and SSH goes to the gateway address, which leads to it.
+SSH closes by itself when the NBT restarts; there is no close command here.
 Protocol provenance/limitations: ../runtime/NBT_SSH_OPEN_RU.txt.
-This client has only been tested against local simulators, not a physical HU.
 """
 
 import argparse
@@ -17,14 +19,14 @@ import ipaddress
 import json
 import logging
 import math
-import os
 from pathlib import Path
 import re
 import socket
 import struct
 import sys
 import time
-import uuid
+
+import vpn_link
 
 TESTER = 0xF4
 HU = 0x63
@@ -300,10 +302,7 @@ def validate_routine_completion(response, routine):
         )
 
 
-def open_diagnostic_ssh(client, expected_identity):
-    for _ in range(2):
-        if identify(client) != expected_identity:
-            raise NbtError("HU identity/software changed; diagnostic unlock was not started")
+def open_diagnostic_ssh(client):
     session = client.request(bytes.fromhex("10 03"), bytes.fromhex("50 03"))
     if len(session) not in (2, 6):
         raise NbtError("Unrecognized extended-session response")
@@ -321,130 +320,9 @@ def open_diagnostic_ssh(client, expected_identity):
     LOG.info("FDAC returned a positive UDS response. SSH verification is still required.")
 
 
-def state_directory():
-    return Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "NBT_SSH_GUI" / "states"
-
-
-def new_state_path():
-    return (
-        state_directory()
-        / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ_") + uuid.uuid4().hex + ".json")
-    )
-
-
-def save_state(path, record):
-    """Replace atomically; failure stops the operation before a mutation."""
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
-    try:
-        with temporary.open("x", encoding="utf-8") as stream:
-            json.dump(record, stream, ensure_ascii=False, indent=2)
-            stream.write("\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
-    finally:
-        if temporary.exists():
-            temporary.unlink()
-
-
-def load_state(path):
-    try:
-        record = json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        raise NbtError("Cannot read original-state record: %s" % exc) from exc
-    if (
-        not isinstance(record, dict)
-        or record.get("schema") != "nbt-ssh-state-v1"
-        or record.get("debug_initial") != 0
-        or record.get("ssh_tcp_initial") != "refused"
-        or record.get("phase") not in ("opening", "opened", "closing", "closed")
-        or not isinstance(record.get("identity"), list)
-        or not all(isinstance(item, str) for item in record["identity"])
-        or not re.fullmatch("[A-HJ-NPR-Z0-9]{17}", str(record.get("vin", "")))
-    ):
-        raise NbtError("No eligible original-state record from this application; rollback blocked")
-    return record
-
-
-def read_vin(client):
-    response = client.request(bytes.fromhex("22 F1 90"), bytes.fromhex("62 F1 90"))
-    if not re.fullmatch(b"[A-HJ-NPR-Z0-9]{17}", response[3:]):
-        raise NbtError("Unknown VIN response; cannot bind the saved state to this vehicle")
-    return response[3:].decode("ascii")
-
-
-def read_debug_state(client):
-    response = client.request(bytes.fromhex("31 03 A0 B0"), bytes.fromhex("71 03 A0 B0"))
-    if len(response) != 5 or response[4] not in (0x00, 0x01, 0xFF):
-        raise NbtError("Unknown debug-package state response: " + response.hex(" "))
-    return response[4]
-
-
-def tcp_state(host, timeout=3.0, local_ip=None, port=22):
-    """Only an explicit refusal proves no listener. Timeout/routing failure is unknown."""
-    source = (local_ip, 0) if local_ip else None
-    try:
-        with socket.create_connection((host, port), timeout, source):
-            return "open"
-    except ConnectionRefusedError:
-        return "refused"
-    except OSError as exc:
-        LOG.info("TCP %s:%d state unknown: %s", host, port, exc)
-        return "unknown"
-
-
-def verify_closed(client, identity, vin, host, wait, timeout, local_ip):
-    deadline = time.monotonic() + wait
-    while True:
-        debug = read_debug_state(client)
-        remaining = max(0.01, deadline - time.monotonic())
-        port = tcp_state(host, min(3.0, timeout, remaining), local_ip)
-        LOG.info("Close verification: debug=%02X, TCP22=%s", debug, port)
-        if debug == 0 and port == "refused":
-            if (
-                identify(client) != identity
-                or read_vin(client) != vin
-                or read_hu_ip(client) != host
-            ):
-                raise NbtError("HU identity/address changed during close verification")
-            if read_debug_state(client) == 0:
-                return
-        if time.monotonic() >= deadline:
-            raise NbtError(
-                "Close NOT verified: require debug=00, TCP22 refusal and live matching HU"
-            )
-        time.sleep(min(0.5, max(0, deadline - time.monotonic())))
-
-
-def close_saved_state(client, record, path, identity, vin, host, args, result):
-    if (
-        record["identity"] != list(map(str, identity))
-        or record["vin"] != vin
-        or record.get("hu_ip") != host
-    ):
-        raise NbtError("Saved VIN/software/HU address does not match; no close command sent")
-    current = read_debug_state(client)
-    if current == 0xFF:
-        raise NbtError("Debug state is undefined; no close command sent")
-    if record["phase"] == "closed" and current != 0:
-        raise NbtError(
-            "This record was already restored; a later activation is not owned by this operation"
-        )
-    if current == 1:
-        record["phase"] = "closing"
-        save_state(path, record)
-        session = client.request(bytes.fromhex("10 03"), bytes.fromhex("50 03"))
-        if len(session) not in (2, 6):
-            raise NbtError("Unrecognized extended-session response")
-        result["close_sequence_started"] = True
-        client.request(bytes.fromhex("31 01 A0 B0"), bytes.fromhex("71 01 A0 B0"))
-    verify_closed(client, identity, vin, host, args.wait, args.timeout, args.local_ip)
-    record.update(phase="closed", closed_utc=datetime.now(timezone.utc).isoformat())
-    save_state(path, record)
-    result.update(success=True, ssh_closed_verified=True, debug_after=0, uds_complete=True)
-    LOG.info("VERIFIED: original debug-off state restored, TCP22 refused; matching HU is alive")
+def port_state(exc):
+    """'closed' only after an explicit refusal; timeout/routing/bad banner is 'unknown'."""
+    return "closed" if isinstance(exc.__cause__, ConnectionRefusedError) else "unknown"
 
 
 def probe_ssh(host, port=22, timeout=3.0, local_ip=None):
@@ -514,6 +392,32 @@ def discover_gateways(local_ip=None, timeout=2.0):
     return sorted(found)
 
 
+def discover_remote(address, local_ip=None):
+    """--vpn on: the known address first (a VPN may drop broadcasts), then the usual search."""
+    if address and vpn_link.read_info(address, local_ip=local_ip):
+        LOG.info("e.d.s://remote answers at %s", address)
+        return [address]
+    return discover_gateways(local_ip)
+
+
+def probe_vpn_ssh(info, gateway, nbt_ip, result, timeout, local_ip=None):
+    """Port 22 of the NBT behind e.d.s://remote: 'closed' and 'unreachable' come from there, because through a
+    relay both look like a dropped connection. 'open' still needs a real SSH banner. -> banner or None"""
+    state = vpn_link.ssh_state(info, nbt_ip)
+    LOG.info("e.d.s://remote: port 22 of the NBT is %s", state)
+    if state != "open":
+        result["ssh_port"] = state
+        return None
+    try:
+        banner = probe_ssh(gateway, timeout=timeout, local_ip=local_ip)
+    except NbtError as exc:
+        result["ssh_port"] = "unknown"
+        LOG.info("SSH check: %s", exc)
+        return None
+    result["ssh_port"] = "open"
+    return banner
+
+
 def positive_float(text):
     value = float(text)
     if not math.isfinite(value) or not (0 < value <= 300):
@@ -525,9 +429,6 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--open", action="store_true", help="Request diagnostic SSH opening once")
-    action.add_argument(
-        "--close", action="store_true", help="Restore this application's saved debug-off state"
-    )
     action.add_argument(
         "--check", action="store_true", help="Identify/read IP/probe only (default)"
     )
@@ -557,26 +458,30 @@ def main(argv=None):
     parser.add_argument("--log", type=Path, help="Additional UTF-8 text log")
     parser.add_argument("--json", type=Path, help="Write result (including failures) as JSON")
     parser.add_argument(
-        "--state-file", type=Path, help="Durable original-state JSON; required for --close"
+        "--checked", action="store_true",
+        help="With --open: --check has just passed for this --gateway/--hu-ip; do not read again",
+    )
+    parser.add_argument(
+        "--vpn", choices=("off", "auto", "on"), default="off",
+        help="Work through e.d.s://remote at the gateway address; auto: only if it answers there",
     )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", force=True)
     result = {
         "time_utc": datetime.now(timezone.utc).isoformat(),
         "success": False,
-        "action": "close" if args.close else "open" if args.open else "check",
+        "action": "open" if args.open else "check",
         "uds_complete": False,
         "ssh_banner_verified": False,
         "root_login_verified": False,
-        "ssh_closed_verified": False,
-        "close_sequence_started": False,
         "open_sequence_started": False,
-        "implementation_validated_on_physical_hu": False,
         "supported_nbt": False,
         "btld_number": None,
         "btld_full": None,
     }
     handler = None
+    info = None                                 # state from e.d.s://remote; None: the car is on a cable here
+    banner_timeout = min(3.0 if args.vpn == "off" else 6.0, args.timeout)
     try:
         if args.log:
             handler = logging.FileHandler(args.log, encoding="utf-8")
@@ -587,21 +492,44 @@ def main(argv=None):
                 setattr(args, name, ipv4(getattr(args, name)))
         if args.pending_timeout < args.timeout:
             raise NbtError("--pending-timeout must be >= --timeout")
-        saved = None
-        if args.close:
-            if not args.state_file:
-                raise NbtError("--close requires --state-file; no original state means no rollback")
-            saved = load_state(args.state_file)
-            result["state_file"] = str(args.state_file.resolve())
-        LOG.info("Original NBT only. This implementation has not been validated on a physical HU.")
-        if args.probe_only:
+        if args.checked and not (args.open and args.gateway and args.hu_ip):
+            raise NbtError("--checked requires --open, --gateway and --hu-ip")
+        if args.vpn == "on" and not args.discover and not args.gateway:
+            raise NbtError("--vpn on requires --gateway")
+        if args.gateway and not args.discover and (
+                args.vpn == "on" or (args.vpn == "auto" and not vpn_link.on_cable(args.gateway))):
+            info = vpn_link.connect(args.gateway, args.local_ip)
+            if info:
+                if args.hu_ip == args.gateway:   # the address of e.d.s://remote typed as the NBT
+                    args.hu_ip = None
+                result.update(vpn="remote", ssh_host=args.gateway)
+                LOG.info("e.d.s://remote %s: the car is on another PC", info.get("version"))
+            elif vpn_link.on_cable(args.gateway):
+                result["vpn"] = "cable"
+            else:
+                result["vpn"] = "no_remote"      # corrected below if port 22 is reachable directly
+                if args.vpn == "on" and (args.probe_only or args.checked):
+                    raise NbtError("No e.d.s://remote at %s" % args.gateway)
+        if args.probe_only and info:
+            result.update(gateway=args.gateway, hu_ip=args.hu_ip or info.get("head_unit_ip"))
+            banner = probe_vpn_ssh(
+                info, args.gateway, args.hu_ip, result, banner_timeout, args.local_ip
+            )
+            if banner is None:
+                raise NbtError("SSH is not available: port 22 is %s" % result["ssh_port"])
+            host = args.gateway
+        elif args.probe_only:
             if not args.hu_ip:
                 raise NbtError("--probe-only requires --hu-ip")
             host = args.hu_ip
         else:
             gateway = args.gateway
             if args.discover or not gateway:
-                gateways = discover_gateways(args.local_ip)
+                gateways = (
+                    discover_remote(args.gateway, args.local_ip)
+                    if args.vpn == "on"
+                    else discover_gateways(args.local_ip)
+                )
                 result["gateways"] = gateways
                 for address in gateways:
                     LOG.info("ENET gateway: %s", address)
@@ -619,86 +547,93 @@ def main(argv=None):
                 gateway, timeout=args.timeout, pending_timeout=args.pending_timeout,
                 local_ip=args.local_ip,
             ) as client:
-                identity = identify(client)
-                result["identity"] = list(map(str, identity))
-                btld = next(str(e) for e in identity if e.kind == 0x06)
-                result.update(supported_nbt=True, btld_number="00001275", btld_full=btld)
-                LOG.info("MANDATORY BTLD CHECK PASSED: %s (original NBT only)", btld)
-                if args.expect_btld and args.expect_btld.upper() != btld:
-                    raise NbtError("Full BTLD does not match --expect-btld: " + btld)
-                reported_host = (
-                    read_hu_ip(client) if (args.open or args.close or not args.hu_ip) else None
-                )
-                if (args.open or args.close) and args.hu_ip and args.hu_ip != reported_host:
-                    raise NbtError("Explicit HU IP differs from DID 172A; mutation blocked")
-                host = reported_host or args.hu_ip
-                result["hu_ip"] = host
-                LOG.info("HU IP for SSH verification: %s", host)
-                if args.close:
-                    vin = read_vin(client)
-                    result["vin"] = vin
-                    close_saved_state(
-                        client, saved, args.state_file, identity, vin, host, args, result
-                    )
-                    return 0
-                try:
-                    banner = probe_ssh(
-                        host, timeout=min(3.0, args.timeout), local_ip=args.local_ip
-                    )
-                except NbtError as exc:
-                    LOG.info("Initial SSH check: %s", exc)
+                if args.checked:
+                    host = args.hu_ip
+                    result["hu_ip"] = host
+                    if info:                     # the other end is not ours: is it still the same NBT?
+                        banner = probe_vpn_ssh(
+                            info, gateway, host, result, banner_timeout, args.local_ip
+                        )
+                        if banner:
+                            result.update(
+                                success=True, ssh_banner_verified=True, banner=banner, already_open=True
+                            )
+                            LOG.info("SSH already responds: %s. No unlock commands sent.", banner)
+                            return 0
+                        if result["ssh_port"] != "closed":
+                            raise NbtError("Opening blocked: port 22 of the NBT is not simply closed")
+                        del result["ssh_port"]
                 else:
-                    result.update(
-                        success=True, ssh_banner_verified=True, banner=banner, already_open=True
-                    )
-                    LOG.info("SSH already responds on %s:22: %s. No unlock commands sent.", host, banner)
-                    return 0
-                if not args.open:
-                    LOG.info(
-                        "CHECK complete: NBT identified; SSH banner not verified. No unlock requested."
-                    )
-                    return 3
-                vin = read_vin(client)
-                initial_debug = read_debug_state(client)
-                initial_tcp = tcp_state(host, min(3.0, args.timeout), args.local_ip)
-                result.update(vin=vin, debug_initial=initial_debug, ssh_tcp_initial=initial_tcp)
-                if initial_debug != 0 or initial_tcp != "refused":
-                    raise NbtError(
-                        "Opening blocked: original debug state must be 00 and TCP22 explicitly refused; pre-existing or unknown state will not be changed"
-                    )
-                path = args.state_file or new_state_path()
-                result["state_file"] = str(path.resolve())
-                if path.exists():
-                    raise NbtError("Original-state file already exists; will not overwrite it")
-                saved = dict(
-                    schema="nbt-ssh-state-v1",
-                    created_utc=datetime.now(timezone.utc).isoformat(),
-                    vin=vin,
-                    identity=list(map(str, identity)),
-                    gateway=gateway, hu_ip=host,
-                    debug_initial=initial_debug,
-                    ssh_tcp_initial=initial_tcp,
-                    phase="opening",
-                )
-                save_state(path, saved)
-                LOG.info("Original state saved BEFORE opening: %s", path)
+                    identity = identify(client)
+                    result["identity"] = list(map(str, identity))
+                    btld = next(str(e) for e in identity if e.kind == 0x06)
+                    result.update(supported_nbt=True, btld_number="00001275", btld_full=btld)
+                    LOG.info("MANDATORY BTLD CHECK PASSED: %s (original NBT only)", btld)
+                    if args.expect_btld and args.expect_btld.upper() != btld:
+                        raise NbtError("Full BTLD does not match --expect-btld: " + btld)
+                    reported_host = read_hu_ip(client) if (args.open or info or not args.hu_ip) else None
+                    if (args.open or info) and args.hu_ip and args.hu_ip != reported_host:
+                        raise NbtError("Explicit HU IP differs from DID 172A; unlock blocked")
+                    host = reported_host or args.hu_ip
+                    result["hu_ip"] = host
+                    LOG.info("HU IP for SSH verification: %s", host)
+                    if info:
+                        banner = probe_vpn_ssh(
+                            info, gateway, host, result, banner_timeout, args.local_ip
+                        )
+                    else:
+                        try:
+                            banner = probe_ssh(
+                                host, timeout=min(3.0, args.timeout), local_ip=args.local_ip
+                            )
+                        except NbtError as exc:
+                            banner = None
+                            result["ssh_port"] = port_state(exc)
+                            LOG.info("Initial SSH check: %s", exc)
+                        if result.get("vpn") == "no_remote" and result.get("ssh_port") != "unknown":
+                            result["vpn"] = "cable"      # port 22 of the NBT answers this PC directly
+                    if banner:
+                        result.update(
+                            success=True, ssh_banner_verified=True, banner=banner,
+                            already_open=True, ssh_port="open",
+                        )
+                        LOG.info(
+                            "SSH already responds on %s:22: %s. No unlock commands sent.",
+                            gateway if info else host, banner,
+                        )
+                        return 0
+                    if not args.open:
+                        LOG.info(
+                            "CHECK complete: NBT identified; SSH banner not verified. No unlock requested."
+                        )
+                        return 3
+                    if result.pop("ssh_port") != "closed":
+                        raise NbtError(
+                            "Opening blocked: TCP 22 did not explicitly refuse the connection; the HU address may be unreachable from this PC"
+                        )
                 result["open_sequence_started"] = True
                 LOG.info("Starting ONE diagnostic open sequence. No automatic security retries.")
-                open_diagnostic_ssh(client, identity)
+                open_diagnostic_ssh(client)
                 result["uds_complete"] = True
-            banner = wait_for_ssh(host, args.wait, min(3.0, args.timeout), args.local_ip)
-            saved.update(phase="opened", opened_utc=datetime.now(timezone.utc).isoformat())
-            save_state(path, saved)
-        if args.probe_only:
+            if info:
+                host = gateway
+            banner = wait_for_ssh(host, args.wait, banner_timeout, args.local_ip)
+        if args.probe_only and not info:
             result["hu_ip"] = host
-            banner = probe_ssh(host, timeout=min(3.0, args.timeout), local_ip=args.local_ip)
-        result.update(success=True, ssh_banner_verified=True, banner=banner)
+            try:
+                banner = probe_ssh(host, timeout=min(3.0, args.timeout), local_ip=args.local_ip)
+            except NbtError as exc:
+                result["ssh_port"] = port_state(exc)
+                raise
+        result.update(success=True, ssh_banner_verified=True, banner=banner, ssh_port="open")
         LOG.info("VERIFIED: %s:22 returned %s. Root login has NOT been tested.", host, banner)
         return 0
-    except (NbtError, OSError, ValueError) as exc:
+    except (NbtError, vpn_link.VpnError, OSError, ValueError) as exc:
         result["error"] = str(exc)
+        if isinstance(exc, vpn_link.VpnError):
+            result.update(vpn="remote", vpn_error=exc.code)
         LOG.error("STOP: %s", exc)
-        if result["open_sequence_started"] or result["close_sequence_started"]:
+        if result["open_sequence_started"]:
             LOG.error("Diagnostic state may have changed. Do not repeat blindly; save this log.")
         return 2
     except KeyboardInterrupt:

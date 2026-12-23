@@ -61,6 +61,23 @@ class FixError(Exception):
     pass
 
 
+class LinkError(FixError):
+    """The NBT cannot be reached. link: ssh_closed (port 22 refuses), no_answer, lost (dropped while working)."""
+
+    def __init__(self, link, text):
+        self.link = link
+        super().__init__(text)
+
+
+DISK_WAIT = 12      # seconds: the NBT has no sync command; its qnx6 disks write everything out by themselves within ~10 s
+
+
+def wait_for_disk(log):
+    """A reset may follow: give the NBT time to write the new files to the disk."""
+    log(T("Чекаю %d с, поки NBT запише зміни на диск…") % DISK_WAIT)
+    time.sleep(DISK_WAIT)
+
+
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -130,8 +147,9 @@ class NbtShell:
         try:
             sock = socket.create_connection((self.host, self.port), timeout=self.connect_timeout)
         except OSError as exc:
-            raise FixError(T("Порт %d на %s недоступний (%s). SSH відкрито? Див. вкладку «SSH доступ / NBT».")
-                           % (self.port, self.host, exc))
+            raise LinkError("ssh_closed" if isinstance(exc, ConnectionRefusedError) else "no_answer",
+                            T("Порт %d на %s недоступний (%s). SSH відкрито? Див. вкладку «SSH доступ / NBT».")
+                            % (self.port, self.host, exc))
         try:
             transport = paramiko.Transport(sock)
         except Exception as exc:
@@ -155,7 +173,7 @@ class NbtShell:
             try:
                 transport.start_client(timeout=20)
             except Exception as exc:
-                raise FixError(T("SSH-рукостискання не вдалося: %s") % exc)
+                raise LinkError("ssh_closed", T("SSH-рукостискання не вдалося: %s") % exc)   # so a VPN relay says it
             key = transport.get_remote_server_key()
             self.log(T("Сервер: %s · ключ %s %s") % (transport.remote_version, key.get_name(),
                                                       key.get_fingerprint().hex(":")))
@@ -188,7 +206,7 @@ class NbtShell:
         if not quiet:
             self.log("$ " + command)
         if self.transport is None or not self.transport.is_active():
-            raise FixError(T("SSH-з'єднання розірвано."))
+            raise LinkError("lost", T("SSH-з'єднання розірвано."))
         channel = self.transport.open_session(timeout=15)
         try:
             channel.settimeout(1.0)
@@ -200,7 +218,7 @@ class NbtShell:
                     if time.monotonic() > deadline:
                         raise FixError(T("Тайм-аут передачі даних по SSH (%d с).") % timeout)
                     if channel.closed or not self.transport.is_active():
-                        raise FixError(T("SSH-з'єднання розірвано під час передачі."))
+                        raise LinkError("lost", T("SSH-з'єднання розірвано під час передачі."))
                     try:
                         sent = channel.send(view[:32768])
                     except socket.timeout:
@@ -224,7 +242,7 @@ class NbtShell:
                     break
                 # (a closed channel also reports exit_status_ready(), so only the transport tells a drop)
                 if not self.transport.is_active():
-                    raise FixError(T("SSH-з'єднання розірвано під час виконання команди."))
+                    raise LinkError("lost", T("SSH-з'єднання розірвано під час виконання команди."))
                 if time.monotonic() > deadline:
                     timed_out = True
                     break
@@ -331,7 +349,7 @@ class MediaBtFix:
     def _mount_ro(self):
         """Back to read-only. Must never raise: it runs in finally and would hide the real error."""
         try:
-            code, _, _ = self.sh.run("sync 2>/dev/null; cd /; mount -ur /fs/sda0", timeout=30)
+            code, _, _ = self.sh.run("cd /; mount -ur /fs/sda0", timeout=30)
         except Exception as exc:
             code = "%s" % exc
         if code != 0:
@@ -495,7 +513,7 @@ class MediaBtFix:
             raise FixError(T("Фінальна перевірка не пройшла: %s") % fmt(disk))
         self.log(T("✔ Фінальна перевірка: %s %d") % disk)
         return {"success": True, "state": "patched", "restart": True, "backup": "ok",
-                "message": T("Apple Music FIX встановлено. Перезапусти магнітолу: утримуй кнопку живлення iDrive ~30 с.")}
+                "message": T("Apple Music FIX встановлено. Запрацює після перезавантаження NBT.")}
 
     def ram_test(self):
         self._step(T("1/3 Читання бібліотеки з NBT"))
@@ -543,7 +561,7 @@ class MediaBtFix:
         self._step(T("3/3 Повернення оригіналу на диск NBT"))
         self._replace_on_disk(source, CKSUM_ORIG, keep_original=False)
         return {"success": True, "state": "original", "restart": True, "backup": backup,
-                "message": T("Оригінал повернено. Перезапусти магнітолу: утримуй кнопку живлення iDrive ~30 с.")}
+                "message": T("Оригінал повернено. Запрацює після перезавантаження NBT.")}
 
 
 def run_operation(name, host, port, user, password, log):
@@ -557,7 +575,7 @@ def run_operation(name, host, port, user, password, log):
         result = getattr(fix, name)()
     except FixError as exc:
         log("✖ " + str(exc))
-        result = {"success": False, "state": None, "message": str(exc)}
+        result = {"success": False, "state": None, "message": str(exc), "link": getattr(exc, "link", None)}
     except Exception as exc:  # network drop, paramiko errors, ...
         log("✖ %s: %s" % (type(exc).__name__, exc))
         result = {"success": False, "state": None, "message": T("Помилка: %s") % exc}
