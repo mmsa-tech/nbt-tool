@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Ukrainian localization for recognized BMW and BMW i NBT text databases."""
+import re
 import sys
 import time
 import uuid
@@ -94,16 +95,37 @@ def classify(profile, value):
     return "other"
 
 
+def brand_from_process(line):
+    """The database folder iDrive reads, from the HmiMain3D command line, or None when it cannot be told.
+
+    The program takes -brand=bmw|mini|bmwi|rr and falls back to bmw. The NBT may list the options without their
+    values, so a bare -brand says nothing."""
+    if "HmiMain3D" not in line:
+        return None
+    if "-brand" not in line:
+        return "bmw"
+    found = re.search(r"-brand[= ]([a-z]+)", line)
+    return found.group(1) if found else None
+
+
+class ChoiceNeeded(Exception):
+    """Several databases on the NBT: the user picks the one to change."""
+
+    def __init__(self, bases):
+        super().__init__(T("На NBT кілька баз text.db. Вибери, яку змінювати."))
+        self.bases = bases
+
+
 class TextDbLoc:
-    def __init__(self, shell: NbtShell, log, variant="slot17"):
-        self.sh, self.log, self.variant = shell, log, variant
+    def __init__(self, shell: NbtShell, log, variant="slot17", profile=None):
+        self.sh, self.log, self.variant, self.profile = shell, log, variant, profile
 
     def _checksum(self, path):
         return self.sh.cksum(path).get(path)
 
-    def _detect(self):
-        found = []
-        unknown = []
+    def _scan(self):
+        """Every BMW / BMW i database on the disk: [{"profile", "value", "state", "active"}]"""
+        bases = []
         for profile in PROFILES:
             disk, _, _ = paths(profile)
             if not self.sh.exists(disk):
@@ -113,18 +135,37 @@ class TextDbLoc:
                 raise FixError("Не вдалося прочитати контрольну суму %s." % disk)
             state = classify(profile, value)
             self.log("%s: %s · %s" % (PROFILES[profile]["name"], fmt(value), state))
-            if state == "other":
-                unknown.append("%s (%s)" % (disk, fmt(value)))
-            else:
-                found.append((profile, value, state))
-        if len(found) > 1:
-            raise FixError("Знайдено кілька підтримуваних баз. Автоматичну заміну зупинено.")
-        if found and unknown:
-            raise FixError("Знайдено також невідому базу. Автоматичну заміну зупинено: " + "; ".join(unknown))
-        if not found:
-            detail = "; ".join(unknown) or "файлів BMW / BMW i не знайдено"
-            raise FixError("Невідома база. Встановлення заблоковано. " + detail)
-        return found[0]
+            bases.append({"profile": profile, "value": value, "state": state, "active": False})
+        if not any(b["state"] != "other" for b in bases):
+            detail = "; ".join("%s (%s)" % (paths(b["profile"])[0], fmt(b["value"])) for b in bases)
+            raise FixError("Невідома база. Встановлення заблоковано. " + (detail or "файлів BMW / BMW i не знайдено"))
+        if len(bases) > 1:
+            active = self._active_brand()
+            for base in bases:
+                base["active"] = base["profile"] == active
+        return bases
+
+    def _active_brand(self):
+        """Only a hint for the user, so a failure here stops nothing."""
+        try:
+            _, line = self.sh.text("pidin ar | grep HmiMain3D | grep -v grep", quiet=True)
+        except Exception:
+            return None
+        return brand_from_process(line)
+
+    def _detect(self):
+        """The database to change: the only one, or the one the user picked."""
+        bases = self._scan()
+        if self.profile is None:
+            if len(bases) > 1:
+                raise ChoiceNeeded(bases)
+            base = bases[0]
+        else:
+            base = next((b for b in bases if b["profile"] == self.profile and b["state"] != "other"), None)
+            if base is None:
+                raise FixError(T("Вибраної бази вже немає або вона невідома. Нічого не змінено."))
+            self.log(T("Вибрана база: %s") % paths(self.profile)[0])
+        return base["profile"], base["value"], base["state"]
 
     def _backup_state(self, profile):
         _, original, istep = paths(profile)
@@ -158,7 +199,7 @@ class TextDbLoc:
 
     def _mount_ro(self):
         try:
-            code, _, _ = self.sh.run("sync; cd /; mount -ur /fs/sda0", timeout=30)
+            code, _, _ = self.sh.run("cd /; mount -ur /fs/sda0", timeout=30)
         except Exception:
             code = None
         if code != 0:
@@ -186,8 +227,13 @@ class TextDbLoc:
                 self.log("⚠ Не вдалося прибрати тимчасовий файл " + stage)
 
     def check(self):
-        profile, _, state = self._detect()
-        backup = self._backup_state(profile)
+        bases = self._scan()
+        for base in bases:
+            base["backup"] = self._backup_state(base["profile"])
+        if len(bases) > 1:
+            return {"success": True, "state": "several", "bases": bases,
+                    "message": T("На NBT кілька баз text.db. Перед записом програма спитає, яку змінювати.")}
+        profile, state, backup = bases[0]["profile"], bases[0]["state"], bases[0]["backup"]
         return {"success": True, "state": state, "backup": backup,
                 "profile": profile, "message": "Визначено %s." % PROFILES[profile]["name"]}
 
@@ -244,16 +290,19 @@ class TextDbLoc:
                 "backup": backup, "message": T("Заводську базу повернено. З'явиться після перезавантаження NBT.")}
 
 
-def run_operation(name, host, port, user, password, log, variant="slot17"):
+def run_operation(name, host, port, user, password, log, variant="slot17", profile=None):
     started = time.monotonic()
     shell = None
     try:
         shell = NbtShell(host, port, user, password, log)
         shell.connect()
-        result = getattr(TextDbLoc(shell, log, variant), name)()
+        result = getattr(TextDbLoc(shell, log, variant, profile), name)()
+    except ChoiceNeeded as choice:
+        log(str(choice))
+        result = {"success": False, "state": None, "message": str(choice), "choose": choice.bases}
     except Exception as exc:
         log("✖ %s" % exc)
-        result = {"success": False, "state": None, "message": str(exc)}
+        result = {"success": False, "state": None, "message": str(exc), "link": getattr(exc, "link", None)}
     finally:
         if shell is not None:
             try:

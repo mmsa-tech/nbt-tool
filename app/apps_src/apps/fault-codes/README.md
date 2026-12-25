@@ -42,13 +42,11 @@ records described in [exchange.md](exchange.md).
 Build the page with QNX 6.5 and the Classic HMI framework libraries.
 
 ```text
-python apps/fault-codes/page/build.py --fw local/hmi-libs --out build/fault-codes/page
-node manager/tools/stage_payload.js fault-codes build/fault-codes/page
+py -3 -B build_all.py        (in app/apps_src, NBT_QNX_SDK = the SDK folder; result in app/apps/FaultCodes)
 ```
 
-Staging expects `build/fault-codes/reader/nbt_faults`, `apps/fault-codes/texts/dtc-texts.txt` and `faults.db`.
 Tests on a Windows PC: `page/test_page_pc.py`, `page/test_page_layout.py`, `reader/test_reader_host.py`.
-The Apps Manager verifies the framework symbols and installs into the `FaultCodes` plugin directory.
+NBT Tool's Apps tab verifies the framework symbols and installs into the `FaultCodes` plugin directory.
 The page shares the startup guard used by the existing iDrive apps.
 
 ## Vehicle verification

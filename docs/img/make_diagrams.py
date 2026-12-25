@@ -40,43 +40,60 @@ def head(t, sub):
 
 
 def architecture(U):
-    b = head("NBT_Tool — " + ("як усе з'єднано" if U else "how it all connects"),
+    b = head("NBT Tool — " + ("як усе з'єднано" if U else "how it all connects"),
              "Windows-програма → ENET → NBT (SSH) → шини машини" if U else "Windows app → ENET → NBT (SSH) → car buses")
-    b += box(30, 95, 250, 330, "")
+    b += box(30, 95, 250, 395, "")
     b += label(155, 122, "NBT_Tool.exe", TX, size=16) + label(155, 140, "Windows · Python · CustomTkinter")
     tabs = [("SSH доступ / NBT" if U else "SSH access / NBT", "nbt_ssh_open.py · enet_diag.py"),
             ("iPhone · Apple Music FIX", "mediabt_fix.py"),
-            ("Українська мова" if U else "Ukrainian language", "textdb_loc.py"), ("xDrive mode", "xdrive_mode.py")]
+            ("Українська мова" if U else "Ukrainian language", "textdb_loc.py"), ("xDrive mode", "xdrive_mode.py"),
+            ("Додатки" if U else "Apps", "apps_mode.py")]
     for i, (t, s) in enumerate(tabs):
         y = 158 + i * 64
-        b += (f'<rect x="46" y="{y}" width="218" height="52" rx="7" fill="{"url(#g)" if i == 3 else "#2a2a30"}"/>'
-              + label(60, y + 22, t, TX, "start", 14) + label(60, y + 40, s, MU, "start", 11.5))
+        b += (f'<rect x="46" y="{y}" width="218" height="52" rx="7" fill="{"url(#g)" if i > 2 else "#2a2a30"}"/>'
+              + label(60, y + 22, t, TX, "start", 14) + label(60, y + 40, s, TX if i > 2 else MU, "start", 11.5))
     b += box(350, 95, 260, 80, "ZGW", "шлюз · HSFZ TCP 6801" if U else "gateway · HSFZ TCP 6801")
     b += arrow(280, 135, 348, 135) + label(314, 127, "ENET")
-    b += box(330, 225, 300, 200, "", acc=True)
-    b += label(480, 251, "NBT (QNX 6.5)", TX, size=16) + label(480, 269, "root@169.254.199.99:22")
+    b += box(330, 235, 300, 255, "", acc=True)
+    b += label(480, 261, "NBT (QNX 6.5)", TX, size=16) + label(480, 279, "root@169.254.199.99:22")
     items = [("/opt/conn/lib/iofs-mediabt.so", "Apple Music FIX"),
              ("ro/bmw/db/text.db", "Українська мова" if U else "Ukrainian language"),
-             ("Plugins/NbtXdMode", "plugin + nbt_xdrive")]
+             ("Plugins/NbtXdMode", "xDrive mode · nbt_xdrive"),
+             ("Plugins/FaultCodes", "Fault memory · nbt_faults · faults.db")]
     for i, (t, s) in enumerate(items):
-        y = 282 + i * 46
-        b += (f'<rect x="346" y="{y}" width="268" height="40" rx="6" fill="#2a2a30"/>'
-              + label(358, y + 17, t, TX, "start", 12.5, True) + label(358, y + 33, s, MU, "start", 11))
-    b += arrow(480, 175, 480, 223) + label(488, 204, "UDS FD2E · FD2F · FDAC", anchor="start", size=11.5, mono=True)
-    b += arrow(280, 330, 328, 330, OR, "o") + label(304, 322, "SSH", OR)
-    b += box(690, 95, 240, 80, "iDrive", "Налаштування → xDrive mode" if U else "Settings → xDrive mode")
-    b += arrow(614, 394, 688, 160, dash=True)
-    b += box(690, 225, 240, 200, "")
-    b += label(810, 251, "MOST", TX, size=16) + label(810, 269, "діагностичний тунель 06.F0" if U else "diagnosis tunnel 06.F0")
+        y = 292 + i * 48
+        b += (f'<rect x="346" y="{y}" width="268" height="42" rx="6" fill="#2a2a30"/>'
+              + label(358, y + 18, t, TX, "start", 12.5, True) + label(358, y + 34, s, MU, "start", 11))
+    b += arrow(480, 175, 480, 233) + label(488, 208, "UDS FD2E · FD2F · FDAC", anchor="start", size=11.5, mono=True)
+    b += arrow(280, 360, 328, 360, OR, "o") + label(304, 352, "SSH", OR)
+    # iDrive: the two pages the plugins add
+    b += box(690, 95, 240, 118, "")
+    b += label(810, 120, "iDrive", TX, size=16)
+    pages = [("xDrive mode", "Налаштування" if U else "Settings"),
+             ("Fault memory", "Інформація про авто" if U else "Vehicle information")]
+    for i, (t, s) in enumerate(pages):
+        y = 132 + i * 38
+        b += (f'<rect x="704" y="{y}" width="212" height="32" rx="6" fill="#2a2a30"/>' + label(716, y + 21, t, TX, "start", 13)
+              + label(906, y + 21, s, MU, "end", 11))
+        x, ys = 664 - i * 14, 409 + i * 48                      # each plugin has its own dashed line to its page
+        b += (f'<path d="M 614 {ys} H {x} V {y + 16} H 702" fill="none" stroke="{MU}" stroke-width="1.6" '
+              f'stroke-dasharray="5 4" marker-end="url(#a)"/>')
+    b += box(690, 235, 240, 255, "")
+    b += label(810, 261, "MOST", TX, size=16) + label(810, 279, "діагностичний тунель 06.F0" if U else "diagnosis tunnel 06.F0")
     ecus = [("DSC 0x29", "DBE1 · 2E DB E1"), ("LMV 0x19", "4002"), ("EGS 0x18", "DA27 (P)"), ("DME 0x12", "01 0C · 01 0D")]
     for i, (t, s) in enumerate(ecus):
-        y = 284 + i * 34
-        b += (f'<rect x="704" y="{y}" width="212" height="28" rx="6" fill="#2a2a30"/>' + label(716, y + 19, t, TX, "start", 13)
-              + label(906, y + 19, s, MU, "end", 11, True))
-    b += arrow(630, 400, 688, 400, OR, "o") + label(659, 418, "DSI", OR)
-    b += label(30, 458, "Помаранчеве — шлях, яким іде робота. Пунктир — меню iDrive запускає той самий nbt_xdrive."
-               if U else "Orange: the working path. Dashed: the iDrive menu runs the same nbt_xdrive.", anchor="start")
-    return svg(960, 480, b, "NBT_Tool architecture")
+        y = 292 + i * 32
+        b += (f'<rect x="704" y="{y}" width="212" height="27" rx="6" fill="#2a2a30"/>' + label(716, y + 18, t, TX, "start", 13)
+              + label(906, y + 18, s, MU, "end", 11, True))
+    b += (f'<rect x="704" y="426" width="212" height="52" rx="6" fill="#2a2a30" stroke="{OR}"/>'
+          + label(716, 447, "Усі блоки машини" if U else "Every unit of the car", TX, "start", 13)
+          + label(716, 467, "19 02 0C · 22 F1 50 · 14", MU, "start", 11, True))
+    b += arrow(630, 478, 688, 478, OR, "o") + label(676, 470, "DSI", OR)
+    b += label(30, 518, "Помаранчеве — робочий шлях: SSH з ПК, далі NBT сама говорить з блоками по MOST."
+               if U else "Orange: the working path. SSH from the PC, then the NBT itself talks to the units over MOST.", anchor="start")
+    b += label(30, 536, "Пунктир — сторінки iDrive, які додають плагіни. Вони працюють без ПК і без ENET."
+               if U else "Dashed: the iDrive pages the plugins add. They work without the PC and without ENET.", anchor="start")
+    return svg(960, 556, b, "NBT Tool architecture")
 
 
 def textdb_format(U):
@@ -140,7 +157,7 @@ def pipeline(U):
     inst = ["1  " + ("бекап заводської бази на ПК + .orig на NBT" if U else "factory backup to the PC + .orig on the NBT"),
             "2  mount -uw /fs/sda0", "3  text.db.new → cksum " + ("перевірено" if U else "verified"),
             "4  mv text.db.new text.db   (istep " + ("лишається заводським" if U else "stays factory") + ")",
-            "5  sync · mount -ur · " + ("перезавантаження NBT (ENET)" if U else "NBT reboot (ENET)")]
+            "5  mount -ur · " + ("перезавантаження NBT (ENET)" if U else "NBT reboot (ENET)")]
     for i, l in enumerate(inst):
         b += label(30, 286 + i * 22, l, MU if i else TX, "start", 13, True)
     b += label(30, 410, "Збірка відтворювана: build_textdb.py з тих самих файлів дає байт-у-байт ті самі .db (перевірено 20.12.2026)."

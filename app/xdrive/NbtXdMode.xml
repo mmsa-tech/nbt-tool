@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- NbtXdMode 1.0: row "xDrive mode" in Settings (same layout as NbtDrift v2, emulator-tested 2026-12-12).
-     Labels are raDataModels the plugin fills; buttons are raActions. Every id is unique. -->
+<!-- NbtXdMode 1.1: row "xDrive mode" in Settings, one page over the whole screen (property 24 = 3, as the stock
+     SecurityMenu page has it). Every row is a list of one row the plugin fills: a picture (check mark) and a text of
+     one or two lines. One list and one raAction per button, so a press never depends on a row number.
+     Property 6: the columns' widths; 2: not selectable; 10: the row's height.
+     Lists 36 and 37 are empty rows; with them the page has exactly the 7 rows that fit, Refresh in the last one. Every id is unique. -->
 <pluginApps>
   <pluginApp applicationType="Settings" applicationWeight="200" text="xDrive mode">
     <entryButton id="1" action="2" model="3"/>
@@ -12,22 +15,24 @@
     </actions>
     <models>
       <textIdModel id="3" textId="1" preinst="false"/>
-      <raDataModel id="21"/>
-      <raDataModel id="26"/>
-      <raDataModel id="27"/>
-      <textIdModel id="22" textId="4" preinst="false"/>
-      <textIdModel id="28" textId="5" preinst="false"/>
-      <textIdModel id="29" textId="7" preinst="false"/>
+      <raListModel id="21"/>
+      <raListModel id="22"/>
+      <raListModel id="23"/>
+      <raListModel id="26"/>
+      <raListModel id="27"/>
     </models>
     <hmiStates>
       <hmiState id="10" textModel="3" text="xDrive mode">
+        <properties><property id="24" value="3"/></properties>
         <components>
-          <label id="30" model="21" text="Mode: reading..."><properties><property id="2" value="false"/></properties></label>
-          <label id="33" model="26" text=""><properties><property id="2" value="false"/></properties></label>
-          <button id="31" action="20" model="22" text="xDrive OFF (RWD)"/>
-          <button id="35" action="24" model="28" text="xDrive ON (AWD)"/>
-          <button id="36" action="25" model="29" text="Refresh"/>
-          <label id="34" model="27" text=""><properties><property id="2" value="false"/></properties></label>
+          <list id="30" model="21"><properties><property id="6" value="41,*"/><property id="2" value="false"/></properties></list>
+          <separator id="34"/>
+          <list id="36" model="23"><properties><property id="6" value="41,*"/><property id="2" value="false"/></properties></list>
+          <list id="31" model="22" action="24"><properties><property id="6" value="41,330,*"/></properties></list>
+          <list id="32" model="26" action="20"><properties><property id="6" value="41,330,*"/></properties></list>
+          <list id="37" model="23"><properties><property id="6" value="41,*"/><property id="2" value="false"/></properties></list>
+          <separator id="35"/>
+          <list id="33" model="27" action="25"><properties><property id="6" value="41,*"/><property id="10" value="40"/></properties></list>
         </components>
       </hmiState>
     </hmiStates>

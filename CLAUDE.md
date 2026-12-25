@@ -10,9 +10,11 @@
 - Never put the NBT root password, VINs or other personal data into new files, logs or commit messages.
 - Car safety: never write to a control unit or the NBT without a verified original (size + cksum) and a backup; xDrive writes only through nbt_xdrive with all its checks.
 - NBT: never stop HmiMain3D, never run /sbin/shutdown. Restart it only as a whole: ENET reset (11 01) or the car's sleep. The only stock process the app restarts is io-fs-media_BT (Apple Music test in RAM).
-- Validated in a car: xDrive mode 1.4.1 on BMW X3 F25 (reading and switching OFF/ON, 2026-12-21); 1.4.2 ENET reboot after a change, same car (2026-12-22).
+- Validated in a car: xDrive mode 1.4.1 on BMW X3 F25 (reading and switching OFF/ON, 2026-12-21); 1.4.2 ENET reboot after a change, same car (2026-12-22). Fault memory: only with the N20 engine, BMW X3 F25 (Misha, 2026-12-25); other engines not checked.
 
 ## Map
 - app/ the Windows app; app/xdrive_src/ NBT helper + iDrive plugin (Zig build, tests in test/).
+- app/apps/ built iDrive apps (Fault memory), app/apps_src/ their sources (build_all.py, needs NBT_QNX_SDK); tab: app/apps_mode.py.
+  Plugin (Etch) ids: ours from 500 (app/plugin_ids.py OWN: xDrive mode 500, Fault memory 501); next free 502.
 - localization/ factory text.db, unpack/build scripts, translation (build: python localization/scripts/build_textdb.py).
 - docs/uk, docs/en: per-feature docs; docs/img/make_diagrams.py draws the diagrams.

@@ -19,15 +19,15 @@ from datetime import datetime
 from pathlib import Path
 
 from nbt_i18n import T
-from mediabt_fix import NbtShell, FixError, parse_cksum
+from mediabt_fix import NbtShell, FixError, parse_cksum, wait_for_disk
+import plugin_ids
 
-ATTRIBUTION = "Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon"
+# Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
 PLUGINS = "/var/opt/hmi/data/rw/Plugins"
 FRAMEWORK_DIR = "/opt/hmi/lib"
 FRAMEWORK = ("libAppFramework.A.so", "libCoreFramework.A.so")
 GUARD = ("armed", "attempt", "attempt.tmp", "disabled", "disabled.tmp", "proven", "proven.tmp", "displayed",
          "displayed.tmp", "active", "active.tmp")
-OWN_ETCH = {211: "NbtXdMode"}
 DEFAULT_ENGINE = "MEVD1724"            # N20 (Misha's car); "" keeps the N55 values the pages have built in
 ENGINES = {"MEVD1724": "N20 (MEVD17.2.4)", "MEVD1725": "N26 / N20 (MEVD17.2.5)", "MEVD172": "N55 (MEVD17.2)",
            "MEVD172Y": "N55 (MEVD17.2 Y)", "MSD87": "N63 / N74 (MSD87)", "MSV90": "S55 / N55 (MSV90)",
@@ -200,19 +200,6 @@ class AppsMode:
                 states[plugin] = "proven" if "proven" in names else "installed"
         return states
 
-    def _etch_conflicts(self, sh, app):
-        code, out, _ = sh.run("for f in %s/*/*.manifest; do echo \"$f $(grep -o '<id>[0-9]*</id>' \"$f\")\"; done"
-                              % PLUGINS, quiet=True)
-        conflicts = []
-        for line in out.decode("utf-8", "replace").splitlines():
-            parts = line.split()
-            if len(parts) == 2 and parts[1].startswith("<id>"):
-                folder = parts[0].split("/")[-2]
-                etch = int(parts[1][4:-5])
-                if etch == app["etch"] and folder != app["plugin"]:
-                    conflicts.append(folder)
-        return conflicts
-
     def _framework_check(self, sh, apps):
         available = set()
         for name in FRAMEWORK:
@@ -233,8 +220,8 @@ class AppsMode:
         df, du, info = (out.decode("utf-8", "replace").split("##") + ["", ""])[:3]
         disks, sizes, memory = parse_df(df), parse_du(du), parse_memory(info)
         if sizes:
-            ours = set(self.apps)
-            listed = ", ".join("%s %d КБ%s" % (name, kb, "" if name in ours else T(" (чужий)"))
+            ours = set(self.apps) | set(plugin_ids.OWN)
+            listed = ", ".join("%s %d %s%s" % (name, kb, T("КБ"), "" if name in ours else T(" (чужий)"))
                                for name, kb in sorted(sizes.items(), key=lambda item: -item[1]))
             self.log(T("Плагіни на NBT: %s") % listed)
         if memory:
@@ -263,9 +250,19 @@ class AppsMode:
         try:
             states = self._states(sh)
             self._space(sh)
+            plugin_ids.show(plugin_ids.read(sh, PLUGINS), self.log)
         finally:
             sh.close()
         return {"success": True, "message": T("Стан додатків прочитано."), "apps": states}
+
+    def ids(self):
+        """which plugin ids are taken on this NBT and which are free"""
+        sh = self._shell()
+        try:
+            found = plugin_ids.read(sh, PLUGINS)
+        finally:
+            sh.close()
+        return {"success": found is not None, "message": plugin_ids.show(found, self.log)}
 
     def install(self):
         chosen = [p for p in self.ctx.get("plugins", []) if p in self.apps]
@@ -275,23 +272,27 @@ class AppsMode:
         payloads = {p: self._payload(self.apps[p]) for p in chosen}
         sh = self._shell()
         try:
+            found = plugin_ids.read(sh, PLUGINS)
+            if found is None:
+                raise FixError(T("Не вдалося прочитати номери плагінів на NBT.") + " " + T("Нічого не встановлено."))
             for p in chosen:
-                conflicts = self._etch_conflicts(sh, self.apps[p])
+                conflicts = plugin_ids.users(found, self.apps[p]["etch"], p)
                 if conflicts:
                     raise FixError(T("%s: номер Etch %d уже зайнятий плагіном %s. Нічого не встановлено.")
                                    % (self.apps[p]["name"], self.apps[p]["etch"], ", ".join(conflicts)))
+                self.log(T("✔ %s: номер %d не зайнятий іншим плагіном.") % (self.apps[p]["name"], self.apps[p]["etch"]))
             self._framework_check(sh, [self.apps[p] for p in chosen])
             self._space(sh, chosen)
             for p in chosen:
                 self._install_one(sh, self.apps[p], payloads[p], engine)
+            wait_for_disk(self.log)
             states = self._states(sh)
         finally:
             sh.close()
         ok = all(states.get(p) == "installed" for p in chosen)
-        message = (T("Встановлено: %s. Тепер перезавантаж NBT (кнопка нижче, потрібен ENET) або заглуши машину й "
-                     "закрий її на 15 хв. Після старту iDrive: Меню → додатки.") % ", ".join(
+        message = (T("Встановлено: %s. З'явиться після перезавантаження NBT: меню «Інформація про авто».") % ", ".join(
                          self.apps[p]["name"] for p in chosen)) if ok else T("Після встановлення файли не на місці.")
-        return {"success": ok, "message": message, "apps": states, "reboot": ok}
+        return {"success": ok, "message": message, "apps": states, "restart": ok}
 
     def _install_one(self, sh, app, files, engine):
         plugin, d = app["plugin"], "%s/%s" % (PLUGINS, app["plugin"])
@@ -332,11 +333,12 @@ class AppsMode:
                 sh.run("rm -f '%s/armed' '%s/%s.manifest'" % (d, d, p), quiet=True)
                 sh.run("rm -rf '%s' '/mnt/share/nbt-logs-%s'" % (d, self.apps[p]["log"]), quiet=True)
                 self.log(T("✔ %s видалено.") % self.apps[p]["name"])
+            wait_for_disk(self.log)
             states = self._states(sh)
         finally:
             sh.close()
         ok = all(states.get(p) == "absent" for p in chosen)
-        return {"success": ok, "apps": states, "reboot": ok,
+        return {"success": ok, "apps": states, "restart": ok,
                 "message": T("Видалено. iDrive перестане показувати сторінку після перезавантаження NBT.") if ok
                 else T("Папка додатка лишилась на NBT.")}
 
@@ -360,7 +362,7 @@ class AppsMode:
                 "message": T("Журнали додатків прочитано (%d).") % len(parts) if parts else
                 T("Журналів додатків на NBT немає.")}
 
-OPERATIONS = {"status": "status", "install": "install", "uninstall": "uninstall", "logs": "logs"}
+OPERATIONS = {"status": "status", "ids": "ids", "install": "install", "uninstall": "uninstall", "logs": "logs"}
 
 
 def run_operation(name, ctx, log):
@@ -370,7 +372,7 @@ def run_operation(name, ctx, log):
         result = getattr(AppsMode(ctx, log), OPERATIONS[name])()
     except FixError as exc:
         log("✖ " + str(exc))
-        result = {"success": False, "message": str(exc)}
+        result = {"success": False, "message": str(exc), "link": getattr(exc, "link", None)}
     except Exception as exc:
         log("✖ %s: %s" % (type(exc).__name__, exc))
         result = {"success": False, "message": T("Помилка: %s") % exc}

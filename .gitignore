@@ -7,8 +7,6 @@ app/selftest.txt
 app/backups/
 app/textdb_backups/
 app/xdrive_src/build/
-app/apps_src/build/
-nbt-toolchain-main/
 app/xdrive_src/emulator/
 app/xdrive_src/test/nbt_xdrive_host
 app/xdrive_src/test/plugin_host
@@ -16,5 +14,7 @@ localization/build/
 localization/slots/
 __pycache__/
 *.pyc
+app/apps_src/build/
+nbt-toolchain-main/
 app/apps_src/h/
 app/apps_src/o/

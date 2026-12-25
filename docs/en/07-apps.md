@@ -1,14 +1,37 @@
-<!-- SPDX-License-Identifier: GPL-3.0-only -->
-# iDrive apps
+[← Language-pack scripts](06-language-tools.md) · **Apps** · [README](../../README.md)
 
-The «Apps» page (NBT Tool 1.5.0). It works over SSH only (opened on the first page).
+# 🩺 iDrive apps
 
-> Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
+<img src="../img/en_tab4_apps.png" width="820">
 
-> ⚠️ Not yet validated in a car. The first time, install one app (Temperatures), restart the NBT and check that it
-> shows up and works. Only then the rest.
+This tab puts pages on the NBT that open straight from the iDrive menu. There is one app now, **Fault memory**: the faults
+of every control unit in the car, with descriptions. In the car it needs neither ENET nor an OBD adapter: the NBT asks the
+units itself over the MOST bus.
 
-## The apps
+> ⚠️ Checked in a car **only with the N20 engine** (BMW X3 F25). Other engines are not checked. Also covered by PC tests and the NBT emulator.
+
+> Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon (GPL-3.0).
+> The fault reader `nbt_faults` and the MOST link are MMSA TECH's own code.
+
+## Installing
+
+1. [SSH access / NBT](01-ssh.md) tab: SSH must be open.
+2. Apps → **Check state**: shows whether the app is installed and how much room the NBT has.
+3. Tick Fault memory → **INSTALL SELECTED ON THE NBT**. The app takes about 7.5 MB.
+4. **REBOOT NBT**, or switch the car off and lock it for 15 min.
+5. In iDrive: **Vehicle information → Fault memory**.
+
+| State | Meaning |
+|---|---|
+| installed ✔ | the files are in place, the page has not started yet |
+| working ✔ | the page has already started properly |
+| old version | the NBT has another version of the files: install again |
+| incomplete | the copy was cut short: install again |
+| turned itself off | the start failed and the guard disabled the page: save «App logs» and install again |
+
+## Apps only in the test branch
+
+The branch `nbt-tool-apps` also has these pages (from myNBT-iD4-Apps, ids 216–228):
 
 | App | Shows |
 |---|---|
@@ -19,36 +42,8 @@ The «Apps» page (NBT Tool 1.5.0). It works over SSH only (opened on the first 
 | Tuning Health | boost, rail pressure and lambda against targets, temperatures |
 | xDrive | read-only: DSC function, transfer case request, front axle torque. Cars: X3 F25, X5 F15 / 5 series F10, X5 F15 2016, 4 series F32 / 3 series GT F34; others show Unsupported |
 | Engine (N20) | per cylinder: misfires and ignition angle; VANOS, Valvetronic valve lift, mixture corrections |
-| Fault memory | faults of every control unit on its own iDrive page: an overview of units, faults with texts, clearing one unit at a time |
 
-The iDrive pages come from myNBT-iD4-Apps (GPL-3.0). The link to the car (MOST) and the fault reader `nbt_faults` are
-written anew, so the apps carry none of myNBT's PolyForm code. Licenses: [NOTICE.md](../../NOTICE.md).
-
-## Installing
-
-1. «SSH access / NBT» page: SSH is open.
-2. «Apps» → «Check state»: each app shows whether it is already there.
-3. Tick the apps, pick the engine (default **N20 (MEVD17.2.4)**) → «Install selected on the NBT».
-4. The program:
-   - reads the NBT's own iDrive libraries and checks they have every function the pages need;
-   - checks that the Etch id is not used by another plugin;
-   - removes `armed` and the manifest, copies every file with a cksum check, the manifest last;
-   - resets the start guard and writes `armed`.
-5. **Restart the NBT**: «Restart the NBT (ENET)» (needs ENET), or switch the car off and lock it for 15 min.
-   Do not restart iDrive alone: a page that starts a second time in the same boot turns itself off.
-
-A page that did not start properly turns itself off (state «turned itself off»). Install it again and send the
-«App logs».
-
-## Room on the NBT
-
-"Check status" and every install read the free space on the NBT (`df -k` for the plugin folder and `/fs/ram3`),
-the size of each plugin in the Plugins folder, other people's too (CarPlay / Android Auto mods, for example), and
-the free memory (`pidin info`). All of it goes to the tab's log. An install that would leave less than 20 MB free
-stops before the first write. Other plugins are only counted, never changed. When the `df` output cannot be read,
-the log warns and the install goes on as before.
-
-> The `df` and `pidin` output of a real NBT has not been checked yet; the check will be tuned to it.
+They need the engine chosen on the tab; the default is N20 (MEVD17.2.4).
 
 ## Engine (N20)
 
@@ -65,51 +60,105 @@ The DIDs come from the MEVD17.2.4 (N20) table. The N26 / N20 MEVD17.2.5 table ha
 some values; those fields show "n/a". `--` means not received yet or too old. In split screen the right column
 is hidden.
 
-## Fault memory: every unit
+## Plugin ids
 
-1. iDrive → Vehicle information → Fault memory → **Search for control units**.
-   The NBT asks all 108 addresses of the list in turn. Units the car does not have stay silent. Up to ~2.5 min.
-   The icons on the left work as on xDrive: ▲ ▼ choose, → open, ⟳ read, magnifier search.
-2. The overview shows how many faults there are, how many are active now (red dot) and stored (amber).
-   Units with active faults come first, then those with stored ones, then those that did not answer (grey).
-   All units without faults share the last row; → lists them. The list of units is kept, so **⟳** then asks only those units (a few seconds each).
-3. ▲ ▼ choose a unit (blue frame), → shows its faults marked ACTIVE or STORED, with the whole text of the chosen
-   one below. → again opens the fault: its code, ACTIVE or STORED, and the full text.
-   A green dot at the bottom: the text is for this version of the unit; amber: for a similar unit, it may differ.
-4. The bin on the unit screen clears that unit only: confirmation, engine off, car still. The unit is read again.
-5. In split screen the rows get narrower and the texts on the right are hidden.
+Every iDrive plugin has an id. Ours start at 500: **xDrive mode is 500, Fault memory is 501**.
+The **"Plugin ids"** button shows which ids are taken on this NBT, by which plugin, and which are free. It only reads.
 
-Texts are English, from `faults.db` (7.2 MB): 413 unit versions, looked up by unit version and code.
+Equal ids do not disturb the NBT itself: iDrive does not use the id of normal plugins (seen in iDrive's code, checked in
+the emulator). The Apps tab still refuses an app whose id another plugin already has.
 
-Search again after control units were changed in the car.
+## Overview of the units
 
-## Checking in the emulator (no car)
+<img src="../img/idrive_fault_overview.png" width="820">
 
-The pages can be looked at on the PC in [BMW-NBT-Emulator](https://github.com/DAviS0d/BMW-NBT-Emulator).
-Get it separately, with its firmware, as its README says. The emulator itself is not changed: the script makes
-a separate copy of its image with our apps in the emulator's `outputs/mmsa-apps` folder.
+The first time, press the **magnifier**: the NBT asks 108 addresses and remembers the units that answered (up to ~2.5 min).
+After that **⟳** is enough: it reads only the units found. Search again if units in the car were replaced.
 
-1. Build the copy (Windows cmd, in `app/apps_src`, safe):
-   `py -3.13 -B tools/emulator/make_emulator_image.py --emulator "<emulator folder>"`
-2. Start the emulator with it (Windows cmd, same folder, safe):
-   `py -3 tools/emulator/run_emulator.py --emulator "<emulator folder>"`
+The total number of faults is at the top. Below are the units: those with active faults first (red), then stored ones
+(yellow), then units that refused the read (grey). All units without faults share the last row.
 
-The emulator has no car (MOST, CAN, diagnostics), so only screens, buttons and navigation can be checked.
-Boost, temperatures and other data stay empty. In this copy Fault memory runs with a demo car
-(8 made-up units with real fault codes), so the unit list, faults and descriptions show.
-The demo reader exists only in the emulator copy; it is never installed in a car.
+| Side button | Action |
+|---|---|
+| ▲ ▼ | choose a row (blue frame) |
+| → | open the chosen unit or fault |
+| ⟳ | read the faults again |
+| 🔍 magnifier | find which units the car has |
+| 🗑 bin | clear this unit's faults (unit screen only) |
 
-Good to know:
-- The apps are under **Vehicle information**, at the bottom of the list.
-- The "keep the head unit on" notice and the 2-minute check come at every start: the emulator's app folder is new
-  each time. In the emulator the check starts a few minutes late.
-- The programs that read car data are left out of the copy: the emulator lacks the libraries they need.
-- The emulator's image sits close to the memory limit the NBT starts with, so the script first drops old unused bytes
-  from the copy (~4.7 MB) and leaves the system programs where they are.
-  To add only some apps: `--apps FaultCodes,XDrive`.
+The controller chooses a side button, and the button moves the row on the page.
+
+## Faults of a unit
+
+<img src="../img/idrive_fault_unit.png" width="820">
+
+- **ACTIVE**: the fault is present now.
+- **STORED**: it happened earlier and is kept in memory, but is not present now.
+
+The full text of the chosen fault is at the bottom. **→** opens it on its own screen:
+
+<img src="../img/idrive_fault_detail.png" width="820">
+
+The same code means different things in different units, so the text is looked up by the pair «unit version + code». A green
+dot: the text is for exactly this unit version. A yellow dot: that version is not in the database, so the text comes from a
+similar unit and may differ. The texts are in English.
+
+In split screen the rows get narrower:
+
+<img src="../img/idrive_fault_split.png" width="820">
+
+## Clearing faults
+
+1. Open the unit and press the **bin**.
+2. Confirm with **Clear now** within 60 s (Cancel comes first).
+
+Clearing works only if:
+
+- the engine is off, the speed is 0, and these readings are fresh (at most 5 s old);
+- the unit was read without a communication error in the last 5 min;
+- at least 60 s have passed since the previous clear.
+
+> ⚠️ This erases **all** faults of the chosen unit together with the data stored about them, and cannot be undone. Take a
+> photo of the list first. If the problem is still there, the fault comes back.
+
+The unit is read again after clearing. Other units are not changed.
 
 ## Safety
 
-- The page writes nothing to the car's control units: it only copies the app files to the NBT.
-- The pages and `nbt_xdrive` share one lock: two of them never talk to the units at once.
-- Removal: the manifest first (iDrive stops loading the page), then the folder.
+- The units get only three requests: unit version (`22 F1 50`), read faults (`19 02 0C`) and clear (`14 FF FF FF`), the last
+  one only after a confirmation. The app does not touch coding or firmware.
+- Before installing, the program checks that the NBT software has every iDrive function needed, that the app's id is not used
+  by another plugin and that at least 20 MB stay free. If not, nothing is written.
+- Every file is verified with `cksum`. BMW's files on the NBT are not changed.
+- Fault memory and xDrive mode share one lock: they never talk to the units at the same time.
+- If the page did not start properly, it turns itself off at the next start.
+
+## What goes on the NBT
+
+```
+/var/opt/hmi/data/rw/Plugins/FaultCodes/
+  libFaultCodes.so           the iDrive page
+  nbt_faults                 fault reader (MOST)
+  nbt_log                    page log
+  faults.db                  descriptions: 413 unit versions, 85 thousand texts (7.2 MB)
+  dtc-texts.txt              unit addresses and names
+  FaultCodes.xml / .manifest the page and the plugin description
+  FaultCodes_ALL_*.zip       texts and images
+```
+
+«Remove selected» deletes this whole folder; after the NBT restarts the page is gone from the menu.
+
+## Code and tests
+
+| | |
+|---|---|
+| `app/apps_mode.py` | the Apps tab |
+| `app/plugin_ids.py` | plugin ids: taken and free |
+| `app/apps_src/apps/fault-codes/page/` | the iDrive page |
+| `app/apps_src/apps/fault-codes/reader/nbt_faults.c` | the fault reader on the NBT |
+| `app/apps_src/apps/fault-codes/texts/` | the description database and its format |
+| `app/apps_src/tools/emulator/` | a copy of the [BMW-NBT-Emulator](https://github.com/DAviS0d/BMW-NBT-Emulator) image with the app and a demo car |
+| `test_reader_host.py` · `test_page_pc.py` · `test_page_layout.py` · `test_apps_mode.py` | reader · page and clearing · layout · tab tests |
+
+How to build and run the tests: [05-build.md](05-build.md). Licenses: [NOTICE.md](../../NOTICE.md).
+The iDrive screens above come from the emulator; the car and its faults are made up.

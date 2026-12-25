@@ -506,7 +506,7 @@
    "plugin": "FaultCodes",
    "name": "Fault memory",
    "description": "Read and clear the fault memory of every control unit of the car.",
-   "etch": 219,
+   "etch": 501,
    "log": "fault-codes",
    "files": [
     {
@@ -517,8 +517,8 @@
     },
     {
      "name": "FaultCodes.manifest",
-     "size": 739,
-     "cksum": 3023915170,
+     "size": 716,
+     "cksum": 27637236,
      "exec": false
     },
     {
@@ -530,13 +530,13 @@
     {
      "name": "FaultCodes_ALL_Images.zip",
      "size": 50534,
-     "cksum": 982108855,
+     "cksum": 1061023269,
      "exec": false
     },
     {
      "name": "FaultCodes_ALL_Texts.zip",
      "size": 2873,
-     "cksum": 2706236960,
+     "cksum": 37497421,
      "exec": false
     },
     {

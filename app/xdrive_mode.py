@@ -18,7 +18,8 @@ from datetime import datetime
 from pathlib import Path
 
 from nbt_i18n import T
-from mediabt_fix import NbtShell, FixError, parse_cksum
+from mediabt_fix import NbtShell, FixError, parse_cksum, wait_for_disk
+import plugin_ids
 
 PLUGINS = "/var/opt/hmi/data/rw/Plugins"
 PLUGIN_DIR = PLUGINS + "/NbtXdMode"
@@ -98,6 +99,12 @@ def kind_of(info):
     if info.get("errors") and "STATUS" not in info:
         return "nolink"
     return {"Verified": "verified", "Diagnostic only": "readonly"}.get(info.get("STATUS"), "unsupported")
+
+
+def maybe_rwd(info):
+    """RWD, or DSC still holds the RWD value while the mode reads "unknown" (LMV answers 60 with the engine off).
+    Without the plugin the car could not be switched back from iDrive. Only this program's own verified cars."""
+    return info.get("MODE") == "RWD" or (info.get("DBE1") == "00" and kind_of(info) == "verified")
 
 
 BLOCKED = {
@@ -241,11 +248,17 @@ class XDriveMode:
                 return self._result(False, self._no_link(info) + " " + T("Нічого не встановлено."), info, plugin)
             if kind_of(info) == "unsupported":
                 return self._result(False, T("Блоки не відповіли — встановлення зупинено."), info, plugin)
-            if old and info.get("MODE") == "RWD":
-                return self._result(False, T("Машина зараз в RWD. Спершу «xDrive ON (AWD)», потім встановлюй."),
+            if old and maybe_rwd(info):
+                return self._result(False, T("Машина в RWD або режим невідомий (DSC %s). Спершу заведи двигун і "
+                                                   "натисни «xDrive ON (AWD)», потім встановлюй.") % info.get("DBE1", "--"),
                                     info, plugin)
-            self.log(T("Плагіни, що вже стоять на NBT:"))
-            sh.run("for f in %s/*/*.manifest; do echo \"$f\"; grep -E '<name>|<id>' \"$f\"; done" % PLUGINS)
+            found = plugin_ids.read(sh, PLUGINS)
+            plugin_ids.show(found, self.log)
+            number = plugin_ids.OWN["NbtXdMode"]
+            same = plugin_ids.users(found, number, "NbtXdMode")
+            if same:                                      # iDrive does not use the id: a warning is enough
+                self.log(T("⚠ Номер %d уже має плагін %s. NBT це не заважає, встановлення триває.")
+                         % (number, ", ".join(same)))
             sh.run("mkdir -p %s" % PLUGIN_DIR, check=True)
             staged = []
             try:
@@ -269,7 +282,11 @@ class XDriveMode:
                 sh.run("rm -rf %s" % OLD_PLUGIN_DIR)
                 self.log(T("Старий плагін NbtDrift видалено."))
             sh.run("rm -f %s" % TEMP_HELPER, quiet=True)
-            sh.run("sync", check=True, quiet=True)       # a reset follows: everything must be on the disk
+            wait_for_disk(self.log)                      # a reset follows: everything must be on the disk
+            sums = sh.cksum(*("%s/%s" % (PLUGIN_DIR, n) for n in files))
+            for name, blob in files.items():
+                if sums.get("%s/%s" % (PLUGIN_DIR, name)) != (posix_cksum(blob), len(blob)):
+                    raise FixError(T("Файл %s після встановлення не збігається. Встанови ще раз.") % name)
             plugin, old = self._plugin_state(sh)
         finally:
             sh.close()
@@ -288,14 +305,15 @@ class XDriveMode:
             plugin, old = self._plugin_state(sh)
             if plugin != "absent":
                 info = self._helper(sh, "check", plugin)
-                if info.get("MODE") == "RWD":
-                    return self._result(False, T("Машина зараз в RWD. Спершу «xDrive ON (AWD)», потім видаляй."),
+                if maybe_rwd(info):
+                    return self._result(False, T("Машина в RWD або режим невідомий (DSC %s). Спершу заведи двигун і "
+                                                       "натисни «xDrive ON (AWD)», потім видаляй.") % info.get("DBE1", "--"),
                                         info, plugin)
             sh.run("rm -rf %s %s" % (PLUGIN_DIR, OLD_PLUGIN_DIR))
             plugin, old = self._plugin_state(sh)
             if plugin != "absent" or old:
                 raise FixError(T("Папка плагіна лишилась на NBT."))
-            sh.run("sync", check=True, quiet=True)
+            wait_for_disk(self.log)
         finally:
             sh.close()
         result = self._result(True, T("xDrive mode видалено. Зникне з меню після перезавантаження NBT."),
@@ -324,7 +342,7 @@ def run_operation(name, ctx, log):
         result = getattr(XDriveMode(ctx, log), OPERATIONS[name])()
     except FixError as exc:
         log("✖ " + str(exc))
-        result = {"success": False, "message": str(exc)}
+        result = {"success": False, "message": str(exc), "link": getattr(exc, "link", None)}
     except Exception as exc:
         log("✖ %s: %s" % (type(exc).__name__, exc))
         result = {"success": False, "message": T("Помилка: %s") % exc}
