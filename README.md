@@ -122,7 +122,7 @@ docs/                     documentation UA / EN, diagrams, screenshots
 | Ukrainian language | ✅ checked on BMW and BMW i with NBT systems |
 | xDrive mode (over MOST) | ✅ checked in a car: BMW X3 F25, reading and switching OFF (RWD) / ON (AWD) |
 | Work over a VPN with e.d.s://remote | ⚠️ checked between two PCs with a simulated car, not yet in a car |
-| Apps: Fault memory | ✅ checked in a car: BMW X3 F25, N20 engine |
+| Apps: Fault memory | ⚠️ checked in a car only with the N20 engine (BMW X3 F25); other engines not checked |
 
 ## Credits
 
