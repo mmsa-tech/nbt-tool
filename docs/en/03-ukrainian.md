@@ -26,7 +26,11 @@ The app identifies the database by path, size and cksum. No VIN is needed.
 | BMW | `/fs/sda0/opt/hmi/data/ro/bmw/db/text.db` | 3 910 403 | 3977605546 |
 | BMW i | `/fs/sda0/opt/hmi/data/ro/bmwi/db/text.db` | 3 896 933 | 2033237895 |
 
-An unknown database (another software version, someone else's translation) or several at once **blocks the write**.
+An unknown database (another software version, someone else's translation) is **never written**.
+
+**Two databases at once** (both `bmw` and `bmwi`): the app lists them with their state and asks which one to change. Nothing is
+picked in advance, only the picked one changes. A mark shows which one iDrive probably reads (from the `-brand` option of
+`HmiMain3D`); it is only a hint: a BMW takes `bmw`, a BMW i takes `bmwi`. ⚠️ Checked on a PC, not yet in a car.
 
 > ✅ Validated in a BMW i. Its `ro/` has two folders, `bmwi` and `mini`, each with its own `text.db`; the HMI of a BMW i reads `bmwi`, and that is the one the app replaces.
 

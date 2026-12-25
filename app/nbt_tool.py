@@ -53,7 +53,7 @@ import apps_mode
 import enet_diag
 import vpn_link
 
-VERSION = "1.6.3"
+VERSION = "1.6.4"
 HERE = Path(globals().get("__file__") or sys.executable).resolve().parent
 
 ACTIONS = {
@@ -377,12 +377,12 @@ def fix_worker(operation, connection, events):
     events.put(("fix_done", (operation, explain_link(result, connection))))
 
 
-def loc_worker(operation, connection, variant, events):
+def loc_worker(operation, connection, variant, profile, events):
     def log(line):
         events.put(("line", line))
     try:
         result = textdb_loc.run_operation(operation, connection["host"], connection["port"], connection["user"],
-                                          connection["password"], log, variant)
+                                          connection["password"], log, variant, profile)
     except Exception as exc:                     # the UI must always get its *_done event
         log("✖ %s: %s" % (type(exc).__name__, exc))
         result = {"success": False, "state": None, "message": str(exc)}
@@ -1055,7 +1055,7 @@ class NbtToolWindow:
             self.loc_inputs.append(rb)
         self._hint(inner, "Усі інші мови лишаються. Жертвуємо лише однією — тією, яку вибереш тут.").pack(
             anchor="w", fill="x")
-        self._hint(inner, "BMW або BMW i визначається автоматично за файлом і контрольною сумою.").pack(
+        self._hint(inner, "BMW або BMW i визначається автоматично. Якщо на NBT є обидві бази, програма спитає, яку змінити.").pack(
             anchor="w", fill="x", pady=(4, 0))
 
         st, inner = self._card(page, "СТАН")
@@ -1853,7 +1853,8 @@ class NbtToolWindow:
         self._after_operation(result)
 
     # ---- tab 3 actions ---------------------------------------------------------------------------
-    def start_loc(self, operation):
+    def start_loc(self, operation, profile=None):
+        """profile: the database picked in _choose_base, after the question below was already answered"""
         if self.busy:
             return
         connection = {key: var.get().strip() for key, var in self.fix.items()}
@@ -1877,7 +1878,7 @@ class NbtToolWindow:
                         "мов лишаться.\n\nМашина має стояти, запалювання ввімкнене, стабільне живлення.\n\nПродовжити?"),
             "revert": ("Повернути сток", "Повернути заводський text.db на NBT?"),
         }
-        if operation in prompts:
+        if operation in prompts and profile is None:
             title, body = prompts[operation]
             body = ((T(body) % which) if "%s" in body else T(body)) + self._vpn_warning()
             if not messagebox.askokcancel(T(title), body, parent=self.root,
@@ -1894,7 +1895,7 @@ class NbtToolWindow:
         self._append_log("")
         self._append_log("—— %s · %s ——" % (T(LOC_ACTIONS[operation]), connection["host"]))
         self._set_busy(True)
-        self.thread = threading.Thread(target=loc_worker, args=(operation, connection, variant, self.events),
+        self.thread = threading.Thread(target=loc_worker, args=(operation, connection, variant, profile, self.events),
                                        daemon=True)
         self.thread.start()
 
@@ -1902,7 +1903,16 @@ class NbtToolWindow:
         self._set_busy(False)
         self.result = result
         self.save_result_button.configure(state="normal")
+        if result.get("choose"):
+            self._choose_base(operation, result["choose"])
+            return
         state = result.get("state")
+        if state == "several":
+            self._show_bases(result["bases"])
+            self._append_log("✔ " + result["message"])
+            self.loc_message.put("%s", "\n".join([self._base_line(b) for b in result["bases"]] + [result["message"]]))
+            self.status_bar.put("Готово")
+            return
         if result.get("success"):
             state_key = {"installed": "Українська встановлена", "orig": "Заводський (сток)",
                          "other": "Інший text.db"}.get(state, "Готово")
@@ -1925,6 +1935,39 @@ class NbtToolWindow:
         self.loc_message.put("%s", result.get("message", ""))
         self.status_bar.put("Готово")
         self._after_operation(result)
+
+    @staticmethod
+    def _base_line(base):
+        """BMW i · ro/bmwi/db/text.db · factory"""
+        state = T({"installed": "українська", "orig": "заводська"}.get(base["state"], "невідома, змінювати не можна"))
+        line = "%s · ro/%s/db/text.db · %s" % (textdb_loc.PROFILES[base["profile"]]["name"], base["profile"], state)
+        return line + (" · " + T("iDrive, ймовірно, читає цю") if base["active"] else "")
+
+    def _show_bases(self, bases):
+        self.loc_state.put("На NBT кілька баз")
+        self.loc_dot.configure(fg=D_OK if any(b["state"] == "installed" for b in bases) else D_GREY)
+        backups = [b["backup"] for b in bases if b.get("backup") and b["state"] != "other"]
+        if backups:
+            self.loc_backup.put("Бекап на NBT: немає" if "missing" in backups else
+                                "Бекап: заводська копія istep ✔" if "istep" in backups else "Бекап на NBT: є ✔")
+
+    def _choose_base(self, operation, bases):
+        """Several databases on the NBT: nothing is written until one is picked."""
+        self._show_bases(bases)
+        self.status_bar.put("Готово")
+        text = T("На NBT кілька баз text.db. Українську покаже лише та, яку читає iDrive цієї машини: BMW бере bmw, "
+                 "BMW i бере bmwi. Зміниться тільки вибрана база.")
+        if not any(b["active"] for b in bases):
+            text += "\n\n" + T("Яку з них читає iDrive, визначити не вдалося.")
+        picked = messagebox.choose(T("Яку базу змінити?"), text,
+                                   [(b["profile"], self._base_line(b), b["state"] != "other") for b in bases],
+                                   parent=self.root, yes=T("Повернути" if operation == "revert" else "Встановити"),
+                                   danger=operation == "revert")
+        if picked is None:
+            self.loc_message.put("Базу не вибрано. Нічого не змінено.")
+            self._append_log(T("Базу не вибрано. Нічого не змінено."))
+            return
+        self.start_loc(operation, picked)
 
     # ---- tab 4: xDrive mode ------------------------------------------------------------------------
     def start_xd(self, operation):

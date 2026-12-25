@@ -8,7 +8,7 @@ This tab puts pages on the NBT that open straight from the iDrive menu. There is
 of every control unit in the car, with descriptions. In the car it needs neither ENET nor an OBD adapter: the NBT asks the
 units itself over the MOST bus.
 
-> ⚠️ Checked by PC tests and in the NBT emulator. **Not yet checked in a car.**
+> ✅ Checked in a car: **BMW X3 F25, N20 engine**. Also covered by PC tests and the NBT emulator.
 
 > Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon (GPL-3.0).
 > The fault reader `nbt_faults` and the MOST link are MMSA TECH's own code.

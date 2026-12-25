@@ -4,7 +4,7 @@
 
 **A Windows app for the BMW NBT head unit (F-series): SSH, iPhone / Apple Music, Ukrainian language, xDrive mode, iDrive apps**
 
-`1.6.3` · by **MMSA TECH** · English | [Українська](README.uk.md)
+`1.6.4` · by **MMSA TECH** · English | [Українська](README.uk.md)
 
 <img src="docs/img/en_tab0.png" alt="NBT Tool — main window" width="900">
 
@@ -63,7 +63,7 @@ Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en
 
 ## Quick start
 
-1. **Build the exe** (once): Python 3.13 → double-click `app\build.bat` → `app\dist\NBT_Tool_1.6.3.exe`. See [05-build](docs/en/05-build.md).
+1. **Build the exe** (once): Python 3.13 → double-click `app\build.bat` → `app\dist\NBT_Tool_1.6.4.exe`. See [05-build](docs/en/05-build.md).
 2. **Connect the ENET cable** to the OBD port, switch the ignition on, close E-Sys / ISTA.
 3. **SSH access / NBT** tab → «FIND CAR» → «OPEN SSH».
 4. Then use any tab. Every operation writes each step to the log on the right, which you can copy or save.
@@ -122,7 +122,7 @@ docs/                     documentation UA / EN, diagrams, screenshots
 | Ukrainian language | ✅ checked on BMW and BMW i with NBT systems |
 | xDrive mode (over MOST) | ✅ checked in a car: BMW X3 F25, reading and switching OFF (RWD) / ON (AWD) |
 | Work over a VPN with e.d.s://remote | ⚠️ checked between two PCs with a simulated car, not yet in a car |
-| Apps: Fault memory | ⚠️ checked by PC tests and in the NBT emulator, not yet in a car |
+| Apps: Fault memory | ✅ checked in a car: BMW X3 F25, N20 engine |
 
 ## Credits
 

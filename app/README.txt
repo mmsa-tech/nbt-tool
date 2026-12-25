@@ -1,4 +1,9 @@
-NBT tool 1.6.3 (by MMSA TECH): "SSH через ENET" + "iPhone · Apple Music фікс" + "Українська мова" + "xDrive mode" + "Додатки"
+NBT tool 1.6.4 (by MMSA TECH): "SSH через ENET" + "iPhone · Apple Music фікс" + "Українська мова" + "xDrive mode" + "Додатки"
+
+ЩО НОВОГО В 1.6.4
+- Українська мова: якщо на NBT дві бази text.db (BMW і BMW i), програма більше не зупиняється, а показує
+  обидві й питає, яку змінити. Перевірено на ПК з імітацією NBT, у машині ще ні.
+- Fault memory перевірено в машині: BMW X3 F25, двигун N20.
 
 ЩО НОВОГО В 1.6.3
 - Кнопка «Номери плагінів» на вкладці «Додатки»: які номери вже зайняті на NBT, ким, і які вільні.
@@ -18,7 +23,7 @@ NBT tool 1.6.3 (by MMSA TECH): "SSH через ENET" + "iPhone · Apple Music ф
 - Нова вкладка «Додатки». Перший додаток - Fault memory: iDrive показує помилки всіх блоків машини
   з описом і може стерти помилки вибраного блока. ENET для роботи в машині не потрібен.
   Based on myNBT-iD4-Apps by Kamil Bugla (Kammelleon), https://github.com/Kammelleon
-  Перевірено в емуляторі NBT, у машині ще ні.
+  Перевірено в машині: BMW X3 F25, двигун N20.
 
 ЩО НОВОГО В 1.4.3
 - Сторінка xDrive mode в iDrive тепер на весь екран: статус і дані машини зверху, під ними ON і OFF із
@@ -124,7 +129,7 @@ NBT tool 1.6.3 (by MMSA TECH): "SSH через ENET" + "iPhone · Apple Music ф
 2. Розпакуй цю теку куди завгодно (шлях бажано без кирилиці, напр. C:\NBT_Tool).
 3. Двічі клікни build.bat. Перший раз потрібен інтернет (завантажить paramiko, customtkinter і pyinstaller
    в окрему теку .venv, системний Python не чіпає). Триває 1-3 хв.
-4. Готовий файл: dist\NBT_Tool_1.6.3.exe. В кінці bat покаже рядок самоперевірки
+4. Готовий файл: dist\NBT_Tool_1.6.4.exe. В кінці bat покаже рядок самоперевірки
    (версії Python, Tcl, paramiko) - якщо він є, exe зібрано правильно.
 
 ФАЙЛИ
@@ -146,4 +151,4 @@ text_uk_inplace_v3.db       - українська в слоті "English UK"
 build.bat                   - збирання exe
 
 ДІАГНОСТИКА (без вікна, з cmd)
-NBT_Tool_1.6.3.exe --selftest
+NBT_Tool_1.6.4.exe --selftest

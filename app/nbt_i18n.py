@@ -670,8 +670,8 @@ def set_language(value):
 
 
 EN.update({
-    "BMW або BMW i визначається автоматично за файлом і контрольною сумою.":
-        "BMW or BMW i is detected automatically from the file and checksum.",
+    "BMW або BMW i визначається автоматично. Якщо на NBT є обидві бази, програма спитає, яку змінити.":
+        "BMW or BMW i is detected automatically. If the NBT has both databases, the program asks which one to change.",
     "Програма перевірить базу й заводську копію, збереже поточний text.db на ПК "
     "і замінить файл після перевірки. Мова %s стане українською; решта мов лишаться.\n\n"
     "Машина має стояти, запалювання ввімкнене, стабільне живлення.\n\nПродовжити?":
@@ -931,4 +931,27 @@ EN.update({
         "✔ %s: id %d is not used by another plugin.",
     "⚠ Номер %d уже має плагін %s. NBT це не заважає, встановлення триває.":
         "⚠ Id %d is already used by plugin %s. The NBT does not mind, the installation goes on.",
+})
+
+# Several text databases on one NBT (1.6.4)
+EN.update({
+    "На NBT кілька баз text.db. Вибери, яку змінювати.":
+        "The NBT has several text.db databases. Pick the one to change.",
+    "На NBT кілька баз text.db. Перед записом програма спитає, яку змінювати.":
+        "The NBT has several text.db databases. The program asks which one to change before it writes.",
+    "Вибраної бази вже немає або вона невідома. Нічого не змінено.":
+        "The picked database is gone or unknown. Nothing changed.",
+    "Вибрана база: %s": "Picked database: %s",
+    "українська": "Ukrainian",
+    "заводська": "factory",
+    "невідома, змінювати не можна": "unknown, cannot be changed",
+    "iDrive, ймовірно, читає цю": "iDrive probably reads this one",
+    "На NBT кілька баз": "Several databases on the NBT",
+    "На NBT кілька баз text.db. Українську покаже лише та, яку читає iDrive цієї машини: BMW бере bmw, "
+    "BMW i бере bmwi. Зміниться тільки вибрана база.":
+        "The NBT has several text.db databases. Ukrainian shows only from the one this car's iDrive reads: "
+        "a BMW takes bmw, a BMW i takes bmwi. Only the picked database changes.",
+    "Яку з них читає iDrive, визначити не вдалося.": "Could not tell which one iDrive reads.",
+    "Яку базу змінити?": "Which database to change?",
+    "Базу не вибрано. Нічого не змінено.": "No database picked. Nothing changed.",
 })

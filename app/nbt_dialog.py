@@ -2,6 +2,7 @@
 """The program's own pop-up windows instead of the Windows message boxes.
 
 Same names as in tkinter.messagebox, so the window calls them the same way: showinfo, showerror, askokcancel.
+choose() asks to pick one of several.
 A window in the program's style opens over the darkened program and waits for an answer. Esc is "no"; Enter is
 "yes" except in a dangerous question (danger=True), where only a click on the button counts."""
 import tkinter as tk
@@ -17,6 +18,7 @@ CARD, EDGE, TILE, INK, TEXT = "#17171B", "#3A3A42", "#202026", "#ECECEF", "#C9C9
 WIDTH = 520
 _open = []                                       # the window on screen now, if any
 _fonts = {}
+_picked = {}                                     # one variable per program window, kept for the same reason as fonts
 
 
 def _font(root, name):
@@ -47,7 +49,7 @@ class _Window(tk.Toplevel):
 
 
 class Dialog:
-    def __init__(self, root, title, text, yes, no=None, danger=False, error=False):
+    def __init__(self, root, title, text, yes, no=None, danger=False, error=False, options=()):
         self.root, self.answer = root, False
         accent, hover, ink = (RED, RED_HOVER, "#FFFFFF") if danger or error else (ORANGE, ORANGE_HOVER, ORANGE_INK)
         self.shade = _Window(root, "#000000")
@@ -62,11 +64,28 @@ class Dialog:
                      justify="left", wraplength=WIDTH - 60).pack(fill="x")
         ctk.CTkLabel(inner, text=text, font=_font(root, "text"), text_color=TEXT, anchor="w", justify="left",
                      wraplength=WIDTH - 60, width=WIDTH - 60).pack(fill="x", pady=(10, 20))
+        self.options = {}
+        if options:
+            if root not in _picked:
+                _picked[root] = tk.StringVar(root)
+            self.picked = _picked[root]
+            self.picked.set("")
+        for value, label, enabled in options:
+            button = ctk.CTkRadioButton(inner, text=label, value=value, variable=self.picked, font=_font(root, "text"),
+                                        text_color=INK, text_color_disabled="#77777F", fg_color=accent, hover_color=hover,
+                                        border_color=EDGE, radiobutton_width=20, radiobutton_height=20,
+                                        border_width_unchecked=2, border_width_checked=6,
+                                        state="normal" if enabled else "disabled",
+                                        command=lambda: self.yes.configure(state="normal"))
+            button.pack(fill="x", anchor="w", pady=(0, 14))
+            self.options[value] = button
         row = ctk.CTkFrame(inner, fg_color="transparent")
         row.pack(fill="x")
         self.yes = ctk.CTkButton(row, text=yes, command=lambda: self.close(True), font=_font(root, "yes"), height=42, width=150,
                                  corner_radius=4, fg_color=accent, hover_color=hover, text_color=ink)
         self.yes.pack(side="right")
+        if options:
+            self.yes.configure(state="disabled")  # nothing is picked in advance
         if no:
             self.no = ctk.CTkButton(row, text=no, command=self.close, font=_font(root, "no"), height=42, width=150,
                                     corner_radius=4, fg_color="transparent", hover_color=TILE, border_color=EDGE,
@@ -74,7 +93,7 @@ class Dialog:
             self.no.pack(side="right", padx=(0, 10))
         self.top.bind("<Escape>", lambda e: self.close())
         if not danger:
-            self.top.bind("<Return>", lambda e: self.close(True))
+            self.top.bind("<Return>", lambda e: self.yes.invoke())
         self.follow = root.bind("<Configure>", self._place, add="+")
 
     def _place(self, event=None):
@@ -132,3 +151,9 @@ def showerror(title, text, parent):
 
 def askokcancel(title, text, parent, yes=None, no=None, danger=False, error=False):
     return Dialog(parent, title, text, yes or T("Продовжити"), no or T("Скасувати"), danger, error).show()
+
+
+def choose(title, text, options, parent, yes, danger=False):
+    """options: (value, label, can be picked). -> the picked value, None after "no"."""
+    dialog = Dialog(parent, title, text, yes, T("Скасувати"), danger, options=options)
+    return (dialog.picked.get() or None) if dialog.show() else None
