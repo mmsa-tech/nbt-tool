@@ -112,6 +112,7 @@ localization/             мовні пакети
   scripts/                nbt_textdb.py (розпакувати / запакувати), build_textdb.py (зібрати), тести
   translation/            worklist.json, uk_idx/*.tsv (переклад)
 docs/                     документація UA / EN, схеми, скриншоти
+tools/                    патч Apple Music FIX невеликим скриптом, для встановлення вручну (MIT)
 ```
 
 ## Статус перевірки

@@ -2,7 +2,7 @@
 """
 iPhone / Apple Music fix for the original BMW NBT (iofs-mediabt.so "no iAP over Bluetooth" patch).
 
-Same patch, checksums and on-car steps as https://github.com/mmsa-tech/nbt-iphone-bt-audio-fix,
+Same patch, checksums and on-car steps as docs/en/reference/apple_music_fix.md,
 done over SSH from this program: no PuTTY/plink and no separate Python needed.
 
 Every step is written to the log. Nothing on the head unit is changed unless the library on disk
@@ -18,7 +18,7 @@ from pathlib import Path
 
 from nbt_i18n import T
 
-# ---- patch (identical to patch_mediabt.py in the repo) -------------------------------------------
+# ---- patch (identical to tools/patch_mediabt.py) -------------------------------------------------
 SIZE = 96772
 SHA_ORIG = "0ec8c8f004cc804419ce689a3529793a2f3b41c8ccc107c700209e027c6b0652"
 SHA_PATCHED = "54570c11bf9435a259a3053247fb76665fe551d1f11e7e1376d7a7e865d18cd5"

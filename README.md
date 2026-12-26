@@ -111,6 +111,7 @@ localization/             language packs
   scripts/                nbt_textdb.py (unpack / pack), build_textdb.py (build), tests
   translation/            worklist.json, uk_idx/*.tsv (the translation)
 docs/                     documentation UA / EN, diagrams, screenshots
+tools/                    the Apple Music FIX patch as a small script, for installing by hand (MIT)
 ```
 
 ## Validation status

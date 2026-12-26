@@ -14,6 +14,7 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. It changes vehi
 | Part | License |
 |---|---|
 | MMSA TECH's code, scripts, documentation, diagrams and the Ukrainian translation (`localization/translation/`) | GPL-3.0-only |
+| `tools/patch_mediabt.py`, `docs/en/reference/apple_music_fix.md`, `docs/uk/reference/apple_music_fix.md` | MIT, text in [tools/LICENSE](tools/LICENSE) |
 | Fonts in `app/fonts/` (Exo 2, Inter, JetBrains Mono) | SIL Open Font License 1.1, texts next to the fonts |
 | iDrive app Fault memory in `app/apps_src/` and `app/apps/` from myNBT-iD4-Apps (see below) | GPL-3.0-only, with the attribution below; `faults.db` excepted |
 | BMW AG files, listed below | not covered by the GPL: they belong to BMW AG |
@@ -27,7 +28,7 @@ licensed under the GPL or any other license by MMSA TECH:
 
 - `localization/factory/bmw/text.db`, the factory text database of the NBT;
 - `app/text_uk_slot17_multi.db`, `app/text_uk_inplace_v3.db`, `app/text_bmwi_uk_slot17.db`,
-  `app/text_bmwi_uk_slot2.db`: the factory databases with the Ukrainian translation applied;
+  `app/text_bmwi_uk_slot2.db`, `app/text_bmw_100162018_uk_slot17.db`, `app/text_bmw_100162018_uk_slot2.db`: the factory databases with the Ukrainian translation applied;
 - `app/xdrive_src/hmi-libs/libAppFramework.A.so`, `app/xdrive_src/hmi-libs/libCoreFramework.A.so` and
   `app/xdrive_src/libsys_dsi_base.so.2`: head unit libraries, used only to link the xDrive plugin and helper.
 

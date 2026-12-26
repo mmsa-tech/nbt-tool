@@ -22,7 +22,7 @@
 
 Що втрачається: обкладинки й списки треків на приладці (вони йдуть через iAP).
 
-Той самий патч опубліковано окремо: [mmsa-tech/nbt-iphone-bt-audio-fix](https://github.com/mmsa-tech/nbt-iphone-bt-audio-fix).
+Причина, усі змінені байти і встановлення вручну: **[reference/apple_music_fix.md](reference/apple_music_fix.md)**.
 
 ## Кнопки
 

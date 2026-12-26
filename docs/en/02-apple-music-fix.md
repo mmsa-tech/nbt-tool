@@ -22,7 +22,7 @@ The `io-fs-media_BT` driver loads `/opt/conn/lib/iofs-mediabt.so`. A **57-byte p
 
 What you lose: cover art and track lists in the cluster (they come over iAP).
 
-The same patch is published on its own: [mmsa-tech/nbt-iphone-bt-audio-fix](https://github.com/mmsa-tech/nbt-iphone-bt-audio-fix).
+Why it happens, every patched byte and installing by hand: **[reference/apple_music_fix.md](reference/apple_music_fix.md)**.
 
 ## Buttons
 
