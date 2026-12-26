@@ -392,8 +392,8 @@ print(ru['22616'])    # Настройки
 | Файл | Що | Розмір | POSIX cksum | Вільно (нулі) |
 |---|---|---|---|---|
 | `text.db` (заводський) | оригінал цієї машини | 3 910 403 | **3977605546** | — |
-| `text_uk_slot17_multi.db` | українська замість «Русский» + назва «Українська» в слотах 2, 3, 1, 6, 4 | 3 910 403 | **708759471** | 4 130 байт |
-| `text_uk_inplace_v3.db` | українська замість «English UK» | 3 910 403 | **809060586** | 130 907 байт |
+| `text_uk_slot17_multi.db` | українська замість «Русский» + назва «Українська» в слотах 2, 3, 1, 6, 4 | 3 910 403 | **662512501** | 4 130 байт |
+| `text_uk_inplace_v3.db` | українська замість «English UK» | 3 910 403 | **3696255821** | 130 907 байт |
 
 Як увімкнути в машині: `Settings → Language → «Русский»` (варіант slot17, пункт уже називається «Українська») або `«English UK»` (варіант slot2).
 
@@ -435,12 +435,12 @@ cksum text.db.orig                                   # має бути заво�
 
 # --- на ПК: завантажити новий файл під тимчасовим іменем і одразу перевірити ---
 ssh <опції> root@169.254.199.99 "cat > /fs/sda0/opt/hmi/data/ro/bmw/db/text.db.new && chmod 775 /fs/sda0/opt/hmi/data/ro/bmw/db/text.db.new && cksum /fs/sda0/opt/hmi/data/ro/bmw/db/text.db.new" < text_uk_slot17_multi.db
-#   очікувано: 708759471 3910403   ← якщо інше: rm text.db.new і зупинитися
+#   очікувано: 662512501 3910403   ← якщо інше: rm text.db.new і зупинитися
 
 # --- на магнітолі: заміна НЕ на місці, а через mv (istep лишається заводським) ---
 mv -f text.db.new text.db
 cksum text.db /fs/sda0/repository/istep/opt/hmi/data/ro/bmw/db/text.db
-#   перший: 708759471 3910403, другий (istep): 3977605546 3910403
+#   перший: 662512501 3910403, другий (istep): 3977605546 3910403
 sync; cd /; mount -ur /fs/sda0
 
 # --- перезавантаження NBT, щоб iDrive прочитав тексти ---
@@ -480,8 +480,8 @@ DISK_NEW    = DISK_DIR + "/text.db.new"
 ISTEP       = "/fs/sda0/repository/istep/opt/hmi/data/ro/bmw/db/text.db"
 ORIG_CKSUM  = "3977605546"
 VARIANTS = {
-    "slot17": ("text_uk_slot17_multi.db", "Українська замість «Русский»",   "708759471"),
-    "slot2":  ("text_uk_inplace_v3.db",   "Українська замість «English UK»", "809060586"),
+    "slot17": ("text_uk_slot17_multi.db", "Українська замість «Русский»",   "662512501"),
+    "slot2":  ("text_uk_inplace_v3.db",   "Українська замість «English UK»", "3696255821"),
 }
 ```
 

@@ -53,7 +53,7 @@ import apps_mode
 import enet_diag
 import vpn_link
 
-VERSION = "1.6.6"
+VERSION = "1.6.7"
 HERE = Path(globals().get("__file__") or sys.executable).resolve().parent
 
 ACTIONS = {

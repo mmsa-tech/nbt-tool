@@ -958,6 +958,8 @@ EN.update({
 
 # Save the NBT's text databases to the desktop (1.6.5)
 EN.update({
+    "Переклад із попередньої версії. Щоб оновити, натисни «ЗАЛИТИ УКРАЇНСЬКУ».":
+        "The translation is from an earlier version. Press “FLASH UKRAINIAN” to update it.",
     "Зберегти базу на робочий стіл": "Save the database to the desktop",
     "Збереження бази на робочий стіл": "Saving the database to the desktop",
     "Її можна зберегти кнопкою «Зберегти базу на робочий стіл».":

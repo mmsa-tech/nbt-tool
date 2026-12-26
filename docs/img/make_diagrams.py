@@ -146,8 +146,8 @@ def pipeline(U):
         b += box(x, 100, 168, 92, t, s, acc=a, size=14)
         if i:
             b += arrow(x - 16, 146, x - 2, 146)
-    for i, (t, s) in enumerate([("text_uk_slot17_multi.db", ("замість «Русский»" if U else "instead of Russian") + " · cksum 708759471"),
-                                ("text_uk_inplace_v3.db", ("замість «English UK»" if U else "instead of English UK") + " · cksum 809060586")]):
+    for i, (t, s) in enumerate([("text_uk_slot17_multi.db", ("замість «Русский»" if U else "instead of Russian") + " · cksum 662512501"),
+                                ("text_uk_inplace_v3.db", ("замість «English UK»" if U else "instead of English UK") + " · cksum 3696255821")]):
         y = 240 + i * 70
         b += (f'<rect x="530" y="{y}" width="400" height="56" rx="8" fill="{CARD}" stroke="{OR}"/>'
               + label(546, y + 24, t, TX, "start", 14, True) + label(546, y + 43, s, MU, "start"))

@@ -61,8 +61,8 @@ No TAB / CR / LF inside a text. Keep lengths reasonable, because the NBT screens
 ```
 cd localization
 python scripts/build_textdb.py
-→ build/text_uk_slot17_multi.db   3910403  cksum 708759471
-→ build/text_uk_inplace_v3.db     3910403  cksum 809060586
+→ build/text_uk_slot17_multi.db   3910403  cksum 662512501
+→ build/text_uk_inplace_v3.db     3910403  cksum 3696255821
 ```
 
 What `build_textdb.py` does:
@@ -89,6 +89,14 @@ If the cksum changes, update `PROFILES` in `app/textdb_loc.py` and rebuild the e
 `app/text_bmwi_uk_slot17.db` and `text_bmwi_uk_slot2.db` were built in 1.3.6 from a BMW i database (3 896 933 bytes,
 cksum 2033237895). Keys were matched to the BMW translation, and 1 423 strings stayed in the original language.
 The BMW i factory database and the scripts of that build are not in the repo (that work was done separately; see `app/HANDOFF_1.3.6.md`).
+
+To change single lines in a ready BMW i file, its factory database is not needed (slot, then line numbers of `worklist.json`):
+
+```
+python scripts/update_db.py ../app/text_bmwi_uk_slot17.db build/text_bmwi_uk_slot17.db 17 131 2601
+```
+
+Move the old cksums to `older` of the profile in `app/textdb_loc.py`, so that the app knows a translation installed before.
 
 ## Early scripts
 

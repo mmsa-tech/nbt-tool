@@ -132,6 +132,27 @@ disk(bmw=FACTORY["bmw"])
 result = press("install")
 check("one database: installed without a choice", result["success"] and choices() == 0 and FakeNbt.files[BMW] == UK["bmw"])
 
+# Ukrainian of an earlier version on the NBT. Its file is not in the program any more: the checksum stands for it
+for profile in ("bmw", "bmwi"):
+    path, old = textdb_loc.paths(profile)[0], bytes([7]) * textdb_loc.PROFILES[profile]["size"]
+    known = textdb_loc.PROFILES[profile]["older"]
+    textdb_loc.PROFILES[profile]["older"] = known + (textdb_loc.posix_cksum(old),)
+    disk(**{profile: old})
+    result = press("check")
+    check("%s: earlier Ukrainian is known, an update is offered" % profile, result["success"]
+          and result["state"] == "installed" and "попередньої версії" in app.loc_message.get())
+    result = press("install")
+    check("  without a factory copy it is not touched", not result["success"] and FakeNbt.files[path] == old)
+    FakeNbt.files[path + ".orig"] = FACTORY[profile]
+    result = press("install")
+    check("  updated, the factory copy stays", result["success"] and FakeNbt.files[path] == UK[profile]
+          and FakeNbt.files[path + ".orig"] == FACTORY[profile])
+    disk(**{profile: old})
+    FakeNbt.files[path + ".orig"] = FACTORY[profile]
+    result = press("revert")
+    check("  or taken back to factory", result["success"] and FakeNbt.files[path] == FACTORY[profile])
+    textdb_loc.PROFILES[profile]["older"] = known
+
 for profile, other in (("bmw", "bmwi"), ("bmwi", "bmw")):
     path, rest = textdb_loc.paths(profile)[0], textdb_loc.paths(other)[0]
     disk(**FACTORY)
@@ -223,6 +244,7 @@ source = (Path(__file__).resolve().parent / "textdb_loc.py").read_text(encoding=
 source += nbt_tool.Path(nbt_tool.__file__).read_text(encoding="utf-8").split("def _base_line")[1].split("# ---- tab 4")[0]
 for text in ("Яку базу змінити?", "На NBT кілька баз", "Базу не вибрано. Нічого не змінено.", "заводська", "українська",
              "невідома, змінювати не можна", "iDrive, ймовірно, читає цю", "Вибрана база: %s", "Копіюю %s (%.1f МБ)…",
+             "Переклад із попередньої версії. Щоб оновити, натисни «ЗАЛИТИ УКРАЇНСЬКУ».",
              "Збережено баз: %d. Архів на робочому столі: %s", "На NBT не знайдено жодного text.db."):
     check("English: " + text, text in nbt_i18n.EN and text in source)
 app.close()

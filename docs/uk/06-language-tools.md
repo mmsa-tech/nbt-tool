@@ -61,8 +61,8 @@ python scripts/nbt_textdb.py factory/bmw/text.db --output slots
 ```
 cd localization
 python scripts/build_textdb.py
-→ build/text_uk_slot17_multi.db   3910403  cksum 708759471
-→ build/text_uk_inplace_v3.db     3910403  cksum 809060586
+→ build/text_uk_slot17_multi.db   3910403  cksum 662512501
+→ build/text_uk_inplace_v3.db     3910403  cksum 3696255821
 ```
 
 Що робить `build_textdb.py`:
@@ -89,6 +89,14 @@ python -m unittest scripts/test_textdb.py
 Файли `app/text_bmwi_uk_slot17.db` і `text_bmwi_uk_slot2.db` зібрано в 1.3.6 з бази BMW i (3 896 933 байти,
 cksum 2033237895). Ключі зіставлено з перекладом BMW, 1 423 рядки лишились мовою оригіналу.
 Заводської бази BMW i і скриптів цієї збірки в репо немає (робилося окремо, див. `app/HANDOFF_1.3.6.md`).
+
+Щоб змінити окремі рядки в готовому файлі BMW i, заводська база не потрібна (слот, далі номери рядків `worklist.json`):
+
+```
+python scripts/update_db.py ../app/text_bmwi_uk_slot17.db build/text_bmwi_uk_slot17.db 17 131 2601
+```
+
+Старі cksum перенось у `older` профілю в `app/textdb_loc.py`, щоб програма впізнавала вже встановлений переклад.
 
 ## Ранні скрипти
 

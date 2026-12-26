@@ -23,16 +23,18 @@ PROFILES = {
     "bmw": {
         "name": "BMW", "size": 3910403, "factory": "3977605546",
         "variants": {
-            "slot17": ("text_uk_slot17_multi.db", "708759471"),
-            "slot2": ("text_uk_inplace_v3.db", "809060586"),
+            "slot17": ("text_uk_slot17_multi.db", "662512501"),
+            "slot2": ("text_uk_inplace_v3.db", "3696255821"),
         },
+        "older": ("708759471", "809060586"),         # our own files of 1.3.6 - 1.6.6: can be updated and taken back
     },
     "bmwi": {
         "name": "BMW i", "size": 3896933, "factory": "2033237895",
         "variants": {
-            "slot17": ("text_bmwi_uk_slot17.db", "1523555345"),
-            "slot2": ("text_bmwi_uk_slot2.db", "1714953944"),
+            "slot17": ("text_bmwi_uk_slot17.db", "1257450840"),
+            "slot2": ("text_bmwi_uk_slot2.db", "1180402354"),
         },
+        "older": ("1523555345", "1714953944"),
     },
 }
 
@@ -107,7 +109,15 @@ def classify(profile, value):
     for _, checksum in p["variants"].values():
         if value == (checksum, p["size"]):
             return "installed"
+    if is_older(profile, value):
+        return "installed"
     return "other"
+
+
+def is_older(profile, value):
+    """Ukrainian from an earlier version of the program."""
+    p = PROFILES[profile]
+    return value in [(checksum, p["size"]) for checksum in p["older"]]
 
 
 def brand_from_process(line):
@@ -250,8 +260,10 @@ class TextDbLoc:
             return {"success": True, "state": "several", "bases": bases,
                     "message": T("На NBT кілька баз text.db. Перед записом програма спитає, яку змінювати.")}
         profile, state, backup = bases[0]["profile"], bases[0]["state"], bases[0]["backup"]
-        return {"success": True, "state": state, "backup": backup,
-                "profile": profile, "message": "Визначено %s." % PROFILES[profile]["name"]}
+        message = "Визначено %s." % PROFILES[profile]["name"]
+        if is_older(profile, bases[0]["value"]):
+            message += " " + T("Переклад із попередньої версії. Щоб оновити, натисни «ЗАЛИТИ УКРАЇНСЬКУ».")
+        return {"success": True, "state": state, "backup": backup, "profile": profile, "message": message}
 
     def save(self):
         """Copy the databases of this NBT into one zip on the desktop, unknown ones too. Reads only, the NBT disk is not touched.

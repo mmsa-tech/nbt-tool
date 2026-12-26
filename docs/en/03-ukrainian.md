@@ -11,8 +11,8 @@ There is no Ukrainian slot. NBT Tool **replaces one language**, and the other 32
 
 | Variant | Slot | What you get in the car | File | cksum |
 |---|---|---|---|---|
-| **«Русский» → Ukrainian** (recommended) | 17 | Settings → Language → «Українська» (the name is changed in 5 list languages) | `text_uk_slot17_multi.db` | 708759471 |
-| «English UK» → Ukrainian | 2 | choose «English UK» → Ukrainian interface | `text_uk_inplace_v3.db` | 809060586 |
+| **«Русский» → Ukrainian** (recommended) | 17 | Settings → Language → «Українська» (the name is changed in 5 list languages) | `text_uk_slot17_multi.db` | 662512501 |
+| «English UK» → Ukrainian | 2 | choose «English UK» → Ukrainian interface | `text_uk_inplace_v3.db` | 3696255821 |
 
 Both files are **exactly the size** of the factory one (3 910 403 bytes), so the replacement is a simple file swap,
 with nothing moving inside the firmware image.
