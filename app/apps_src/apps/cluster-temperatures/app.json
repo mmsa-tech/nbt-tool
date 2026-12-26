@@ -1,0 +1,11 @@
+{
+  "name": "Cluster temperatures",
+  "description": "Oil and coolant temperature in the 6WA instrument cluster, under the rev counter, by itself at every start; not on the head-up display; steps aside while a route is shown.",
+  "order": 11,
+  "license": "GPL-3.0-only",
+  "authors": [
+    {
+      "name": "MMSA TECH"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- one page over the whole screen (property 24 = 3); every row is a list of one row that the page fills.
+     Property 6: the columns' widths; 2: not selectable; 10: the row's height -->
+<pluginApps>
+  <pluginApp applicationType="VehicleInformation" applicationWeight="210" text="Cluster temperatures">
+    <entryButton id="1" action="2" model="3"/>
+    <actions>
+      <hmiAction id="2" target="110"/>
+      <raAction id="120"/>
+      <raAction id="121"/>
+      <raAction id="122"/>
+    </actions>
+    <models>
+      <textIdModel id="3" textId="1" preinst="false"/>
+      <raListModel id="130"/>
+      <raListModel id="131"/>
+      <raListModel id="132"/>
+      <raListModel id="133"/>
+      <raListModel id="134"/>
+    </models>
+    <events/>
+    <hmiStates>
+      <hmiState id="110" textModel="3" text="Cluster temperatures">
+        <properties><property id="24" value="3"/></properties>
+        <components>
+          <list id="140" model="130"><properties><property id="6" value="41,*"/><property id="2" value="false"/></properties></list>
+          <separator id="141"/>
+          <list id="142" model="134"><properties><property id="6" value="41,*"/><property id="2" value="false"/></properties></list>
+          <list id="143" model="131" action="120"><properties><property id="6" value="41,330,*"/></properties></list>
+          <list id="144" model="132" action="121"><properties><property id="6" value="41,330,*"/></properties></list>
+          <list id="145" model="134"><properties><property id="6" value="41,*"/><property id="2" value="false"/></properties></list>
+          <separator id="146"/>
+          <list id="147" model="133" action="122"><properties><property id="6" value="41,330,*"/><property id="10" value="40"/></properties></list>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

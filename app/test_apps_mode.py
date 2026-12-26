@@ -109,8 +109,8 @@ def main():
     plugin_ids.read.__defaults__ = (plugin_ids.PLUGINS, (root + "/ro", root + "/missing"))
     lines.clear()
     r = apps_mode.run_operation("ids", ctx, lines.append)
-    check("ids: taken and free", r["success"] and "3, 211, 216, 217, 223, 225, 226, 227, 228, 500, 501, 503" in r["message"]
-          and "502, 504, 505, 506, 507" in r["message"])
+    check("ids: taken and free", r["success"] and "3, 211, 216, 217, 223, 225, 226, 227, 228, 500, 501, 502, 503" in r["message"]
+          and "504, 505, 506, 507, 508" in r["message"])
     check("ids: double shown", any("211" in l and "Aacp, Old" in l for l in lines))
     check("ids: stock marked, plugin without an id listed", any("Stock (" in l for l in lines)
           and any("NoId" in l for l in lines))

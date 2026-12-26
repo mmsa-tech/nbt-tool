@@ -14,7 +14,7 @@ from nbt_i18n import T
 PLUGINS = "/var/opt/hmi/data/rw/Plugins"
 STOCK = ("/opt/hmi/data/ro/Plugins", "/opt/hmi/data/ro/app/hmisettings/Plugins")
 FIRST_OWN = 500
-OWN = {"NbtXdMode": 500, "FaultCodes": 501}
+OWN = {"NbtXdMode": 500, "FaultCodes": 501, "ClusterTemps": 502}
 MARK = "@@NBTID "
 
 

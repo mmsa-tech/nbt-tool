@@ -22,7 +22,8 @@ from imports_check import check, needed
 
 LOG_NAMES = {"boost-sport": "boost-sport", "acceleration-timer": "acceleration-timer", "trip-and-fuel": "trip-and-fuel",
              "engine-temperatures": "temperatures", "tuning-health": "tuning-health", "xdrive": "xdrive",
-             "fault-codes": "fault-codes", "engine-n20": "engine-n20"}
+             "fault-codes": "fault-codes", "engine-n20": "engine-n20",
+             "cluster-temperatures": "cluster-temperatures"}
 # folder, plugin, build output; the Etch connector id is in the manifest
 APPS = [
     ("boost-sport", "BoostSport", "build/boost-sport/page/payload"),
@@ -33,6 +34,7 @@ APPS = [
     ("xdrive", "XDrive", "build/xdrive/page/payload"),
     ("fault-codes", "FaultCodes", "build/fault-codes/payload"),
     ("engine-n20", "EngineN20", "build/engine-n20/page/payload"),
+    ("cluster-temperatures", "ClusterTemps", "build/cluster-temperatures/payload"),
 ]
 # the values each app's reader table reads, in its order, and the tables its built-in values come from
 # (platform/ecu-profiles, as myNBT's installer/channels.js and sport-channels.js give them)

@@ -4,7 +4,7 @@
 
 <img src="../img/en_tab4_apps.png" width="820">
 
-This tab puts pages on the NBT that open straight from the iDrive menu. There is one app now, **Fault memory**: the faults
+This tab puts pages on the NBT that open straight from the iDrive menu. The main one is **Fault memory**: the faults
 of every control unit in the car, with descriptions. In the car it needs neither ENET nor an OBD adapter: the NBT asks the
 units itself over the MOST bus.
 
@@ -60,9 +60,24 @@ The DIDs come from the MEVD17.2.4 (N20) table. The N26 / N20 MEVD17.2.5 table ha
 some values; those fields show "n/a". `--` means not received yet or too old. In split screen the right column
 is hidden.
 
+## Cluster temperatures: oil and coolant in the instrument cluster
+
+The line "Oil 97°  H2O 92°" at the bottom right of a **6WA** cluster, under the rev counter. **Not checked in a car**, only
+in the emulator.
+
+- **Switch on:** Vehicle information → Cluster temperatures → **On**. From then on it starts by itself with the NBT.
+- **Test picture** shows a sample (102 and 95) for 10 seconds, also while the app is off.
+- **The head-up display** does not show the values; nothing has to be switched off there.
+- **A route comes first:** while BMW's navigation or the phone (nbt-aacp) guides, the values go and come back after it.
+- No fresh value for 5 seconds: dashes.
+- The app writes nothing to control units: the temperatures come from iDrive's own data.
+- Other clusters (6WB, a 6WA with one line for the street) may not show the values.
+
+![The cluster and the head-up display in the emulator](../img/cluster_temperatures.png)
+
 ## Plugin ids
 
-Every iDrive plugin has an id. Ours start at 500: **xDrive mode is 500, Fault memory is 501**.
+Every iDrive plugin has an id. Ours start at 500: **xDrive mode is 500, Fault memory is 501, Cluster temperatures is 502**.
 The **"Plugin ids"** button shows which ids are taken on this NBT, by which plugin, and which are free. It only reads.
 
 Equal ids do not disturb the NBT itself: iDrive does not use the id of normal plugins (seen in iDrive's code, checked in
