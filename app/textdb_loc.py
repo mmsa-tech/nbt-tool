@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Ukrainian localization for recognized BMW and BMW i NBT text databases."""
+import ctypes
+import os
 import re
 import sys
 import time
@@ -32,6 +34,9 @@ PROFILES = {
         },
     },
 }
+
+# "Save to the desktop" only reads, so it takes every brand folder iDrive knows, supported or not.
+BRANDS = ("bmw", "bmwi", "mini", "rr")
 
 _CRC_TABLE = None
 
@@ -77,6 +82,15 @@ def textdb_backup_dir():
     path = backup_directory().parent / "textdb_backups"
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def desktop_dir():
+    """The user's desktop, also when OneDrive has moved it."""
+    if os.name == "nt":
+        buffer = ctypes.create_unicode_buffer(260)
+        if ctypes.windll.shell32.SHGetFolderPathW(None, 0x10, None, 0, buffer) == 0 and Path(buffer.value).is_dir():
+            return Path(buffer.value)
+    return Path.home() / "Desktop"
 
 
 def paths(profile):
@@ -138,7 +152,8 @@ class TextDbLoc:
             bases.append({"profile": profile, "value": value, "state": state, "active": False})
         if not any(b["state"] != "other" for b in bases):
             detail = "; ".join("%s (%s)" % (paths(b["profile"])[0], fmt(b["value"])) for b in bases)
-            raise FixError("Невідома база. Встановлення заблоковано. " + (detail or "файлів BMW / BMW i не знайдено"))
+            raise FixError("Невідома база. Встановлення заблоковано. " + (detail or "файлів BMW / BMW i не знайдено") +
+                           (" " + T("Її можна зберегти кнопкою «Зберегти базу на робочий стіл».") if bases else ""))
         if len(bases) > 1:
             active = self._active_brand()
             for base in bases:
@@ -236,6 +251,41 @@ class TextDbLoc:
         profile, state, backup = bases[0]["profile"], bases[0]["state"], bases[0]["backup"]
         return {"success": True, "state": state, "backup": backup,
                 "profile": profile, "message": "Визначено %s." % PROFILES[profile]["name"]}
+
+    def save(self):
+        """Copy the databases of this NBT to the desktop, unknown ones too. Reads only, the NBT disk is not touched.
+
+        The .orig and istep copies are taken as well when they differ from the current file: one of them may be the
+        factory database of a car whose text.db was changed before."""
+        found, listed = [], []
+        for brand in BRANDS:
+            for kind, path in zip(("", "_orig", "_istep"), paths(brand)):
+                if not self.sh.exists(path):
+                    continue
+                value = self._checksum(path)
+                if value is None:
+                    raise FixError("Не вдалося прочитати контрольну суму %s." % path)
+                listed.append((path, value))
+                if not any(value == v for _, _, v in found):
+                    found.append(("text_%s%s_%s.db" % (brand, kind, value[0]), path, value))
+        if not found:
+            raise FixError(T("На NBT не знайдено жодного text.db."))
+        folder = desktop_dir() / ("NBT_text_db_" + datetime.now().strftime("%Y%m%d-%H%M%S"))
+        folder.mkdir(parents=True)
+        for name, path, value in found:
+            self.log(T("Копіюю %s (%.1f МБ)…") % (path, value[1] / 1e6))
+            data = self.sh.read_file(path)
+            if (posix_cksum(data), len(data)) != value:
+                raise FixError(T("Копія %s не збіглася з файлом на NBT. Спробуй ще раз.") % path)
+            (folder / name).write_bytes(data)
+            saved = (folder / name).read_bytes()
+            if (posix_cksum(saved), len(saved)) != value:
+                raise FixError(T("Копія на ПК не пройшла перевірку: %s") % (folder / name))
+            self.log("✔ %s · %s" % (name, fmt(value)))
+        (folder / "info.txt").write_text(
+            "".join("%s  %s\n" % (fmt(value), path) for path, value in listed), encoding="utf-8")
+        return {"success": True, "state": None, "saved": str(folder),
+                "message": T("Збережено файлів: %d. Тека на робочому столі: %s") % (len(found), folder.name)}
 
     def install(self):
         profile, current, state = self._detect()

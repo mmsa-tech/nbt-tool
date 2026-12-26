@@ -170,13 +170,57 @@ except textdb_loc.FixError:
     refused = True
 check("an unknown database is refused by the engine too", refused and not writes())
 
+# --- save to the desktop -------------------------------------------------------------------------------
+DESK = Path(tempfile.mkdtemp(prefix="nbt-desktop-test-"))
+check("the real desktop is found", textdb_loc.desktop_dir().is_dir())
+textdb_loc.desktop_dir = lambda: DESK
+
+
+def save():
+    before = set(DESK.iterdir())
+    result = press("save")
+    new = [d for d in DESK.iterdir() if d not in before]
+    return result, {f.name: f.read_bytes() for d in new for f in d.iterdir()}
+
+
+odd = b"another version" * 1000
+disk(bmw=odd)
+app.loc_state.put("Заводський (сток)")
+kept = dict(FakeNbt.files)
+result, files = save()
+name = "text_bmw_%s.db" % textdb_loc.posix_cksum(odd)
+check("save: an unknown database is copied whole, without a question", result["success"] and not SHOWN
+      and files.get(name) == odd and set(files) == {name, "info.txt"})
+check("  the NBT is only read, the state line stays", FakeNbt.files == kept and not FakeNbt.commands
+      and app.loc_state.key == "Заводський (сток)" and not app.busy)
+check("  info.txt has the path and the sum", BMW.encode() in files["info.txt"])
+time.sleep(1.1)                                  # the folder's name has seconds
+disk(bmw=odd, mini=b"mini")
+FakeNbt.files[BMW + ".orig"] = odd
+FakeNbt.files[textdb_loc.paths("bmw")[2]] = FACTORY["bmw"]
+result, files = save()
+check("save: the differing istep copy and MINI too, an equal .orig once", result["success"] and len(files) == 4
+      and files.get("text_bmw_istep_3977605546.db") == FACTORY["bmw"] and b"mini" in files.values())
+time.sleep(1.1)
+FakeNbt.read_file, real_read = (lambda self, path: self.files[path][:-1]), FakeNbt.read_file
+result, files = save()
+FakeNbt.read_file = real_read
+check("save: a cut transfer is refused and leaves no database file", not result["success"] and not files)
+disk()
+result, files = save()
+check("save: nothing on the NBT", not result["success"] and not files)
+disk(bmw=odd)
+result = press("install")
+check("the refusal names the button", "Зберегти базу" in result["message"] and not writes())
+
 brand = textdb_loc.brand_from_process
 check("brand: none given is bmw, a value is read, a bare option or no process says nothing",
       (brand(HMI), brand(HMI + " -brand=bmwi"), brand(HMI + " -brand -h"), brand("")) == ("bmw", "bmwi", None, None))
 source = (Path(__file__).resolve().parent / "textdb_loc.py").read_text(encoding="utf-8")
 source += nbt_tool.Path(nbt_tool.__file__).read_text(encoding="utf-8").split("def _base_line")[1].split("# ---- tab 4")[0]
 for text in ("Яку базу змінити?", "На NBT кілька баз", "Базу не вибрано. Нічого не змінено.", "заводська", "українська",
-             "невідома, змінювати не можна", "iDrive, ймовірно, читає цю", "Вибрана база: %s"):
+             "невідома, змінювати не можна", "iDrive, ймовірно, читає цю", "Вибрана база: %s", "Копіюю %s (%.1f МБ)…",
+             "Збережено файлів: %d. Тека на робочому столі: %s", "На NBT не знайдено жодного text.db."):
     check("English: " + text, text in nbt_i18n.EN and text in source)
 app.close()
 print("%d failed" % len(FAILED))

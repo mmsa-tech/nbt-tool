@@ -53,7 +53,7 @@ import apps_mode
 import enet_diag
 import vpn_link
 
-VERSION = "1.6.4"
+VERSION = "1.6.5"
 HERE = Path(globals().get("__file__") or sys.executable).resolve().parent
 
 ACTIONS = {
@@ -97,6 +97,7 @@ LOC_ACTIONS = {
     "install": "Встановлення української",
     "check": "Перевірка локалізації",
     "revert": "Повернення заводського text.db",
+    "save": "Збереження бази на робочий стіл",
 }
 
 # ---- iDrive palette (design variant 2) ------------------------------------------------------------
@@ -1071,6 +1072,9 @@ class NbtToolWindow:
         holder, b = self._button(inner, "list", "Перевірити стан", lambda: self.start_loc("check"))
         holder.pack(fill="x", pady=(0, 6))
         self.loc_buttons.append(b)
+        holder, b = self._button(inner, "list", "Зберегти базу на робочий стіл", lambda: self.start_loc("save"))
+        holder.pack(fill="x", pady=(0, 6))
+        self.loc_buttons.append(b)
         holder, self.loc_install_button = self._button(inner, "primary", "ЗАЛИТИ УКРАЇНСЬКУ",
                                                        lambda: self.start_loc("install"))
         holder.pack(fill="x", pady=(0, 8))
@@ -1887,7 +1891,7 @@ class NbtToolWindow:
                 return
         self.result = None
         self.save_result_button.configure(state="disabled")
-        if operation != "check":
+        if operation not in ("check", "save"):
             self.loc_state.put("Виконується…")
             self.loc_dot.configure(fg=D_AMBER)
         self.loc_message.put(LOC_ACTIONS[operation] + "…")
@@ -1905,6 +1909,12 @@ class NbtToolWindow:
         self.save_result_button.configure(state="normal")
         if result.get("choose"):
             self._choose_base(operation, result["choose"])
+            return
+        if operation == "save":                  # only a copy: the state shown above stays as it was
+            self._append_log(("✔ " if result.get("success") else "✖ ") + result.get("message", ""))
+            self.loc_message.put("%s", result.get("message", ""))
+            self.status_bar.put("Готово")
+            self._after_operation(result)
             return
         state = result.get("state")
         if state == "several":

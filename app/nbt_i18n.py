@@ -955,3 +955,16 @@ EN.update({
     "Яку базу змінити?": "Which database to change?",
     "Базу не вибрано. Нічого не змінено.": "No database picked. Nothing changed.",
 })
+
+# Save the NBT's text databases to the desktop (1.6.5)
+EN.update({
+    "Зберегти базу на робочий стіл": "Save the database to the desktop",
+    "Збереження бази на робочий стіл": "Saving the database to the desktop",
+    "Її можна зберегти кнопкою «Зберегти базу на робочий стіл».":
+        "“Save the database to the desktop” keeps a copy of it.",
+    "На NBT не знайдено жодного text.db.": "No text.db was found on the NBT.",
+    "Копіюю %s (%.1f МБ)…": "Copying %s (%.1f MB)…",
+    "Копія %s не збіглася з файлом на NBT. Спробуй ще раз.": "The copy of %s differs from the file on the NBT. Try again.",
+    "Копія на ПК не пройшла перевірку: %s": "The copy on the PC failed its check: %s",
+    "Збережено файлів: %d. Тека на робочому столі: %s": "Files saved: %d. Folder on the desktop: %s",
+})
