@@ -13,23 +13,32 @@ from pathlib import Path
 from nbt_i18n import T
 from mediabt_fix import NbtShell, FixError, backup_directory, parse_cksum, fmt
 
-# Each profile describes one verified factory database and its derived files.
-# Paths are restricted to these profiles. Unknown databases are never written.
+# Each profile describes one verified factory database and its derived files. Two profiles may share a folder of the
+# NBT: the same database of two software versions; the checksum tells which one it is.
+# Paths are restricted to these folders. Unknown databases are never written.
 VARIANTS = {
     "slot17": "Українська замість «Русский»",
     "slot2": "Українська замість «English UK»",
 }
 PROFILES = {
     "bmw": {
-        "name": "BMW", "size": 3910403, "factory": "3977605546",
+        "name": "BMW", "folder": "bmw", "size": 3910403, "factory": "3977605546",
         "variants": {
             "slot17": ("text_uk_slot17_multi.db", "662512501"),
             "slot2": ("text_uk_inplace_v3.db", "3696255821"),
         },
         "older": ("708759471", "809060586"),         # our own files of 1.3.6 - 1.6.6: can be updated and taken back
     },
+    "bmw_a": {                                                             # 4 tyre pressure messages fewer than "bmw"
+        "name": "BMW", "folder": "bmw", "size": 3906901, "factory": "100162018",
+        "variants": {
+            "slot17": ("text_bmw_100162018_uk_slot17.db", "2250643155"),
+            "slot2": ("text_bmw_100162018_uk_slot2.db", "1515105451"),
+        },
+        "older": (),
+    },
     "bmwi": {
-        "name": "BMW i", "size": 3896933, "factory": "2033237895",
+        "name": "BMW i", "folder": "bmwi", "size": 3896933, "factory": "2033237895",
         "variants": {
             "slot17": ("text_bmwi_uk_slot17.db", "1257450840"),
             "slot2": ("text_bmwi_uk_slot2.db", "1180402354"),
@@ -97,9 +106,23 @@ def desktop_dir():
 
 
 def paths(profile):
-    relative = "/opt/hmi/data/ro/%s/db/text.db" % profile
+    return folder_paths(PROFILES[profile]["folder"])
+
+
+def folder_paths(folder):
+    relative = "/opt/hmi/data/ro/%s/db/text.db" % folder
     disk = "/fs/sda0" + relative
     return disk, disk + ".orig", "/fs/sda0/repository/istep" + relative
+
+
+def recognise(folder, value):
+    """-> (profile, state) of the database found in this folder; an unknown one gets the folder's first profile."""
+    known = [profile for profile, p in PROFILES.items() if p["folder"] == folder]
+    for profile in known:
+        state = classify(profile, value)
+        if state != "other":
+            return profile, state
+    return known[0], "other"
 
 
 def classify(profile, value):
@@ -151,14 +174,14 @@ class TextDbLoc:
     def _scan(self):
         """Every BMW / BMW i database on the disk: [{"profile", "value", "state", "active"}]"""
         bases = []
-        for profile in PROFILES:
-            disk, _, _ = paths(profile)
+        for folder in dict.fromkeys(p["folder"] for p in PROFILES.values()):
+            disk, _, _ = folder_paths(folder)
             if not self.sh.exists(disk):
                 continue
             value = self._checksum(disk)
             if value is None:
                 raise FixError("Не вдалося прочитати контрольну суму %s." % disk)
-            state = classify(profile, value)
+            profile, state = recognise(folder, value)
             self.log("%s: %s · %s" % (PROFILES[profile]["name"], fmt(value), state))
             bases.append({"profile": profile, "value": value, "state": state, "active": False})
         if not any(b["state"] != "other" for b in bases):
@@ -168,7 +191,7 @@ class TextDbLoc:
         if len(bases) > 1:
             active = self._active_brand()
             for base in bases:
-                base["active"] = base["profile"] == active
+                base["active"] = PROFILES[base["profile"]]["folder"] == active
         return bases
 
     def _active_brand(self):
@@ -272,7 +295,7 @@ class TextDbLoc:
         factory database of a car whose text.db was changed before."""
         found, listed = [], []
         for brand in BRANDS:
-            for kind, path in zip(("", "_orig", "_istep"), paths(brand)):
+            for kind, path in zip(("", "_orig", "_istep"), folder_paths(brand)):
                 if not self.sh.exists(path):
                     continue
                 value = self._checksum(path)

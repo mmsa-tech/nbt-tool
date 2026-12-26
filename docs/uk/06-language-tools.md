@@ -98,6 +98,12 @@ python scripts/update_db.py ../app/text_bmwi_uk_slot17.db build/text_bmwi_uk_slo
 
 Старі cksum перенось у `older` профілю в `app/textdb_loc.py`, щоб програма впізнавала вже встановлений переклад.
 
+Для іншої заводської бази BMW (її самої в репо немає) збірка повна, з її файла:
+
+```
+python scripts/build_textdb.py <text.db> bmw_100162018
+```
+
 ## Ранні скрипти
 
 `scripts/history/`: перші складальники (`assemble_*.py`) і експеримент із записом прямо в образ прошивки IFS

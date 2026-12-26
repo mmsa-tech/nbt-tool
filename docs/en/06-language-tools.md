@@ -98,6 +98,12 @@ python scripts/update_db.py ../app/text_bmwi_uk_slot17.db build/text_bmwi_uk_slo
 
 Move the old cksums to `older` of the profile in `app/textdb_loc.py`, so that the app knows a translation installed before.
 
+For another factory BMW database (not in the repo itself) the build is a full one, from its own file:
+
+```
+python scripts/build_textdb.py <text.db> bmw_100162018
+```
+
 ## Early scripts
 
 `scripts/history/` holds the first assemblers (`assemble_*.py`) and an experiment writing straight into the IFS firmware image

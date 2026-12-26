@@ -24,6 +24,7 @@ The app identifies the database by path, size and cksum. No VIN is needed.
 | Profile | Path on the NBT | Factory size | Factory cksum |
 |---|---|---|---|
 | BMW | `/fs/sda0/opt/hmi/data/ro/bmw/db/text.db` | 3 910 403 | 3977605546 |
+| BMW (without 4 tyre pressure messages) | the same | 3 906 901 | 100162018 |
 | BMW i | `/fs/sda0/opt/hmi/data/ro/bmwi/db/text.db` | 3 896 933 | 2033237895 |
 
 An unknown database (another software version, someone else's translation) is **never written**.

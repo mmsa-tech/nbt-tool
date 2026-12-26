@@ -254,8 +254,8 @@ def serialize(recs_by_slot, payload_bytes, orig_size):
     return bytes(buf), used
 
 
-def build(target_slot, relabel_slots_priority, out_name):
-    data = open(ORIG, "rb").read()
+def build(target_slot, relabel_slots_priority, out_name, factory=ORIG):
+    data = open(factory, "rb").read()
     recs = blocks(data)
     by = {b['slot']: b for b in recs}
     orig_size = len(data)
@@ -331,6 +331,10 @@ def posix_cksum(data):
 
 if __name__ == "__main__":
     EURO = [2, 3, 1, 6, 4, 5, 14, 18, 8, 30, 31, 32, 23, 19, 20, 21, 27, 28, 29]
+    if len(sys.argv) > 1:      # another factory text.db: build_textdb.py <text.db> <name> -> text_<name>_uk_slot17.db, .._slot2.db
+        for slot, others in ((2, []), (17, EURO)):
+            print(build(slot, others, "text_%s_uk_slot%d.db" % (sys.argv[2], slot), sys.argv[1]), flush=True)
+        sys.exit()
     r17 = build(17, EURO, "text_uk_slot17_multi.db")
     print("slot17_multi:", r17)
     r2 = build(2, [], "text_uk_inplace_v3.db")

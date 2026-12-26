@@ -53,7 +53,7 @@ import apps_mode
 import enet_diag
 import vpn_link
 
-VERSION = "1.6.7"
+VERSION = "1.6.8"
 HERE = Path(globals().get("__file__") or sys.executable).resolve().parent
 
 ACTIONS = {
@@ -1950,7 +1950,8 @@ class NbtToolWindow:
     def _base_line(base):
         """BMW i · ro/bmwi/db/text.db · factory"""
         state = T({"installed": "українська", "orig": "заводська"}.get(base["state"], "невідома, змінювати не можна"))
-        line = "%s · ro/%s/db/text.db · %s" % (textdb_loc.PROFILES[base["profile"]]["name"], base["profile"], state)
+        line = "%s · ro/%s/db/text.db · %s" % (textdb_loc.PROFILES[base["profile"]]["name"],
+                                                  textdb_loc.PROFILES[base["profile"]]["folder"], state)
         return line + (" · " + T("iDrive, ймовірно, читає цю") if base["active"] else "")
 
     def _show_bases(self, bases):

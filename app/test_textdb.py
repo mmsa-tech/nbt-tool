@@ -26,6 +26,13 @@ if os.environ.get("NBT_TEST_BMWI_DB"):
 else:                                            # the checksum of the factory file is all the program looks at
     FACTORY["bmwi"] = bytes(textdb_loc.PROFILES["bmwi"]["size"])
     textdb_loc.PROFILES["bmwi"].update(factory=textdb_loc.posix_cksum(FACTORY["bmwi"]))
+# the other BMW version is not in the repo: NBT_TEST_BMW_A_DB=<its factory file>, or a stand-in with its own checksum
+SECOND = textdb_loc.PROFILES["bmw_a"]
+if os.environ.get("NBT_TEST_BMW_A_DB"):
+    FACTORY_A = Path(os.environ["NBT_TEST_BMW_A_DB"]).read_bytes()
+else:
+    FACTORY_A = bytes(SECOND["size"])
+    SECOND.update(factory=textdb_loc.posix_cksum(FACTORY_A))
 HMI = "159793 /opt/hmi/bin/zipped/HmiMain3D -c -ro -rw -sp -vp -cp -iba1 -iba2 -h -z"
 
 
@@ -87,7 +94,7 @@ REAL = nbt_dialog.Dialog.show
 
 
 def disk(**bases):
-    FakeNbt.files = {textdb_loc.paths(p)[0]: data for p, data in bases.items()}
+    FakeNbt.files = {textdb_loc.folder_paths(p)[0]: data for p, data in bases.items()}
     FakeNbt.commands = []
 
 
@@ -131,6 +138,29 @@ writes = lambda: [c for c in FakeNbt.commands if re.match(r"mv|cp|mount -uw|cat 
 disk(bmw=FACTORY["bmw"])
 result = press("install")
 check("one database: installed without a choice", result["success"] and choices() == 0 and FakeNbt.files[BMW] == UK["bmw"])
+
+# the second BMW version lies in the same folder; the checksum tells them apart
+disk(bmw=FACTORY_A)
+result = press("check")
+check("second BMW database: known, factory", result["success"] and (result["profile"], result["state"]) == ("bmw_a", "orig"))
+for variant in ("slot2", "slot17"):
+    app.loc_variant.set(variant)
+    result = press("install")
+    check("  %s: gets its own Ukrainian, not the other one's" % variant, result["success"] and choices() == 0
+          and FakeNbt.files[BMW] == textdb_loc.load_variant(variant, "bmw_a")[0] and len(FakeNbt.files[BMW]) == 3906901)
+check("  its factory copy is kept", FakeNbt.files[BMW + ".orig"] == FACTORY_A)
+FakeNbt.files[BMW + ".orig"] = FACTORY["bmw"]
+result = press("revert")
+check("  the factory copy of the other version is refused", not result["success"]
+      and FakeNbt.files[BMW] == textdb_loc.load_variant("slot17", "bmw_a")[0])
+FakeNbt.files[BMW + ".orig"] = FACTORY_A
+result = press("revert")
+check("  back to factory", result["success"] and FakeNbt.files[BMW] == FACTORY_A)
+disk(bmw=FACTORY_A, bmwi=FACTORY["bmwi"])
+result = press("install", pick("bmw_a"))
+check("  beside a BMW i one: asked, only it is changed", result["success"] and choices() == 1
+      and "ro/bmw/db" in STATE["labels"]["bmw_a"] and "ймовірно" in STATE["labels"]["bmw_a"]
+      and FakeNbt.files[BMW] == textdb_loc.load_variant("slot17", "bmw_a")[0] and FakeNbt.files[BMWI] == FACTORY["bmwi"])
 
 # Ukrainian of an earlier version on the NBT. Its file is not in the program any more: the checksum stands for it
 for profile in ("bmw", "bmwi"):
