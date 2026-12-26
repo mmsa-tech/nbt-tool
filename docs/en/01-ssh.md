@@ -40,7 +40,8 @@ The full analysis (seed → key, constants, a real capture): **[reference/ssh_un
 
 ## Over a VPN
 
-The car is connected to another PC and NBT Tool runs on yours. The PC at the car runs **e.d.s://remote** (a separate program, not published yet, coming soon); any VPN links them.
+The car is connected to another PC and NBT Tool runs on yours. The PC at the car runs **[e.d.s://remote](https://github.com/mmsa-tech/e.d.s-remote)** (a separate program,
+[download](https://github.com/mmsa-tech/e.d.s-remote/releases/latest)); any VPN links them. Tested in a real car.
 
 1. At the car: cable, ignition, VPN, press "Start port forwarding" in e.d.s://remote.
 2. On your PC: FIND CAR. If the VPN drops broadcasts, type the address that e.d.s://remote shows into "ENET GATEWAY" and

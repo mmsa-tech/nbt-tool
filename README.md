@@ -68,13 +68,13 @@ Also: [building the exe](docs/en/05-build.md) · [language-pack scripts](docs/en
 3. **SSH access / NBT** tab → «FIND CAR» → «OPEN SSH».
 4. Then use any tab. Every operation writes each step to the log on the right, which you can copy or save.
 
-## Remote work over a VPN: coming soon
+## Remote work over a VPN
 
 The car can be connected to another PC, while NBT Tool runs on yours. The "Over VPN" box on the first tab is for that.
 
-It needs **e.d.s://remote**, a separate small program for the PC at the car: it passes the car's ports on over any VPN.
-**It is not published yet and will be available soon.** Until then the box is of no use; over an ENET cable everything
-works without it.
+It needs **[e.d.s://remote](https://github.com/mmsa-tech/e.d.s-remote)**, my other program, for the PC at the car: it passes the
+car's ports on over any VPN. [Download](https://github.com/mmsa-tech/e.d.s-remote/releases/latest) · how to use it with NBT Tool:
+[docs/en/01-ssh.md](docs/en/01-ssh.md#over-a-vpn). **Tested in a real car.** Over an ENET cable everything works without it.
 
 ## Safety: how the app protects the car
 
@@ -122,7 +122,7 @@ tools/                    the Apple Music FIX patch as a small script, for insta
 | Apple Music FIX | ✅ validated on an F25 X3 2016, NBT_M15392A |
 | Ukrainian language | ✅ checked on BMW and BMW i with NBT systems |
 | xDrive mode (over MOST) | ✅ checked in a car: BMW X3 F25, reading and switching OFF (RWD) / ON (AWD) |
-| Work over a VPN with e.d.s://remote | ⚠️ checked between two PCs with a simulated car, not yet in a car |
+| Work over a VPN with [e.d.s://remote](https://github.com/mmsa-tech/e.d.s-remote) | ✅ tested in a real car |
 | Apps: Fault memory | ⚠️ checked in a car only with the N20 engine (BMW X3 F25); other engines not checked |
 
 ## Credits
