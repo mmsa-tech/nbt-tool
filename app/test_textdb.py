@@ -8,6 +8,7 @@ import re
 import sys
 import tempfile
 import time
+import zipfile
 from pathlib import Path
 
 os.environ["LOCALAPPDATA"] = tempfile.mkdtemp(prefix="nbt-textdb-test-")
@@ -180,7 +181,8 @@ def save():
     before = set(DESK.iterdir())
     result = press("save")
     new = [d for d in DESK.iterdir() if d not in before]
-    return result, {f.name: f.read_bytes() for d in new for f in d.iterdir()}
+    STATE["on the desktop"] = [d.name for d in new]
+    return result, {n: z.read(n) for d in new for z in [zipfile.ZipFile(d)] for n in z.namelist()}
 
 
 odd = b"another version" * 1000
@@ -193,6 +195,7 @@ check("save: an unknown database is copied whole, without a question", result["s
       and files.get(name) == odd and set(files) == {name, "info.txt"})
 check("  the NBT is only read, the state line stays", FakeNbt.files == kept and not FakeNbt.commands
       and app.loc_state.key == "Заводський (сток)" and not app.busy)
+check("  one zip, no folder", len(STATE["on the desktop"]) == 1 and re.fullmatch(r"NBT_text_db_\d{8}-\d{6}\.zip", STATE["on the desktop"][0]))
 check("  info.txt has the path and the sum", BMW.encode() in files["info.txt"])
 time.sleep(1.1)                                  # the folder's name has seconds
 disk(bmw=odd, mini=b"mini")
@@ -205,7 +208,7 @@ time.sleep(1.1)
 FakeNbt.read_file, real_read = (lambda self, path: self.files[path][:-1]), FakeNbt.read_file
 result, files = save()
 FakeNbt.read_file = real_read
-check("save: a cut transfer is refused and leaves no database file", not result["success"] and not files)
+check("save: a cut transfer is refused and leaves nothing on the desktop", not result["success"] and not STATE["on the desktop"])
 disk()
 result, files = save()
 check("save: nothing on the NBT", not result["success"] and not files)
@@ -220,7 +223,7 @@ source = (Path(__file__).resolve().parent / "textdb_loc.py").read_text(encoding=
 source += nbt_tool.Path(nbt_tool.__file__).read_text(encoding="utf-8").split("def _base_line")[1].split("# ---- tab 4")[0]
 for text in ("Яку базу змінити?", "На NBT кілька баз", "Базу не вибрано. Нічого не змінено.", "заводська", "українська",
              "невідома, змінювати не можна", "iDrive, ймовірно, читає цю", "Вибрана база: %s", "Копіюю %s (%.1f МБ)…",
-             "Збережено файлів: %d. Тека на робочому столі: %s", "На NBT не знайдено жодного text.db."):
+             "Збережено баз: %d. Архів на робочому столі: %s", "На NBT не знайдено жодного text.db."):
     check("English: " + text, text in nbt_i18n.EN and text in source)
 app.close()
 print("%d failed" % len(FAILED))

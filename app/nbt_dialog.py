@@ -5,6 +5,8 @@ Same names as in tkinter.messagebox, so the window calls them the same way: show
 choose() asks to pick one of several.
 A window in the program's style opens over the darkened program and waits for an answer. Esc is "no"; Enter is
 "yes" except in a dangerous question (danger=True), where only a click on the button counts."""
+import ctypes
+import os
 import tkinter as tk
 import tkinter.font
 
@@ -30,6 +32,19 @@ def _font(root, name):
         _fonts[root, name] = ctk.CTkFont(*{"title": (head, 21, "bold"), "text": (body, 13), "yes": (head, 16, "bold"),
                                            "no": (head, 16)}[name])
     return _fonts[root, name]
+
+
+def _own(window, owner):
+    """Tell Windows that the window belongs to the owner: it then stays above it and is minimised and restored with it.
+
+    Tk's transient() does not do that for a window without a frame. Without it another program could push the window
+    under the darkened program, which then took no clicks and had nothing to answer."""
+    if os.name != "nt":
+        return
+    user32 = ctypes.WinDLL("user32")
+    setter = getattr(user32, "SetWindowLongPtrW", user32.SetWindowLongW)
+    setter.argtypes, setter.restype = (ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p), ctypes.c_void_p
+    setter(int(window.wm_frame(), 16), -8, int(owner.wm_frame(), 16))       # GWLP_HWNDPARENT
 
 
 class _Window(tk.Toplevel):
@@ -95,6 +110,7 @@ class Dialog:
         if not danger:
             self.top.bind("<Return>", lambda e: self.yes.invoke())
         self.follow = root.bind("<Configure>", self._place, add="+")
+        self.back = root.bind("<FocusIn>", self._front, add="+")
 
     def _place(self, event=None):
         """Over the program, also when it is moved or resized."""
@@ -104,6 +120,12 @@ class Dialog:
         self.shade.geometry("%dx%d+%d+%d" % (w, h, x, y))
         width, height = self.top.winfo_reqwidth(), self.top.winfo_reqheight()
         self.top.geometry("%dx%d+%d+%d" % (width, height, x + (w - width) // 2, y + max(0, (h - height) // 2)))
+
+    def _front(self, event):
+        """The program was opened again from the taskbar: the keys go to the window that waits for an answer."""
+        if event.widget is self.root and _open and _open[-1] is self and self.top.winfo_exists():
+            self.top.lift(self.shade)
+            self.top.focus_force()
 
     def close(self, answer=False):
         self.answer = answer
@@ -117,6 +139,8 @@ class Dialog:
             self._place()
             self.shade.deiconify()
             self.top.deiconify()
+            _own(self.shade, self.root)
+            _own(self.top, self.shade)
             self.top.lift(self.shade)
             self.top.grab_set()                  # nothing behind it can be pressed
             self.top.focus_force()
@@ -125,6 +149,7 @@ class Dialog:
             _open.remove(self)
             try:
                 self.root.unbind("<Configure>", self.follow)
+                self.root.unbind("<FocusIn>", self.back)
                 self.shade.destroy()
                 if before is not None and before.winfo_exists():
                     before.focus_set()

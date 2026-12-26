@@ -39,7 +39,7 @@ picked in advance, only the picked one changes. A mark shows which one iDrive pr
 | Button | What it does |
 |---|---|
 | **Check state** | Profile, database state (factory / Ukrainian / other), whether a backup exists (`text.db.orig` or the factory copy in `istep`) |
-| **Save the database to the desktop** | Copies `text.db` (and `.orig` / `istep` when they differ) into the folder `NBT_text_db_<date>`. Reads only, checked by cksum. For cars with an unknown database |
+| **Save the database to the desktop** | Copies `text.db` (and `.orig` / `istep` when they differ) into the archive `NBT_text_db_<date>.zip`. Reads only, checked by cksum. For cars with an unknown database |
 | **FLASH UKRAINIAN** | The install below |
 | **Restore stock** | Writes the verified factory copy back, the same safe way |
 | **REBOOT NBT** | ECU Reset `11 01` over ENET, as on tab 1: the NBT reboots as a whole (~1–2 min) and reads the new texts |

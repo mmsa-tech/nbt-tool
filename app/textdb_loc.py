@@ -6,6 +6,7 @@ import re
 import sys
 import time
 import uuid
+import zipfile
 from datetime import datetime
 from pathlib import Path
 
@@ -253,7 +254,7 @@ class TextDbLoc:
                 "profile": profile, "message": "Визначено %s." % PROFILES[profile]["name"]}
 
     def save(self):
-        """Copy the databases of this NBT to the desktop, unknown ones too. Reads only, the NBT disk is not touched.
+        """Copy the databases of this NBT into one zip on the desktop, unknown ones too. Reads only, the NBT disk is not touched.
 
         The .orig and istep copies are taken as well when they differ from the current file: one of them may be the
         factory database of a car whose text.db was changed before."""
@@ -270,22 +271,29 @@ class TextDbLoc:
                     found.append(("text_%s%s_%s.db" % (brand, kind, value[0]), path, value))
         if not found:
             raise FixError(T("На NBT не знайдено жодного text.db."))
-        folder = desktop_dir() / ("NBT_text_db_" + datetime.now().strftime("%Y%m%d-%H%M%S"))
-        folder.mkdir(parents=True)
+        archive = desktop_dir() / ("NBT_text_db_%s.zip" % datetime.now().strftime("%Y%m%d-%H%M%S"))
+        files = {"info.txt": "".join("%s  %s\n" % (fmt(value), path) for path, value in listed).encode("utf-8")}
         for name, path, value in found:
             self.log(T("Копіюю %s (%.1f МБ)…") % (path, value[1] / 1e6))
             data = self.sh.read_file(path)
             if (posix_cksum(data), len(data)) != value:
                 raise FixError(T("Копія %s не збіглася з файлом на NBT. Спробуй ще раз.") % path)
-            (folder / name).write_bytes(data)
-            saved = (folder / name).read_bytes()
-            if (posix_cksum(saved), len(saved)) != value:
-                raise FixError(T("Копія на ПК не пройшла перевірку: %s") % (folder / name))
+            files[name] = data
             self.log("✔ %s · %s" % (name, fmt(value)))
-        (folder / "info.txt").write_text(
-            "".join("%s  %s\n" % (fmt(value), path) for path, value in listed), encoding="utf-8")
-        return {"success": True, "state": None, "saved": str(folder),
-                "message": T("Збережено файлів: %d. Тека на робочому столі: %s") % (len(found), folder.name)}
+        # nothing is on the desktop until every file has come over whole
+        archive.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with zipfile.ZipFile(archive, "x", zipfile.ZIP_DEFLATED) as z:
+                for name, data in files.items():
+                    z.writestr(name, data)
+            with zipfile.ZipFile(archive) as z:
+                whole = {name: z.read(name) for name in z.namelist()} == files
+        except zipfile.BadZipFile:
+            whole = False
+        if not whole:
+            raise FixError(T("Копія на ПК не пройшла перевірку: %s") % archive)
+        return {"success": True, "state": None, "saved": str(archive),
+                "message": T("Збережено баз: %d. Архів на робочому столі: %s") % (len(found), archive.name)}
 
     def install(self):
         profile, current, state = self._detect()

@@ -2,9 +2,11 @@
 """The program's own pop-up windows, on a real screen:  .venv\\Scripts\\python.exe -B test_dialogs.py
 
 Real windows and keys; the car is absent (127.0.0.x), nothing leaves this PC."""
+import ctypes
 import json
 import os
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
@@ -91,6 +93,59 @@ def look(d):
 
 answer(ask, look)
 check("over the program, moves with it, keeps the rest blocked", place["ok"])
+
+# --- another program comes in front, then this one again: the window must still lie on top of the program
+user32 = ctypes.WinDLL("user32")
+user32.GetWindow.restype = user32.GetTopWindow.restype = ctypes.c_void_p
+other = subprocess.Popen([sys.executable, "-c", "import tkinter as t; r=t.Tk(); r.geometry('900x700+100+60'); r.update();"
+                          "print(int(r.wm_frame(),16), flush=True); r.after(15000, r.destroy); r.mainloop()"],
+                         stdout=subprocess.PIPE, text=True)
+stranger = int(other.stdout.readline())
+frame = lambda w: int(w.wm_frame(), 16)
+
+
+def wait(seconds=0.5):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        root.update()
+        time.sleep(0.01)
+
+
+def stack(d):
+    names, out = {frame(root): "program", frame(d.shade): "shade", frame(d.top): "window", stranger: "stranger"}, []
+    handle = user32.GetTopWindow(None)
+    while handle:
+        if handle in names and user32.IsWindowVisible(ctypes.c_void_p(handle)):
+            out.append(names[handle])
+        handle = user32.GetWindow(ctypes.c_void_p(handle), 2)
+    return out
+
+
+def raise_it(handle):
+    user32.SetWindowPos(ctypes.c_void_p(handle), None, 0, 0, 0, 0, 3)
+    wait()
+
+
+def cover(d):
+    raise_it(stranger)
+    place["covered"] = stack(d)[0]
+    raise_it(frame(root))
+    place["back"] = stack(d)
+    root.iconify()
+    wait()
+    place["small"] = stack(d)
+    root.deiconify()
+    wait()
+    place["again"] = [n for n in stack(d) if n != "stranger"]
+    root.event_generate("<FocusIn>")
+    wait(0.1)
+    d.yes.invoke()
+
+
+check("behind another program and back: still answered", answer(ask, cover) is True and place["covered"] == "stranger")
+other.kill()
+check("  it lies on top of the program again", place["back"][:3] == ["window", "shade", "program"])
+check("  minimised and restored with the program", not {"window", "shade"} & set(place["small"]) and place["again"] == ["window", "shade", "program"])
 check("nothing is left behind", not nbt_dialog._open and root.grab_current() is None)
 
 # --- every tab has the red reboot button, the lowest one on the page
